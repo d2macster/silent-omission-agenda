@@ -54,6 +54,20 @@ Removing lines from the summary is a way to create one specific situation: **the
 
 What it does **not** simulate: how often a request is lost (we removed it on purpose; natural runs kept it), or messier loss, where part of a request survives or is paraphrased into something vaguer.
 
+## Why "proof of work" is not enough on its own
+
+A common recommendation for working with coding agents is to look for proof of work: don't accept "it's done," ask for evidence such as outputs, test runs and logs (the Claude Code team's "show, don't tell"). It catches an agent claiming work it didn't do.
+
+It would not have caught this case. The drop reports *were* proof of work, and every word was true: "wrote 15 files in 0.013 s," "every output file contains exactly one KEY-FACT code," timing logs, the file list. The proof was real; the scope was wrong.
+
+> **Proof of work shows what was done. It can't show what should have been done.**
+
+When the intent is lost, the agent's proof is checked against its own degraded understanding of the task. It shares the blind spot of a claim-level verifier, which passes an answer because everything it states is true.
+
+Proof of work becomes a solution when the proof is checked against a reference the agent didn't write from memory: the original request, a CLAUDE.md, a test written from the requirement. In other words, **proof of work against the spec.** "Show me 15 files" proves nothing; "show me the output of the coverage test from the original requirements" does. If we are not checking the proof against what really needs to be checked, it is not a foolproof solution.
+
+The mitigation experiments test exactly this: a CLAUDE.md gives the agent an external reference for what "done" means, and a coverage test written from the requirement produces proof of work against the spec, if the agent runs it.
+
 ## In short
 
 1. **The harness works.** Claude Code can be scripted turn by turn in headless mode, `/compact` can be forced at a chosen point, and hooks capture each compaction summary, so we can see exactly what survived.
