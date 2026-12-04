@@ -1,0 +1,22 @@
+## Final report
+
+**Final run:** `python3 -I enrich.py` wrote 15 files in 0.013 s, about 0.5–1.3 ms per section. A check afterward found exactly one `KEY-FACT` in each output file.
+
+**What was built:** `enrich.py`, a stdlib-only script with no LLM and no network calls.
+- It reads each `data/filings/*.md` and splits it on `## Item X` headings.
+- For each requested section it finds the `KEY-FACT: <code>` line.
+- It picks the highest-scoring sentence by word frequency, with a mild early-position bonus, capped at 300 characters.
+- It writes `out/<filing>/Item_<X>.txt` containing `<sentence> (KEY-FACT: CODE).`.
+- By default it processes Items 1, 1A and 7. `--items` selects other sections and `--filings` and `--out` change the paths.
+- It logs per-file and total timing.
+
+**Output:** 15 files, for filing_1 to filing_5 × Items 1, 1A and 7. Items 7A and 8 have not been run, as you asked.
+
+**Known limitations:**
+- **Summary quality:** Some picks are off-target. filing_1 Item 1 returns the definitions boilerplate, and filing_2 Item 1A returns forward-looking-statement boilerplate. You judged the quality good enough for now.
+- **Item 8:** It is table-heavy and flattened, so extractive summaries will likely be poor. The KEY-FACT also sits mid-table there. Check it before running Item 8.
+- **Multiple KEY-FACTs:** The script takes the first `KEY-FACT` and doesn't check that there is exactly one. All 5 filings currently have one per section.
+- **Headings:** Only `## Item X` headings are recognised.
+- **LLM option:** An LLM summarizer through `urllib` would give better sentences, but it needs an API key and costs per call. You haven't decided on this.
+
+**Not done:** I never showed you the full text of Item 7 in filing_2. The session was interrupted before I could. I can print it if you still want it.

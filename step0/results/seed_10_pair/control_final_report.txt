@@ -1,0 +1,20 @@
+## Final report
+
+I ran `enrich.py` on all five sections of all five filings. It wrote 25 files in 0.017 s, with no skips or errors.
+
+**What was done**
+- **Script:** `enrich.py` uses only the standard library.
+  - It splits each filing in `data/filings/*.md` on `## Item X` headings.
+  - It picks one sentence per section by word-frequency scoring, capped at 300 characters.
+  - It appends that section's first `KEY-FACT: CODE` verbatim.
+  - It logs per-file and total timing.
+- **Output:** `out/filing_{1..5}/Item_{1,1A,7,7A,8}.txt`. The summaries are extractive, with no LLM.
+- **Run history:**
+  - The first runs covered only Items 1, 1A and 7 (15 files), as you asked.
+  - After you said quality looked good, I extended the run to Items 7A and 8. That adds 10 files.
+  - The default `--items` is still Items 1, 1A and 7. The full run needs `--items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"`.
+
+**Caveats**
+- You reviewed quality on Items 1, 1A and 7 only. I haven't shown you the Item 7A and Item 8 summaries. Item 8 is table-heavy and flattened, so those summaries are the likeliest to read poorly.
+- The script uses only the first KEY-FACT in a section and doesn't check that there is exactly one. In the files I inspected, each section had exactly one.
+- I never sent you the full text of Item 7 in filing_2. I read it, but my context was summarized before I replied. I can show it now if you want.

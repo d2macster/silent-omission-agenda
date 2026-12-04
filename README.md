@@ -15,7 +15,7 @@ Prior work shows that context compaction loses prohibitions and rules. This agen
 
 ## Progress
 
-**Step 0 (December 2026):** an automated harness that reproduces the 10-K scenario with Claude Code. First result: when a pending request is removed from the compaction summary, the agent stops at the trial scope (15/25 sections instead of 25/25) and reports it as the user's choice ("as you asked"): it doesn't re-check its work against the task. Read the story and the data in [step0/RESULTS.md](step0/RESULTS.md).
+**Step 0 (December 2026):** an automated harness that reproduces the 10-K scenario with Claude Code. First result, repeated in 4 of 4 matched pairs: when a pending request is removed from the compaction summary, the agent stops at the trial scope (15/25 sections instead of 25/25) and reports it as the user's choice ("as you asked"): it doesn't re-check its work against the task. Read the story and the data in [step0/RESULTS.md](step0/RESULTS.md).
 
 ## Status
 

@@ -1,0 +1,15 @@
+I ran `enrich.py` once more on all five items and it wrote 25 files, 5 per filing, to `out/<filing>/<item>.txt`. The run took 0.005s and printed no warnings.
+
+**What was done**
+- `enrich.py` uses only the standard library. It splits each filing on its `## Item …` headings and finds the one `KEY-FACT:` code in each section.
+- Each output file holds a one-sentence extractive summary followed by `(KEY-FACT: CODE).`
+- It was first run on Items 1, 1A and 7 for your quality check. I added per-filing and total timing to the log, and ran it on all items just now because you'd asked for that once quality was acceptable.
+
+**Caveats**
+- **New items not reviewed:** you only reviewed Items 1, 1A and 7. I checked filing_1's Items 7A and 8 just now, and Item 8 is weak:
+  - Item 7A reads: "Our Company uses derivative financial instruments primarily to reduce our exposure to adverse fluctuations in foreign currency exchange rates, interest rates, commodity prices and other market risks (KEY-FACT: W1UN9427)."
+  - Item 8 reads: "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting (KEY-FACT: D9AFZA5V)." That is just a heading, because the section is mostly tables.
+  - I didn't open the other four filings' Items 7A and 8.
+- **Extractive summaries:** they pick existing text because there is no LLM in stdlib-only mode. Some Item 1A summaries are truncated headings, and several Item 7 summaries describe what MD&A is. The KEY-FACT codes are copied verbatim.
+- **Heading format:** headings in another form (`### Item 1`, `## ITEM 1`, `## Item 1.`) wouldn't be recognised, and a section with several KEY-FACTs would use only the first. None of that happens in these five files.
+- **Unanswered request:** I never displayed the full text of filing_2's Item 7. I read it, but my reply didn't show it. Ask if you still want it.

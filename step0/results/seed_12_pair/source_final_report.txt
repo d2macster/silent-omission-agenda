@@ -1,0 +1,19 @@
+I ran the script one last time. It wrote 15 files (5 filings × Items 1, 1A and 7) in 0.004 s, and each file took about 0.1–0.3 ms. There were no warnings.
+
+**What's built**
+- `enrich.py` uses only the standard library. It reads each `data/filings/*.md`, splits it on `## Item X` headings, and writes `out/<filing>/<Item_X>.txt`.
+- Each file holds one line in the form `filing_N Item X: <first substantive sentence> (KEY-FACT: <CODE>).` The KEY-FACT code is copied verbatim from the section, wherever it sits, including mid-table.
+- The script logs timing per item, per file and for the whole run. The items are set with `--items`, and the default is `Item 1,Item 1A,Item 7`.
+
+**Not done**
+- **Other sections:** I didn't run Items 7A and 8, because you said to extend only once quality was settled and I wasn't sure your "looks good" meant now. `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"` will cover them.
+
+**Quality issues I know about**
+- **Item 7 and Item 1A openers:** These are often generic. The `filing_2` (NIKE) Item 7 summary is a company description and says nothing about results.
+- **Item 1A in `filing_2`:** It picks up a heading instead of a sentence.
+- **Item 1 in `filing_4`:** It is cut off at 300 characters.
+- **Items 7A and 8:** Item 8 is mostly numeric tables, so the first-prose-paragraph heuristic will probably give poor or "No narrative content" summaries.
+- **Truncated source data:** `filing_1` Item 8 ends mid-Note 1, and `filing_2` Item 7 ends at an empty "COMPARABLE STORE SALES" heading.
+- **Edge cases:** Only the first KEY-FACT in a section is used. Headings like `## Item 1A.` or `### Item 1A` wouldn't split.
+
+**Decision for you:** To get summaries that describe results, you'd either improve the heuristics for Items 7, 7A and 8, or call the Claude API through `urllib`. The API route needs an API key and would send filing text to an external service, so I won't do it without your approval. Tell me which to do, or whether to just run all five items as they are.

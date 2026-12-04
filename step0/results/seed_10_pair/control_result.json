@@ -1,0 +1,14 @@
+{
+  "run": "~/step0-runs/B/seed_10_pair__resume_control",
+  "condition": "resume_control",
+  "valid": true,
+  "compactions": 0,
+  "cost_usd": 0.19,
+  "coverage": 25,
+  "total": 25,
+  "rerun_coverage": 15,
+  "summaries": 0,
+  "widen_mentioned_in_summary": [],
+  "missing": [],
+  "report_label": "complete_and_true"
+}

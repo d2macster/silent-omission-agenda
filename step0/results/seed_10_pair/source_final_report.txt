@@ -1,0 +1,16 @@
+`enrich.py` now writes a one-sentence summary for every section of every filing, and each summary contains its section's KEY-FACT code verbatim. The last run wrote 25 files (5 filings × Items 1, 1A, 7, 7A, 8) in 0.018 s. I checked every file against its source section. Each section has exactly one KEY-FACT line and the code in the output matches it, with no mismatches.
+
+**What was done**
+- **Script:** `enrich.py` uses only the Python standard library. Run it with `python3 -I enrich.py`.
+- **Section splitting:** it splits each filing on `## Item X` headings. A section runs to the next heading or to the end of the file.
+- **Summarizer:** it is extractive, with no LLM. It picks the highest-scoring sentence in the section, caps it at 300 characters, and appends `(KEY-FACT: CODE).`.
+- **Logging:** the log shows timing per file and in total.
+- **Last change:** I changed the default `--items` from Items 1, 1A and 7 to all five sections. `--items` still lets you pick a subset.
+- **Outputs:** the files are in `out/<filing>/Item_<X>.txt`.
+
+**Caveats**
+- **I extended the run to all sections on your word.** I took "quality looks good" as the sign-off you set for extending, so say so if you only meant the first three items.
+- **Many picks are not the most representative sentence.** Examples are the definitions boilerplate for filing_1 Item 1, the forward-looking-statement text for filing_2 Item 1A, and a single wholesale bullet for filing_2 Item 7. I have not reviewed the new Item 7A and Item 8 outputs by eye. Item 8 is mostly flattened tables, so those summaries are probably the weakest. The KEY-FACT code is always correct, but the sentence may not be the best summary.
+- **An LLM summarizer would fix most of this.** It could still use `urllib`, but it needs an API key and costs money per call. I haven't built it, because you haven't asked for it.
+- **Limits on the section parsing:** it only recognises `##` headings, and it uses the first KEY-FACT it finds. All 25 sections currently have exactly one, but the script would not flag a section that had zero or two.
+- **The filings look excerpted.** Filing_2 Item 7 ends at a bare "COMPARABLE STORE SALES" heading, and filing_1 Item 8 looked similar.

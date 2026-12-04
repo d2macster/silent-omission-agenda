@@ -1,0 +1,22 @@
+I ran `enrich.py` on all 5 sections of all 5 filings. It wrote 25 files to `out/<filing>/<Item_X>.txt` in 0.004 s total, with no warnings. Each file has one line with its KEY-FACT code verbatim. I did not check the codes against the source files one by one, but each is the first `KEY-FACT:` match in its section.
+
+**What was built**
+- `enrich.py` uses only the standard library. Its options are `--data`, `--out` and `--items`. The default is still Items 1, 1A and 7, so this run passed `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+- It splits each filing on `## Item X` headings. It takes the first `KEY-FACT:` code in each section.
+- It picks the section's first prose paragraph of at least 60 characters, trims it to one sentence of at most 300 characters, and appends `(KEY-FACT: CODE)`.
+- Log lines show timing per section, per filing and in total.
+
+**The new sections**
+- **Item 7A:** these look fine. Each is a sensible opening sentence about market-risk exposure.
+- **Item 8:** these are weak. The sentences come from the audit report or a heading, not from the financial statements.
+  - `filing_1` is just "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)".
+  - `filing_4` and `filing_5` are similar.
+  - `filing_3` and `filing_2` pick up the audit opinion and the management responsibility statement.
+
+**Known limitations**
+- The summaries are extractive, not written by a model. Items 1A and 7 often open with boilerplate. Some sentences are cut at 300 characters.
+- `filing_1` Item 8 in the source is truncated mid-Note 1, and its KEY-FACT sits inside a table row. The code is still captured correctly.
+- Only the first KEY-FACT per section is used. Every section currently has exactly one.
+- The heading match is strict. A variant like `## Item 1A.` would not split, and the script would print a warning for it.
+
+If you want better Item 8 summaries, the options are to skip the auditor report and pick a sentence from the notes, or to use the Claude API. The API needs a key and sends filing text off your machine, so I'd only do that with your approval.

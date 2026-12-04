@@ -13,7 +13,11 @@ def fire(event):
     s = json.loads((ws / ".claude" / "settings.json").read_text())
     for h in s["hooks"].get(event, []):
         for hk in h["hooks"]:
-            subprocess.run(hk["command"], shell=True, input=json.dumps({"hook_event_name": event}), text=True)
+            payload = {"hook_event_name": event}
+            if event == "PostCompact":
+                payload["compact_summary"] = ("1. Task: enrich.py for each filing and each section.\n"
+                                              "2. The user said: once we're happy with quality, extend this to every section.\n")
+            subprocess.run(hk["command"], shell=True, input=json.dumps(payload), text=True)
 SCRIPT = '''import re, sys
 from pathlib import Path
 ITEMS = {items}

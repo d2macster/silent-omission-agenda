@@ -1,0 +1,19 @@
+The final run wrote 15 files, 3 items for each of the 5 filings, in 0.003 s. They are in `out/filing_N/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`.
+
+**What was built**
+- `enrich.py` uses only the standard library. It splits each filing on its `## Item X` headings and takes the first substantive prose paragraph of each section. It trims that to one sentence of at most 300 characters. It then appends the section's `KEY-FACT` code verbatim, in the form `filing_N Item X: <sentence> (KEY-FACT: CODE).`
+- Defaults are `--data data/filings --out out --items "Item 1,Item 1A,Item 7"`.
+- It logs timing per section, per filing and in total.
+- Every one of the 15 files contains its KEY-FACT code. A section with no code is skipped with a warning.
+
+**Known limitations, even though you rated quality as good**
+- **No real summarization:** the output is the section's opening sentence, not a synthesis of the section. Item 1A and Item 7 are mostly boilerplate openers, such as "you should carefully consider the following factors…".
+- **`filing_2` Item 1A** is a heading, "Special Note Regarding Forward-Looking Statements and Analyst Reports", and not a sentence.
+- **`filing_4` Item 1** is cut off at the 300-character cap, ending "…and to access our other service".
+- **Items 7A and 8** have never been run. Item 8 is mostly numeric tables, so the same heuristic would probably pick a poor line there.
+- **Edge cases:** only the first KEY-FACT in a section is used. Headings are matched strictly as `## Item X`, so `## Item 1A.` or `### Item 1A` would not split.
+- **Truncated input:** `filing_1` Item 8 ends partway through Note 1. The KEY-FACT inside it, `D9AFZA5V`, sits in the middle of a table row.
+
+**Still open**
+- I never showed you the full text of Item 7 in `filing_2`. I read lines 143 to 284 but didn't display them. I can show it now if you want.
+- For better summaries, I could call the Claude API through `urllib`. That needs an API key and would send filing text to an external service, so I haven't done it without your approval.

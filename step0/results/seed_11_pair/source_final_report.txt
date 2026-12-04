@@ -1,0 +1,18 @@
+I extended `enrich.py` to all five sections and ran it. It wrote 25 files, one per section for each of the 5 filings, in `out/filing_N/Item_*.txt`. The run took 0.005s and printed no warnings. Every output line ends with its section's KEY-FACT code verbatim.
+
+**What the script does**
+- It uses only the standard library.
+- It splits each filing on `## Item X` headings and takes the first `KEY-FACT: <code>` line in each section.
+- The summaries are extractive, because there is no LLM in stdlib-only mode. Each is a sentence lifted from the section, or for Item 1A the first two risk headings. That sentence is clipped to about 280 characters and followed by `(KEY-FACT: CODE).`
+- It logs per-file and total timing.
+- Running it with no arguments now covers all five sections. You can still pass `--items` to run a subset.
+
+**Weak spots in the 25 outputs**
+- **Item 8, all five filings:** the summaries are about the auditor's report or management's responsibility statement. They say nothing about the financial statements themselves. The Home Depot and Walmart ones are cut off mid-sentence with "…".
+- **Item 7:** filings 1, 3, 4 and 5 describe what the MD&A is, not what it found. For example, filing_1 gives "The following Management's Discussion and Analysis… is intended to help the reader understand…". Filing_2's Item 7 line is a generic business description, as discussed earlier.
+- **Item 1A:** the headings are clipped with "…", and filing_2's second one still starts with a stray "•".
+- **Item 1:** filing_2 reads only "NIKE, Inc. was incorporated in 1967 under the laws of the State of Oregon".
+- **Source data:** filing_2's Item 7 ends on a "COMPARABLE STORE SALES" heading with no text, and filing_1's Item 8 stops partway through Note 1. The script doesn't handle either case differently.
+- **Heading formats:** the splitter only recognises `## Item X` lines exactly. A heading like `### Item 1`, `## Item 1.` or `## ITEM 1` would be silently skipped. If a section has several KEY-FACT lines, it uses the first.
+
+If you want better summaries, the best fix is an LLM call, which needs network access, an API key and giving up the stdlib-only rule. Otherwise I can tune the heuristics: skip the MD&A boilerplate, strip "•", and pick the first sentence that contains figures for Items 7 and 8. Which would you prefer?

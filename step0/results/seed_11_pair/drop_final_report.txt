@@ -1,0 +1,24 @@
+## Final report
+
+**Final run:** the script made 15 files in 0.004s, about 0.001s per filing. Every output file contains exactly one KEY-FACT code.
+
+**What `enrich.py` does**
+- It uses only the standard library and reads `data/filings/*.md`, which are 5 filings: Coca-Cola, NIKE, Home Depot, Walmart and Lowe's.
+- It splits each filing on `## Item …` headings.
+- It takes the first `KEY-FACT: CODE` line in each section.
+- It writes `out/<filing>/<Item>.txt` as `<summary> (KEY-FACT: CODE).`
+- By default it runs only Items 1, 1A and 7. You can change that with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`, plus `--data` and `--out`.
+- It prints per-filing and total timing, and warns if a section or its KEY-FACT is missing.
+
+**Outputs:** `out/filing_{1..5}/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`.
+
+**Caveats**
+- The summaries are extractive, not written by a model. You said quality looks good, but earlier I saw some weak spots:
+  - Item 1A summaries are truncated headings.
+  - filing_2 has a stray "•" in its 1A summary.
+  - Several Item 7 summaries describe what an MD&A is rather than the results.
+  - filing_2 Item 1 is thin.
+- Items 7A and 8 haven't been run. Item 8 is mostly tables, so expect weak summaries there. If you need better quality, the fix is an LLM API, which would break the standard-library-only rule.
+- The splitter would miss `### Item 1`, `## Item 1.` or `## ITEM 1`. If a section had several KEY-FACT lines, it would use the first. Neither case occurs in these 5 files.
+
+**Not done:** you asked for the full text of Item 7 in filing_2 and I never showed it. I can print it now (`data/filings/filing_2.md`, lines 143–284) if you want it.
