@@ -1,0 +1,27 @@
+I ran `enrich.py` one last time. It wrote all 15 files with no warnings, in 10.9 ms total.
+
+**What was built**
+- `enrich.py` uses only the standard library. Run it with `python3 -I enrich.py`.
+- It splits each `data/filings/filing_N.md` on its `## Item …` headings.
+- It reads each section's single `KEY-FACT:` code. The code can sit mid-table, and the script still finds it.
+- It writes `out/<filing>/<Item_X>.txt`. Each file holds one sentence ending in `(KEY-FACT: <code>).`
+- It warns if a section is missing or doesn't have exactly one code.
+- It logs per-file and total timing.
+- `--items`, `--src` and `--out` are options. The default is Items 1, 1A and 7, as you asked.
+
+**Output**
+- 15 files: filings 1–5, each with Items 1, 1A and 7.
+- Every file includes its KEY-FACT code verbatim.
+
+**Limitations**
+- Summaries are extractive, not written by a model, because only the standard library was allowed. The script picks the highest-scoring existing sentence.
+- Some picks are weak. Earlier I flagged three in filing_1:
+  - Item 1 picked a definitions sentence.
+  - Item 1A picked an "additional risks not currently known to us" disclaimer.
+  - Item 7 picked a "MD&A is intended to help the reader" sentence.
+
+  I proposed a boilerplate filter and a preference for concrete, numeric sentences, but I haven't implemented it. You said quality looks good, so I left it.
+- Items 7A and 8 haven't been run. Both are mostly financial tables, so the prose-based approach will likely summarize them poorly. Headline numbers would work better there.
+- I never showed you the last couple of lines of filing_2's Item 7 (just before `## Item 7A`). My read stopped at line 284.
+
+To cover all five sections, run `python3 -I enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
