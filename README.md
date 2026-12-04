@@ -13,6 +13,10 @@ Prior work shows that context compaction loses prohibitions and rules. This agen
 - **Proposed steps:** research question, hypotheses, testbed, experiments, measurements, limitations and phases.
 - **Appendix:** extension hypotheses and experiments, and run counts.
 
+## Progress
+
+**Step 0 (December 2026):** an automated harness that reproduces the 10-K scenario with Claude Code. First result: when a pending request is removed from the compaction summary, the agent stops at the trial scope (15/25 sections instead of 25/25) and reports it as the user's choice ("as you asked"): it doesn't re-check its work against the task. Read the story and the data in [step0/RESULTS.md](step0/RESULTS.md).
+
 ## Status
 
-Research agenda, November 2026. The pilot has not started yet; this repository will be updated as it progresses.
+Research agenda, November 2026. Step 0 of the pilot is under way (see Progress above); this repository is updated as it progresses.
