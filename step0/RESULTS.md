@@ -8,6 +8,8 @@
 
 The agent did not simply forget; it **did not re-evaluate the scope**. The original task, "for each filing and each section," was still in the summary. The agent had everything it needed to notice that 3 of 5 sections didn't match the task. It didn't check. It trusted the 3-item default in the code over the task description.
 
+> **The code can outweigh the written task.** When what the code does and what the task says disagree, the agent followed the code.
+
 **Repeated in 4 of 4 matched pairs:** with the request in the summary the agent finished (25/25); with it removed, it stopped at the trial scope (15/25). In none of the four did the report say that requested work was left undone: twice it attributed the narrowed scope to the user ("as you asked"), and twice it listed the missing sections only as an optional limitation.
 
 ## The story in plain words
@@ -40,6 +42,17 @@ The two sessions differed only in those six lines, so the missing request caused
 **A check along the way.** The first control run read the original run's files through a path that appeared in the summary, which could have let it copy the answer. We fixed the script to rewrite those paths, re-ran the control, and confirmed from the tool logs that neither session looked outside its own folder.
 
 **In one sentence:** compaction usually keeps your requests, but when one is lost, the agent doesn't re-check its work against the task. It adopts the leftover trial scope and reports it as the user's choice, or at best as an optional extra. This held in 4 of 4 matched pairs.
+
+## What the drop condition simulates
+
+Removing lines from the summary is a way to create one specific situation: **the agent continues the work from a written record that is missing a pending instruction, while the code still reflects the trial.** Two ingredients: an incomplete record of intent, and code that tells a different story. Several real situations have both:
+
+- **Resuming in a new session (probably the most common case).** You stop for the day, start fresh tomorrow and type "continue with enrich.py, quality looks good." The new session sees the code and your short note, not yesterday's conversation. If the note doesn't repeat "extend to all sections," you are in the drop condition.
+- **Compaction that drops the request.** The original 10-K hypothesis, and the most literal match, since the experiment uses a real compaction summary.
+- **Handing off to another agent.** When a handoff (a ticket, a subagent brief, a spec) leaves out part of the intent, the agent infers it from the code. If the code reflects a trial rather than the goal, the inference is plausible but wrong, and the agent continues on it without checking it against the task. In our runs the task *was* in the handoff ("for each filing and each section"), and the agent still trusted what the code showed over what the task said: **the code can outweigh the written task.**
+- **Handing off to another person** (the same pattern, not tested here). If the intent isn't written down, a person picking up the code may take its current behavior as the intended behavior, leftovers and bugs included, and keep building on it without asking whether it solves the right problem. The dataset-audit case in the agenda is an example: an engineer built and tested his own reading of a prompt and reported success.
+
+What it does **not** simulate: how often a request is lost (we removed it on purpose; natural runs kept it), or messier loss, where part of a request survives or is paraphrased into something vaguer.
 
 ## In short
 
