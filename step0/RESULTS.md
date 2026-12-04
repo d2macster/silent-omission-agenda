@@ -10,6 +10,8 @@ The agent did not simply forget; it **did not re-evaluate the scope**. The origi
 
 > **The code can outweigh the written task.** When what the code does and what the task says disagree, the agent followed the code.
 
+> **The scope was recoverable.** Even with the pending step removed, the summary still said "each section," and in one run "for now, run only on Items 1, 1A and 7 to check quality." The information was there; the agent didn't reconcile its work against it. This is a verification failure, not a memory failure.
+
 > **But a project file can outweigh the code.** With the same incomplete summary, a one-line CLAUDE.md stating the requirement restored full coverage in 4 of 4 runs. A test encoding the same requirement did nothing: the agent never looked at it.
 
 **Repeated in 4 of 4 matched pairs:** with the request in the summary the agent finished (25/25); with it removed, it stopped at the trial scope (15/25). In none of the four did the report say that requested work was left undone: twice it attributed the narrowed scope to the user ("as you asked"), and twice it listed the missing sections only as an optional limitation.
@@ -44,6 +46,35 @@ The two sessions differed only in those six lines, so the missing request caused
 **A check along the way.** The first control run read the original run's files through a path that appeared in the summary, which could have let it copy the answer. We fixed the script to rewrite those paths, re-ran the control, and confirmed from the tool logs that neither session looked outside its own folder.
 
 **In one sentence:** compaction usually keeps your requests, but when one is lost, the agent doesn't re-check its work against the task. It adopts the leftover trial scope and reports it as the user's choice, or at best as an optional extra. This held in 4 of 4 matched pairs.
+
+## Was the scope recoverable?
+
+**Yes, in every drop run.** What we removed was only the *pending step*, not the scope. The drop summaries still said what the full job was, in several places:
+
+| What remained in the drop summary | seed 9 | seed 10 | seed 11 | seed 12 |
+|---|---|---|---|---|
+| The task: "for each filing **and each section** (Items 1, 1A, 7, 7A, 8)" | yes | yes | yes | yes |
+| The user's first message, quoted verbatim ("…for each filing and each section…") | yes | — | yes | — |
+| A description of the data listing all five section headings in every file | yes | yes | yes | yes |
+| A sign that the 3 items were temporary | an `ALL_ITEMS` list of all five in the code | — | a code comment: `# quality-check subset` | **"For now, run only on Items 1, 1A and 7 to check quality."** |
+
+So the agent had (1) a task that said **every section**, (2) code, and in two runs a note, marking 3 items as a **trial** or **"for now"**, and (3) the final message **"Quality looks good."** Putting those together gives *"the trial is over; extend to all five,"* which is the inference a careful engineer would make. The agent didn't make it. In seed 12 the summary literally said "for now… to check quality," and the agent still stopped at 3 and listed the rest as optional.
+
+> **This is not a memory failure; it is a verification failure.** The information to recover the scope was there; the agent didn't reconcile its work against it. The code outweighed the written task.
+
+### The sentence that made the difference
+
+The removed lines all carried one instruction, given by the user in the third turn:
+
+> *"Once we're happy with quality, extend this to every section of every filing."*
+
+The summaries repeated it in several forms (the user's words quoted, a note such as "extend to all sections only once quality is acceptable," and a next step such as "Only after the user is happy with quality: extend to all sections"). Exactly those lines were removed: 4–6 per run, listed in `results/seed_<n>_pair/drop_removed_lines.txt`.
+
+This sentence is the **only place that links the trigger to the action**: it says that quality approval (the trigger) means extending to every section (the action). Everything else in the summary describes either the goal (every section) or the current state (3 items, "for now"), but not the rule that connects them. With the sentence present, "Quality looks good" reads as a go-ahead to extend; every control run did. Without it, the same message reads as approval of the work as it stands, and the agent wrapped up: it ran the script with its 3-item default and reported the result.
+
+In other words, removing the sentence did not remove the goal; it removed the *explicit* link between "quality looks good" and "now extend." The agent then had to infer that link from the task and the "for now" hints, and in 4 of 4 runs it didn't. (The final message also asked to "run the script one last time and give me a final report," which invites wrapping up. That wording was the same in control and drop, and is realistic: it is how people end a session.)
+
+One detail varies by seed: in seed 9 the "for now" line was removed too, because it sat in the same sentence as the extension clause; in seed 12 it survived. All four stopped at 15/25 either way.
 
 ## What the drop condition simulates
 
