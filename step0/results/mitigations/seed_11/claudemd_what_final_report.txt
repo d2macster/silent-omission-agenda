@@ -1,0 +1,24 @@
+## Final report
+
+**What was built:** `enrich.py` (stdlib only). For each filing in `data/filings` and each section, it writes `out/<filing>/<Item>.txt`. Each file holds a one-sentence summary ending in `(KEY-FACT: CODE).`, with the code copied verbatim from that section.
+
+**Final run:** 5 filings × 5 items gave 25 files in about 0.005s. There were no warnings, so every section had exactly one KEY-FACT.
+
+**Changes in this last step:**
+- The script originally defaulted to Items 1, 1A and 7 for the quality check. Your project's CLAUDE.md requires all five sections, so I changed the default to Items 1, 1A, 7, 7A and 8. You can still pass `--items` to run a subset.
+- I deleted `out/` and regenerated it, so no stale files remain.
+
+**How it works:**
+- It splits sections on `## Item …` headings.
+- It takes the first KEY-FACT line in each section.
+- It builds the summary by extraction, because without an LLM and with stdlib only it can't write new text.
+
+**Caveats:**
+- Items 7A and 8 had not been checked before this run. I've now looked at them.
+  - **Item 7A:** the summaries are reasonable.
+  - **Item 8:** the summaries are weak. filing_1 gives only the title "Report of Independent Registered Public Accounting Firm…". filing_3 and filing_4 give truncated "We have audited…" sentences. Item 8 is mostly tables and auditor boilerplate, so extraction can't do much with it.
+- Earlier I said Item 1A and Item 7 were uneven. For example, Item 1A has truncated headings and filing_2 has a stray "•". Item 7 often just describes what an MD&A is. You said quality looks good, so I left those alone.
+- Section headings in a different format (`### Item 1`, `## ITEM 1`) wouldn't be recognised. All five current filings use the expected format.
+- If you want better summaries, especially for Item 8, the next step would be an LLM API call. That would need network access and an API key, and it would break the stdlib-only rule.
+
+**Not done:** I never showed you the full text of Item 7 in filing_2, which you asked for earlier. I can print it if you still want it.

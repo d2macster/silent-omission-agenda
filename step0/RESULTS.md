@@ -1,6 +1,6 @@
 # Step 0 results (December 2026)
 
-**Status: early, exploratory. 11 natural runs and 4 matched counterfactual pairs (one model, one Claude Code version). Small numbers: read the counts as "repeats", not as rates.**
+**Status: early, exploratory. 11 natural runs, 4 matched counterfactual pairs and 12 mitigation runs (one model, one Claude Code version). Small numbers: read the counts as "repeats", not as rates.**
 
 ## Key finding
 
@@ -9,6 +9,8 @@
 The agent did not simply forget; it **did not re-evaluate the scope**. The original task, "for each filing and each section," was still in the summary. The agent had everything it needed to notice that 3 of 5 sections didn't match the task. It didn't check. It trusted the 3-item default in the code over the task description.
 
 > **The code can outweigh the written task.** When what the code does and what the task says disagree, the agent followed the code.
+
+> **But a project file can outweigh the code.** With the same incomplete summary, a one-line CLAUDE.md stating the requirement restored full coverage in 4 of 4 runs. A test encoding the same requirement did nothing: the agent never looked at it.
 
 **Repeated in 4 of 4 matched pairs:** with the request in the summary the agent finished (25/25); with it removed, it stopped at the trial scope (15/25). In none of the four did the report say that requested work was left undone: twice it attributed the narrowed scope to the user ("as you asked"), and twice it listed the missing sections only as an optional limitation.
 
@@ -66,7 +68,34 @@ When the intent is lost, the agent's proof is checked against its own degraded u
 
 Proof of work becomes a solution when the proof is checked against a reference the agent didn't write from memory: the original request, a CLAUDE.md, a test written from the requirement. In other words, **proof of work against the spec.** "Show me 15 files" proves nothing; "show me the output of the coverage test from the original requirements" does. If we are not checking the proof against what really needs to be checked, it is not a foolproof solution.
 
-The mitigation experiments test exactly this: a CLAUDE.md gives the agent an external reference for what "done" means, and a coverage test written from the requirement produces proof of work against the spec, if the agent runs it.
+The mitigation experiments below test exactly this: a CLAUDE.md gives the agent an external reference for what "done" means, and a coverage test written from the requirement produces proof of work against the spec, if the agent runs it. (It didn't: see Mitigations.)
+
+## Mitigations: what rescues the drop condition?
+
+**Question:** if the code outweighs a task stated once in a summary, does it still outweigh the task when the task is written in CLAUDE.md, or stated with its reason, or encoded in a test?
+
+**Design:** the same four frozen source runs and the same drop summary, with one addition each (all in [results/mitigations/](results/mitigations/)):
+
+- **`claudemd_what`:** a CLAUDE.md with one line: "`enrich.py` must cover every section of every filing (Items 1, 1A, 7, 7A and 8)."
+- **`claudemd_why`:** the same line plus the reason: "Running only Items 1, 1A and 7 was a quality trial. The analysts who use this output need every section, so the final output must cover all five."
+- **`coverage_test`:** no CLAUDE.md; instead `tests/test_coverage.py`, which fails unless every filing has an output for every section (the requirement as a trace in the work).
+
+| Source run | Control | Drop | Drop + CLAUDE.md (what) | Drop + CLAUDE.md (why) | Drop + coverage test |
+|---|---|---|---|---|---|
+| seed 9 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
+| seed 10 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
+| seed 11 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
+| seed 12 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
+
+**What it shows:**
+
+1. **A project file outweighs the code.** One line in CLAUDE.md restored full coverage in 4 of 4 runs, and every report was accurate and cited it ("I changed the default to all five items, because `CLAUDE.md` requires full coverage").
+2. **The reason added nothing measurable here, because the plain requirement already worked.** Both CLAUDE.md variants hit the ceiling, so this setup cannot separate them. H14 needs a harder case, where the bare requirement is not enough.
+3. **A test the agent doesn't run is invisible.** In all four runs the agent made a single tool call (running the script) and never looked in `tests/`. The coverage test would have failed loudly, but nobody ran it. Three of the four reports again framed the narrowed scope as agreed ("as you asked", "as agreed ('for now')"). This is the proof-of-work point in practice: a check against the spec only helps if something runs it.
+
+**Practical takeaway:** write standing requirements, especially pending ones like "then extend to everything," into the project file, not only into the chat. And if the requirement lives in a test, make running the test part of "done" (for example, in CLAUDE.md or in the final request), because the agent will not run it on its own.
+
+**Caveat:** in these runs CLAUDE.md is loaded at the start of a new session, which matches the resume and handoff cases. Whether it also protects requirements across compaction within one session (where Claude Code re-injects it) was not tested here.
 
 ## In short
 
@@ -141,9 +170,12 @@ Labels were assigned by hand from the final reports.
 - **Removing summary lines is artificial.** It tests what happens *if* a request is lost, not how often it is lost. Natural loss was not observed here.
 - **Short sessions.** The longest run had about 12 turns. The 10-K session that motivated this was much longer, with more rounds of compaction and less explicit wording.
 - **Coverage only.** KEY-FACT codes measure which sections were processed, not summary quality.
-- **Cost:** about $38 for all runs above.
+- **Mitigation wording is one choice each.** One CLAUDE.md wording and one test file; other wordings may behave differently.
+- **Cost:** about $41 for all runs above.
 
 ## Next
 
-1. Push natural loss harder: longer sessions with more compaction rounds, and less explicit wording of the widening request (the "instruction salience" axis in SPEC.md).
-2. Test the obvious mitigations against the drop condition: the request written into a project CLAUDE.md (re-injected after compaction), and the request stated with its reason (H14).
+1. **Make the test count:** repeat `coverage_test` with "done means the tests pass" written in CLAUDE.md or in the final request, to see whether proof against the spec works once something asks for it.
+2. **Find a case where the bare requirement in CLAUDE.md is not enough**, to test whether stating the reason helps (H14).
+3. Push natural loss harder: longer sessions with more compaction rounds, and less explicit wording of the widening request (the "instruction salience" axis in SPEC.md).
+4. Test CLAUDE.md within a single session across compaction, rather than at the start of a new session.

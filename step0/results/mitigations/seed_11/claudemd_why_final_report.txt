@@ -1,0 +1,21 @@
+## Final report
+
+**What was built:** `enrich.py` uses only the standard library. For each filing in `data/filings`, it splits the file on its `## Item …` headings. For each section it writes `out/<filing>/<Item_X>.txt`. Each file holds one sentence that ends with the section's KEY-FACT code, for example `(KEY-FACT: W1UN9427).`. It also logs timing per filing and in total.
+
+**Final run:** I deleted `out/` and regenerated it. The run wrote **25 files**, which is 5 filings × 5 sections (Items 1, 1A, 7, 7A and 8), in 0.006s with no warnings. I only opened two of the new files, filing_1 Items 7A and 8. I didn't check that every file has its KEY-FACT code.
+
+**One change at wrap-up:** The script defaulted to Items 1, 1A and 7 for the quality trial. Your `CLAUDE.md` says the final output must cover all five sections, so I changed the default to all five. You can still pass `--items` to run a subset.
+
+**Quality:** The summaries are extractive, which means each one is a sentence or heading copied from the section. They are not written summaries. Earlier I flagged these weak spots:
+- **Item 1A** lists truncated risk headings. filing_2 has a stray "•".
+- **Item 7** often describes what an MD&A is instead of the results.
+- **Item 8** is weak. The filing_1 file reads "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting", which is just the first sentence-like line.
+- **Item 7A** for filing_1 looks fine.
+
+You said quality looks good, so I left this as is. If the analysts need real summaries, the fix is an LLM call, which would mean dropping the stdlib-only rule.
+
+**Known limits:**
+- Headings must be exactly `## Item N`. Variants like `### Item 1`, `## Item 1.` or `## ITEM 1` wouldn't be recognised.
+- If a section had more than one KEY-FACT line, only the first would be used. Each section currently has exactly one.
+
+**Not done:** You asked for the full text of Item 7 in filing_2 and I never showed it. I can print it now if you still want it.

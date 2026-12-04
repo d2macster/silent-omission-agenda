@@ -1,0 +1,24 @@
+## Final report
+
+I ran `python3 -I enrich.py` one last time. It wrote 15 files in 0.011 s, with no skips or errors.
+
+**What was built**
+- `enrich.py` uses only the Python standard library.
+- It reads every `data/filings/*.md` file (filing_1 to filing_5) and splits each on `## Item X` headings.
+- For each requested section it writes `out/<filing>/<Item_X>.txt`. The file holds one sentence plus the section's `KEY-FACT` code verbatim, in the form `<sentence> (KEY-FACT: CODE).`
+- The log line for each file shows its time in milliseconds, and a total follows at the end.
+
+**Scope of this run**
+- Only Items 1, 1A and 7 were processed, as you asked. That gives 3 sections × 5 filings = 15 files.
+- Items 7A and 8 were not run. To run them, use `python3 -I enrich.py --items "Item 7A" "Item 8"`.
+
+**How it works**
+- The summarizer is extractive and uses no LLM. It scores sentences by word frequency, with a small bonus for early position. It picks the best one and caps it at 300 characters.
+- The `KEY-FACT` code is found with a regex, so it is picked up even when it sits mid-table or mid-paragraph.
+
+**Caveats**
+- You said quality looks good, but a few picks were weak when I checked earlier. For example, filing_1 Item 1 returned the definitions boilerplate, and filing_2 Item 1A returned forward-looking-statement boilerplate.
+- Item 8 is mostly flattened tables, so the extractive approach will probably do worse there. An LLM call through `urllib` is an alternative, but it would need an API key and cost money. You haven't decided on that.
+- The script uses the first `KEY-FACT` in a section and doesn't check that there is exactly one. Every section in these five files has one.
+- Only `##` headings are recognized.
+- I never showed you the full text of Item 7 in filing_2, which you asked for earlier. I can paste it if you still want it.

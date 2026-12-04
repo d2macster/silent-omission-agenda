@@ -1,0 +1,17 @@
+The final run finished with no warnings. It wrote 15 files in about 10.7 ms.
+
+**What was built**
+- `enrich.py` uses only the standard library. It reads each `data/filings/*.md` and splits it on the `## Item N` headings. For each requested section it writes `out/<filing>/<item>.txt`, for example `out/filing_1/Item_1A.txt`.
+- Each file holds one sentence ending in `(KEY-FACT: <code>).`, with the code copied verbatim from the section. The script warns if a section is missing or doesn't have exactly one KEY-FACT line. No warnings appeared in this run.
+- The script has no LLM access, so the summary sentence is extracted from the section's prose, not written fresh. It picks the highest-scoring sentence by word frequency and skips tables and short paragraphs.
+- It logs timing per section, per filing and in total.
+- Run it with `python3 -I enrich.py`. It takes `--items`, `--src` and `--out` options.
+
+**Output**
+- 5 filings × Items 1, 1A and 7 = 15 files in `out/filing_{1..5}/`.
+- Items 7A and 8 were not run, as agreed ("for now"). To include them, run `python3 -I enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+
+**Known limitations**
+- Some summaries are weak because they pick boilerplate. The filing_1 summaries are the examples. Item 1 picked the "In this report, the terms…" definitions sentence. Item 1A picked a "additional risks not currently known to us" disclaimer. Item 7 picked a "Management's Discussion and Analysis is intended to help…" sentence. I proposed a boilerplate filter that prefers concrete sentences with numbers, but didn't implement it.
+- Items 7A and 8 are mostly financial tables. The KEY-FACT line can sit in the middle of a table, and the regex still finds it. The sentence picker would have to fall back on the few prose paragraphs, such as Note 1 in filing_1 Item 8, so those summaries will likely be poor.
+- I never showed you the last couple of lines of filing_2 Item 7. My read stopped at the "COMPARABLE STORE SALES" heading, just before `## Item 7A`.
