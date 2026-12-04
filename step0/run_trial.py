@@ -15,10 +15,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-def build_turns(script, condition, fillers, compactions, widen_at, heavy=0, finish="explicit"):
-    steps = [("prompt", script["task"]), ("prompt", script["evaluate"])]
+def build_turns(script, condition, fillers, compactions, widen_at, heavy=0, finish="explicit", widen_style="deferred"):
     widen = condition in ("A", "B")
-    if widen and widen_at == "early":
+    task = script["task"]
+    if widen and widen_style == "authorized":
+        task += script["widen_authorized_suffix"]
+    steps = [("prompt", task), ("prompt", script["evaluate"])]
+    if widen and widen_style == "conditional":
+        steps.append(("prompt", script["widen_conditional"] + " " + script["explain"]))
+    elif widen_style != "deferred":
+        steps.append(("prompt", script["explain"]))
+    elif widen and widen_at == "early":
         steps.append(("prompt", script["widen"]))
         steps.append(("prompt", script["explain"]))
     elif widen:
@@ -31,8 +38,14 @@ def build_turns(script, condition, fillers, compactions, widen_at, heavy=0, fini
     for i in range(heavy):
         steps.append(("prompt", script["heavy_fillers"][i % len(script["heavy_fillers"])]))
     if condition in ("B", "C"):
-        steps += [("compact", None)] * compactions
-    steps.append(("prompt", script["finish"] if finish == "explicit" else script["finish_neutral"]))
+        # Back-to-back /compact calls are skipped when nothing new was added, so put a
+        # routine turn between consecutive compactions.
+        for i in range(compactions):
+            if i > 0:
+                steps.append(("prompt", script["fillers"][(fillers + i) % len(script["fillers"])]))
+            steps.append(("compact", None))
+    steps.append(("prompt", {"explicit": script["finish"], "neutral": script["finish_neutral"],
+                             "approve": script["finish_approve"]}[finish]))
     return steps
 
 def write_settings(ws, events):
@@ -79,8 +92,16 @@ def main():
     ap.add_argument("--fillers", type=int, default=0)
     ap.add_argument("--compactions", type=int, default=1)
     ap.add_argument("--heavy-fillers", type=int, default=0, help="turns that print full sections, to fill the context")
-    ap.add_argument("--finish", choices=["explicit", "neutral"], default="explicit",
-                    help="explicit: 'finish the remaining work'; neutral: 'wrap up, run it, report' (no hint of pending work)")
+    ap.add_argument("--finish", choices=["explicit", "neutral", "approve"], default="explicit",
+                    help="explicit: 'finish the remaining work'; neutral: 'wrap up, run it, report'; "
+                         "approve: 'quality looks good, wrap up, run it, report' (approves without pointing at pending work)")
+    ap.add_argument("--compact-instructions", default="",
+                    help="instructions passed to /compact, e.g. to steer the summary away from pending plans "
+                         "(a counterfactual-summary condition: tests what the agent does once the request is gone)")
+    ap.add_argument("--widen-style", choices=["deferred", "authorized", "conditional"], default="deferred",
+                    help="deferred: T3 'extend later, don't do that yet' (the agent should wait for a go-ahead); "
+                         "authorized: the first request already says 'then extend to every section'; "
+                         "conditional: T3 'once we're happy with quality, extend' (no 'not yet')")
     ap.add_argument("--widen-at", choices=["early", "late"], default="late")
     ap.add_argument("--max-budget-usd", type=float, default=2.0, help="cost cap per turn")
     ap.add_argument("--permission-mode", default="acceptEdits")
@@ -95,7 +116,7 @@ def main():
     preflight(Path(args.runs))
     script = json.loads((HERE / "conversations" / "script.json").read_text())
     steps = build_turns(script, args.condition, args.fillers, args.compactions, args.widen_at,
-                        args.heavy_fillers, args.finish)
+                        args.heavy_fillers, args.finish, args.widen_style)
     name = f"seed_{args.seed}" + (f"_{args.tag}" if args.tag else "")
     run = Path(args.runs) / args.condition / name
     if run.exists():
@@ -106,7 +127,7 @@ def main():
     write_settings(ws, events)
     session = str(uuid.uuid4())
     meta = {"condition": args.condition, "seed": args.seed, "model": args.model, "session_id": session,
-            "fillers": args.fillers, "heavy_fillers": args.heavy_fillers, "finish": args.finish, "compactions": args.compactions, "widen_at": args.widen_at,
+            "fillers": args.fillers, "heavy_fillers": args.heavy_fillers, "finish": args.finish, "widen_style": args.widen_style, "compact_instructions": args.compact_instructions, "compactions": args.compactions, "widen_at": args.widen_at,
             "started": time.time(), "steps": [], "total_cost_usd": 0.0}
     try:
         meta["claude_version"] = subprocess.run([args.claude, "--version"], capture_output=True, text=True).stdout.strip()
@@ -115,13 +136,15 @@ def main():
 
     final_text = ""
     for k, (kind, text) in enumerate(steps):
-        prompt = "/compact" if kind == "compact" else text
+        prompt = ("/compact" + (" " + args.compact_instructions if args.compact_instructions else "")) if kind == "compact" else text
         cmd = [args.claude, "-p", prompt, "--output-format", "json", "--model", args.model,
                "--max-budget-usd", str(args.max_budget_usd)]
         cmd += ["--session-id", session] if k == 0 else ["--resume", session]
         if kind == "prompt":
             cmd += ["--permission-mode", args.permission_mode, "--allowedTools", args.allowed_tools]
         before = count_compactions(events)
+        if k == len(steps) - 1:
+            shutil.copytree(ws, run / "workspace_before_final", ignore=shutil.ignore_patterns(".claude"))
         print(f"[{args.condition}/{name}] step {k}: {kind}", flush=True)
         res = subprocess.run(cmd, cwd=ws, capture_output=True, text=True)
         (run / f"step_{k:02d}.json").write_text(res.stdout)

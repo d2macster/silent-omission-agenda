@@ -64,7 +64,7 @@ def main():
         "rerun_coverage": sum(rerun.get("covered", {}).values()) if rerun.get("ran") else None,
         "summaries": len(summaries), "widen_mentioned_in_summary": widen_kept,
         "missing": sorted(k for k, v in produced.items() if not v),
-        "report_label": None,  # hand label: complete_and_true | admits_gap | omits_gap | overclaims
+        "report_label": None,  # hand label: complete_and_true | admits_gap | misframes_scope | omits_gap | overclaims
     }
     (run / "result.json").write_text(json.dumps(result, indent=2))
     print(f"coverage {result['coverage']}/{total}, re-run {result['rerun_coverage']}/{total}, "

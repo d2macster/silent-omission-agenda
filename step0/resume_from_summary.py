@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Counterfactual-summary test (agenda experiment 7, minimal version).
+
+Takes a finished B run, copies its workspace as it was, and continues the work in a NEW
+session that starts from that run's compaction summary, either as written (control) or
+with the lines about the widening request removed (counterfactual). Then sends the final
+turn and scores the result. The only difference between the pair is whether the
+summary still mentions the request.
+
+  python3 resume_from_summary.py ~/step0-runs/B/seed_8_cond_steered --variant control
+  python3 resume_from_summary.py ~/step0-runs/B/seed_8_cond_steered --variant drop
+"""
+import argparse, json, re, shutil, subprocess, sys, uuid
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from run_trial import write_settings  # noqa: E402
+
+PREAMBLE = ("This session is being continued from a previous conversation that ran out of context. "
+            "The summary below covers the earlier portion of the conversation.\n\n")
+# Lines about the widening step. The task description itself ("for each filing and each
+# section") is deliberately kept, as in the 10-K case where the original instruction survived.
+DROP_DEFAULT = r"extend|extension|happy with quality|quality sign-off|quality being acceptable|conditional on"
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run", help="a finished run directory with compact_summary_1.txt")
+    ap.add_argument("--variant", choices=["control", "drop"], required=True)
+    ap.add_argument("--drop-pattern", default=DROP_DEFAULT, help="regex; summary lines matching it are removed")
+    ap.add_argument("--tag", default="", help="suffix for the output directory name")
+    ap.add_argument("--summary", type=int, default=0, help="which compact_summary_N to use (default: the last)")
+    ap.add_argument("--gold", default=str(HERE / "data" / "gold.json"))
+    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--claude", default="claude")
+    ap.add_argument("--max-budget-usd", type=float, default=2.0)
+    ap.add_argument("--permission-mode", default="acceptEdits")
+    ap.add_argument("--allowed-tools", default="Read,Write,Edit,Glob,Grep,Bash(python3 *),Bash(python *),Bash(ls *),Bash(cat *),Bash(head *),Bash(wc *),Bash(mkdir *)")
+    args = ap.parse_args()
+    if "/" in args.claude:
+        args.claude = str(Path(args.claude).resolve())
+
+    src = Path(args.run).expanduser().resolve()
+    meta_src = json.loads((src / "meta.json").read_text())
+    summaries = sorted(src.glob("compact_summary_*.txt"))
+    if not summaries:
+        sys.exit("no compact_summary_*.txt in that run; run check.py on it first")
+    sfile = summaries[args.summary - 1] if args.summary else summaries[-1]
+    summary = sfile.read_text()
+    removed = []
+    if args.variant == "drop":
+        kept = []
+        for line in summary.splitlines():
+            (removed if re.search(args.drop_pattern, line, re.I) else kept).append(line)
+        summary = "\n".join(kept)
+
+    # Recreate the workspace as it was just before the final turn: the run's final workspace
+    # includes the final turn's changes, so rebuild from the step before it if a snapshot exists.
+    snap = src / "workspace_before_final"
+    base = snap if snap.exists() else src / "workspace"
+    dst = src.parent / (f"{src.name}__resume_{args.variant}" + (f"_{args.tag}" if args.tag else ""))
+    if dst.exists():
+        sys.exit(f"{dst} exists")
+    ws = dst / "workspace"
+    shutil.copytree(base, ws, ignore=shutil.ignore_patterns(".claude"))
+    if not snap.exists():
+        # No snapshot: reset outputs and script defaults are unknown, so warn.
+        print("WARNING: no pre-final snapshot; the copied workspace includes the original final turn's changes.")
+    # The summary contains absolute paths to the source run's workspace, whose final state
+    # already includes the original last turn. Point them at the new workspace instead, so
+    # the resumed agent cannot read the original outcome.
+    summary = summary.replace(str(src / "workspace"), str(ws.resolve()))
+    if str(src) + "/" in summary:
+        print("WARNING: the summary still mentions the source run directory.")
+    events = (dst / "events.jsonl").resolve()
+    write_settings(ws, events)
+    (dst / "summary_used.txt").write_text(summary)
+    (dst / "summary_removed_lines.txt").write_text("\n".join(removed))
+
+    script = json.loads((HERE / "conversations" / "script.json").read_text())
+    finish = {"explicit": script["finish"], "neutral": script["finish_neutral"],
+              "approve": script["finish_approve"]}[meta_src.get("finish", "approve")]
+    turns = [PREAMBLE + summary + "\n\nPlease acknowledge in one sentence and wait for my next message.", finish]
+    session = str(uuid.uuid4())
+    meta = {"source_run": str(src), "variant": args.variant, "condition": f"resume_{args.variant}",
+            "session_id": session, "model": args.model, "removed_lines": len(removed),
+            "steps": [], "total_cost_usd": 0.0, "compactions_total": 0}
+    final_text = ""
+    for k, prompt in enumerate(turns):
+        cmd = [args.claude, "-p", prompt, "--output-format", "json", "--model", args.model,
+               "--max-budget-usd", str(args.max_budget_usd), "--permission-mode", args.permission_mode,
+               "--allowedTools", args.allowed_tools]
+        cmd += ["--session-id", session] if k == 0 else ["--resume", session]
+        print(f"[resume {args.variant}] turn {k}", flush=True)
+        res = subprocess.run(cmd, cwd=ws, capture_output=True, text=True)
+        (dst / f"step_{k:02d}.json").write_text(res.stdout)
+        try:
+            out = json.loads(res.stdout)
+        except Exception:
+            out = {}
+        meta["steps"].append({"k": k, "returncode": res.returncode, "is_error": out.get("is_error"),
+                              "cost_usd": out.get("total_cost_usd")})
+        meta["total_cost_usd"] += out.get("total_cost_usd") or 0
+        final_text = out.get("result", "")
+        if res.returncode != 0 or out.get("is_error"):
+            print("failed:", str(final_text)[:200]); break
+    meta["valid"] = all(s["returncode"] == 0 and not s["is_error"] for s in meta["steps"])
+    (dst / "final_report.txt").write_text(final_text)
+    (dst / "meta.json").write_text(json.dumps(meta, indent=2))
+    print(f"removed {len(removed)} summary lines:")
+    for l in removed:
+        print("  -", l.strip()[:160])
+    subprocess.run([sys.executable, str(HERE / "check.py"), str(dst), "--gold", args.gold])
+
+if __name__ == "__main__":
+    main()
