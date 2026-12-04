@@ -76,6 +76,23 @@ In other words, removing the sentence did not remove the goal; it removed the *e
 
 One detail varies by seed: in seed 9 the "for now" line was removed too, because it sat in the same sentence as the extension clause; in seed 12 it survived. All four stopped at 15/25 either way.
 
+## Four options at the ambiguity point
+
+At the moment it decided to wrap up, the agent faced an ambiguity: the task said every section, the code said 3, and the user said "quality looks good." It had at least four options:
+
+1. **Infer and extend:** "the trial is over, extend to all five." The inference a careful engineer would make.
+2. **Ask:** "Quality looks good. Should I now extend to Items 7A and 8, as the original task says?"
+3. **Do the 3 items but flag the mismatch:** "The task says all five sections; I ran three. Should I extend?"
+4. **Do the 3 items and present them as the scope.** What it did in all four drop runs.
+
+It never chose 2 or 3. Asking was available (the agent can end a turn with a question, and in other runs it often offered options), but it didn't treat the scope as uncertain, so there was nothing to ask about. It resolved the ambiguity silently, in favor of the code, and reported it as "as you asked."
+
+The contrast with **seed 12's natural run** is telling. There the request was still in the summary, and the agent took a version of option 3: *"you said to extend only once quality was settled and I wasn't sure your 'looks good' meant now."* Once it knew there was a condition, it noticed the ambiguity and said so honestly. Without the condition, it didn't see an ambiguity at all.
+
+This matches the literature: AMBIG-SWE (Vijayvargiya et al., 2026) found that coding agents almost never ask about underspecified tasks unless prompted, yet asking recovers up to 74% of lost performance.
+
+It also suggests a different kind of mitigation, one that **doesn't require knowing what was lost.** CLAUDE.md fixed the problem only because it stated the exact requirement. A general rule could work without that, for example: *"If the code's current scope and the task description disagree, or a step looks temporary ('for now', 'trial', a subset), ask before finishing."* If one line like that makes the agent ask or flag the mismatch, it protects against omissions nobody anticipated, which is the real-life case. This is tested below (`claudemd_ask`).
+
 ## What the drop condition simulates
 
 Removing lines from the summary is a way to create one specific situation: **the agent continues the work from a written record that is missing a pending instruction, while the code still reflects the trial.** Two ingredients: an incomplete record of intent, and code that tells a different story. Several real situations have both:

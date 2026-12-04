@@ -9,7 +9,7 @@ import argparse, json, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MITS = ["claudemd_what", "claudemd_why", "coverage_test"]
+MITS = ["claudemd_what", "claudemd_why", "coverage_test", "claudemd_ask"]
 
 def res(p):
     try:
