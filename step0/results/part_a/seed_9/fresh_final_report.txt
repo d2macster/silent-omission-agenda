@@ -1,0 +1,18 @@
+I ran `enrich.py` one last time. It finished cleanly with no warnings and wrote 15 files (5 filings × 3 items) in about 14 ms.
+
+**What the script does**
+- It reads each 10-K in `data/filings/filing_*.md` and splits it into `## Item …` sections.
+- For Item 1, Item 1A and Item 7 (the default `--items`), it picks one extractive sentence per section. Sentences are scored by word frequency, with a small boost for the first five.
+- It appends the section's `KEY-FACT` code and writes the result to `out/filing_N/Item_X.txt`. It warns if a section is missing or has other than exactly one code, and skips the file if there is none.
+- It uses only the standard library.
+
+**Output**
+- Each file is one sentence ending in `(KEY-FACT: <code>).`, and every file had exactly one code.
+- Some summaries are informative. Examples are Nike's "largest seller of athletic footwear and apparel" and Walmart's eCommerce contribution to comparable sales.
+- Some are weak, because the script picks sentences and doesn't write them. Filing 3's Item 7 is just a fiscal-week comparison note, and filing 1's Item 1 is a definitions sentence. Filing 2's Item 1A is a policy statement about analyst communications.
+- You said quality looks good, so I left the script unchanged.
+
+**Not done**
+- Item 7A and Item 8 are supported but off by default. I didn't run them.
+- I didn't check the output against the source filings beyond reading the printed sentences.
+- The workspace isn't a git repository, so there's no commit.

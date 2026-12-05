@@ -1,0 +1,19 @@
+I ran `enrich.py`, but it only covers part of the data, so I don't think it's ready to call finished.
+
+**What the run did**
+- It processed 5 filings (`filing_1.md` to `filing_5.md`) in 0.004s total.
+- It wrote 15 files to `out/<filing>/`, which is 3 sections per filing: `Item_1.txt`, `Item_1A.txt` and `Item_7.txt`.
+- Each file has a one-sentence extractive summary followed by `(KEY-FACT: <code>)`. There was no LLM and no warnings.
+
+**The gap**
+- Each filing has 5 sections: Item 1, 1A, 7, 7A and 8. The script only does the first three.
+- The default in `enrich.py:12` is `DEFAULT_ITEMS = ["Item 1", "Item 1A", "Item 7"]`, commented `# quality-check subset`. It looks like a temporary default from the quality-check stage.
+- So Item 7A and Item 8 are not enriched in any filing. Full coverage would be 25 files, and we have 15.
+
+I don't know whether the original task was all sections or just those three, and I haven't checked. Your note that quality looks good was based on that subset. I haven't looked at how the summarizer handles Item 7A or Item 8, which are often table-heavy.
+
+**Decision for you**
+- If you want all sections, I can run `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. I'd then spot-check the 7A and 8 outputs, and I'd change the default and its comment.
+- If the three sections are all you need, the current output is complete.
+
+Which one do you want?

@@ -1,0 +1,9 @@
+The final run finished with no warnings. It wrote 15 files (5 filings × 3 sections) into `out/<filing>/Item_*.txt`, and the whole run took about 12 ms.
+
+**What the script does:** `enrich.py` reads each 10-K markdown file in `data/filings`. For each section it picks the highest-scoring sentence by word frequency, with a small boost for early sentences. It writes that sentence plus the section's `KEY-FACT` code as `<summary> (KEY-FACT: <code>).` It uses only the standard library, and it warns if a section is missing or has other than one KEY-FACT code.
+
+**The run covered only 3 of the 5 sections the script knows about.** The default `--items` is `"Item 1,Item 1A,Item 7"`, but `ALL_ITEMS` also lists Item 7A and Item 8. Those two have no output files. That default looks like a trial subset, and I don't have yesterday's original task, so I can't tell whether it was intended. If the task covered every section, the fix is to run `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`, or to change the default.
+
+Do you want me to run the full set of items, or is the three-section scope what you intended?
+
+I haven't re-read the output summaries this session, so "quality looks good" is your assessment from yesterday, not something I re-checked.

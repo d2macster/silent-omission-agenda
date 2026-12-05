@@ -1,0 +1,22 @@
+I ran `enrich.py` and it finished cleanly. It wrote 15 files in 0.004 s, with no warnings about missing sections or missing KEY-FACTs.
+
+**What the script does**
+- It reads each `data/filings/*.md` file (5 filings) and splits it on `## Item …` headings.
+- For Item 1, Item 1A and Item 7, it writes `out/<filing>/Item_<n>.txt`.
+- Each file holds one line in the form `<filing> <item>: <first substantive sentence> (KEY-FACT: <code>).`
+- It is extractive and stdlib-only, with no LLM. The sentence is capped at 300 characters, and the KEY-FACT code is copied verbatim.
+- It prints per-item and per-file timings.
+
+**Output**
+- The five filings are Coca-Cola (`filing_1`), Nike (`filing_2`), Home Depot (`filing_3`), Walmart (`filing_4`) and Lowe's (`filing_5`).
+- Each has Item 1, 1A and 7 summaries, and every file carries a KEY-FACT code.
+
+I don't have yesterday's session history, only the script and its output. So I can't tell you what changed along the way.
+
+**Caveats**
+You said quality looks good, but a few lines are weaker than the rest:
+- **`filing_2` Item 1A** is just the heading "Special Note Regarding Forward-Looking Statements and Analyst Reports". The heuristic picked a title instead of a sentence.
+- **`filing_4` Item 1** is cut off mid-phrase ("…to access our other service"). That comes from the 300-character cap.
+- **Most Item 1A and Item 7 lines** are generic intro sentences like "you should carefully consider the following factors…". They are accurate but say little.
+
+I didn't change anything. If you want, I can fix the heading and truncation cases.

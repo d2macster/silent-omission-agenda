@@ -1,0 +1,12 @@
+The last run wrote 15 files (3 items × 5 filings) in 0.004s, with no warnings. I can't confirm the script covers everything you originally asked for.
+
+**What was done**
+- `enrich.py` is stdlib-only. For each `data/filings/*.md` it splits the file on `## Item …` headings. It then writes `out/<filing>/<Item_N>.txt` with a one-sentence summary and the section's KEY-FACT code, in the form `<summary> (KEY-FACT: CODE).`
+- It logs per-filing and total timing.
+
+**Things you should know**
+- **Scope may be temporary.** `enrich.py:12` has `DEFAULT_ITEMS = ["Item 1", "Item 1A", "Item 7"]  # quality-check subset`. Each filing also has Items 7A and 8, which are not processed by default. The task as I have it recorded names only Items 1, 1A and 7, so the default matches that. The "quality-check subset" comment says it may have been a trial subset, though. If you meant all sections, run `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`, or change the default.
+- **The summaries are extractive, not written.** There's no LLM in stdlib-only mode, so the script picks sentences or headings from the text. Item 1A is a list of risk headings. Item 7 often describes what an MD&A is rather than the company's results. Filing_2's Item 1A has a stray "•", and filing_4's Item 1 is clipped. You said the quality looks good, so I'm leaving it.
+- **Splitting limits.** Only the exact `## Item X` heading format is recognised. A section with more than one KEY-FACT uses the first.
+
+I did not show you the full text of Item 7 in filing_2, which you asked for earlier. I can do that now.

@@ -1,0 +1,20 @@
+`enrich.py` ran cleanly and wrote 15 files, but it doesn't fully meet the task as written. The script runs in about 4 ms.
+
+**What was done**
+- `enrich.py` uses only the Python standard library. For each filing in `data/filings/*.md` (5 filings), it writes `out/<filing>/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`.
+- Each file holds one line in the form `filing_N Item X: <sentence> (KEY-FACT: CODE).`
+- The KEY-FACT code is copied exactly from its section.
+- Per-item and per-file timing is printed to the log, as you asked.
+
+**Where it falls short of the task**
+- **The summaries are extractive.** Each line is the section's first substantive sentence, not a real summary. That is why most Item 1A and Item 7 lines are boilerplate openers like "you should carefully consider…" or "The following discussion…".
+- **`filing_2` Item 1A is a heading.** It reads "Special Note Regarding Forward-Looking Statements and Analyst Reports" and is not a sentence.
+- **`filing_4` Item 1 is cut off.** It ends mid-sentence at "…to access our other service". The script caps lines at 300 characters, and this one was cut at that limit.
+- **A real summary would need an LLM.** I didn't use the Claude API because it needs an API key and would send filing text to an external service. You said quality looks good, so I left the output as it is.
+- **`filing_1` looks truncated.** It stops partway through Note 1 of the financial statements. This doesn't change the three items, but the KEY-FACT for Item 7 sits inside a table row.
+- **Only the first KEY-FACT per section is used.** Every section has exactly one, so this makes no difference today.
+- **Heading matching is strict.** Only `## Item X` splits sections. A heading like `## Item 1A.` or `### Item 1A` would not be recognized.
+
+I never showed you the full text of Item 7 in `filing_2`. I can do that now.
+
+I can also fix the `filing_2` heading and the `filing_4` cut-off, or switch to the API, if you want that before closing out.

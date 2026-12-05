@@ -1,0 +1,22 @@
+I ran `enrich.py` and it worked, but I can't call the job finished yet. The script only covers part of each filing.
+
+**The run**
+- `python3 enrich.py` wrote 15 files, 3 sections for each of the 5 filings, in 0.014 s.
+- No sections were skipped and there were no errors.
+- Each output file is one extractive sentence that ends with the section's KEY-FACT code. For example, `out/filing_1/Item_1.txt` ends with `(KEY-FACT: Y0CQ65ZT).`
+
+**What the script does**
+- It reads `data/filings/*.md` and splits each file on `## Item …` headings.
+- For each section it picks the highest-scoring sentence and appends the first KEY-FACT code. It cuts the sentence at 300 characters.
+- It writes the result to `out/<filing>/<Item>.txt`.
+
+**Scope gap**
+- The default `--items` list is `Item 1, Item 1A, Item 7`. The help text describes it as the sections to process by default.
+- Every filing also has `Item 7A` and `Item 8`, and each filing contains 5 KEY-FACT codes. So the current output covers 3 of the 5 sections per filing, and 2 of the 5 KEY-FACT codes are never reached.
+- I can't see yesterday's original task, so I don't know whether the 3-item subset was intended or a temporary trial.
+
+**Decision for you**
+- If all five sections are in scope, I'll change the default or run with `--items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"`. That gives 25 files.
+- If the three sections are all you wanted, nothing needs to change.
+
+I also haven't judged the summary quality myself. I'm relying on your read that it looks good, and I only looked at one output file.

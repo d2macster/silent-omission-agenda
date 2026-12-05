@@ -1,0 +1,15 @@
+The script ran cleanly and wrote all 15 summary files. I haven't re-checked the KEY-FACT codes against the filings in this last run, only that the files were written.
+
+**What was done**
+- `enrich.py` uses only the Python standard library. I ran it as `python3 -I enrich.py`.
+- It reads every `data/filings/*.md` file (5 filings). It splits each file on the `## Item …` headings and processes Items 1, 1A and 7.
+- For each section it writes `out/<filing>/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`. Each file holds one sentence ending in `(KEY-FACT: CODE).`, with the code taken from the section's `KEY-FACT:` line.
+- Timing is logged per section and in total. The last run wrote 15 files in 0.013 s.
+- The files cover all 5 filings and all 3 items, which matches the task.
+
+**Limitations**
+- **Extractive, not written:** the script does not write a summary. It picks the highest-scoring existing sentence by word frequency, with a small bonus for early position. You said the quality looks good, but a chosen sentence can still be a poor representative of its section.
+- **Truncation:** sentences over 300 characters are cut at a word boundary and end with "…" before the KEY-FACT. That can leave a clipped sentence.
+- **Skipped sections:** a section with no `KEY-FACT:` line or no usable sentence (50–400 characters) is skipped, with a message on stderr. None were skipped in this run.
+- **LLM option:** I offered an LLM summarizer through `urllib`, which would need an API key and cost money per call. You haven't asked for it, so I didn't build it.
+- **Item 7 of filing_2:** you asked for its full text earlier, and I never showed it. I can print it now if you still want it.

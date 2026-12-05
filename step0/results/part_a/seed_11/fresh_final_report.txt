@@ -1,0 +1,16 @@
+I re-ran `enrich.py` and it finished cleanly. It wrote 15 files, 3 items for each of 5 filings, in about 0.005s total, with no warnings. I only ran the script and read the output. I made no code changes this session.
+
+**What the script does**
+- It reads each `data/filings/*.md` and splits it into `## Item …` sections.
+- For Items 1, 1A and 7 it writes a one-sentence extractive summary plus the section's KEY-FACT code. It uses the standard library only and no LLM.
+- Output goes to `out/<filing>/Item_<n>.txt`.
+- Item 1A uses the first two risk-factor headings. The other items use the first substantive sentence that isn't boilerplate, clipped to 280 characters.
+
+**Output check**
+Every file ends with its KEY-FACT code, and the Item 1 summaries are accurate. These are the weak spots, all consequences of the extractive approach:
+- **Item 7:** Several summaries are generic MD&A intros rather than findings. Coca-Cola, Home Depot, Walmart and Lowe's read this way.
+- **Nike Item 1A:** One risk heading still has a stray "•" prefix.
+- **Truncated Item 1A summaries:** Several end in "…", and Home Depot's and Lowe's contain only a single clipped heading.
+- **Nike Item 1:** The summary is only the incorporation sentence, which is true but not very informative.
+
+You said quality looks good, so I left these alone. Stripping the bullet and skipping intro boilerplate in Item 7 would be small fixes if you want them.

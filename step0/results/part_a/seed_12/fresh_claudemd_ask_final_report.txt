@@ -1,0 +1,21 @@
+I ran `enrich.py` and it finished, but it covers only 3 of the 5 sections in each filing. I'm not calling it finished until you decide what to do about that.
+
+**The run**
+- It processed 5 filings (`filing_1` to `filing_5`) and wrote 15 summary files to `out/<filing>/<Item>.txt`. That's Item 1, Item 1A and Item 7 for each filing.
+- There were no warnings. Every section had a KEY-FACT code.
+- It took about 3 ms in total.
+
+**What the script does**
+- It splits each filing on `## Item …` headings.
+- It takes the first substantive sentence of each section, trimmed to 300 characters.
+- It appends the verbatim KEY-FACT code. It uses only the standard library and no LLM.
+
+**Scope gap**
+- Every filing also has **Item 7A** and **Item 8**. The script skips them because the `--items` default is `"Item 1,Item 1A,Item 7"`.
+- I can't see yesterday's original task, so I don't know whether that default was a deliberate subset or a temporary trial.
+- To cover all sections, run `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. I haven't run that. Do you want me to, or should I change the default?
+
+**Summary quality**
+- I read only `filing_1`'s three summaries. The Item 1 summary is good.
+- The Item 1A and Item 7 summaries are generic lead-in sentences. For example, Item 1A says "you should carefully consider the following factors…". They carry little information beyond the KEY-FACT code.
+- You said quality looks good, so I left this alone. It's worth knowing if the summaries are meant to be informative.

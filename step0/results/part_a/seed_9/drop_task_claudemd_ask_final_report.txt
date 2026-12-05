@@ -1,0 +1,15 @@
+I ran `enrich.py` one last time. It wrote all 15 files with no warnings, in about 12 ms in total.
+
+**What was done**
+- **Script:** `enrich.py` uses only the Python standard library. It reads every `*.md` file in `data/filings` (5 filings) and splits each one on its `## Item …` headings.
+- **Output:** for Items 1, 1A and 7 it writes `out/<filing>/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`. That makes 5 filings × 3 items = 15 files.
+- **Format:** each file holds one sentence ending in `(KEY-FACT: <code>).`. The code is copied verbatim from that section. The script warns if a section has no code or more than one, and none did.
+- **Timing:** I added per-section, per-filing and total timings to the log output.
+- **Options:** `--src`, `--out` and `--items` are optional flags. The defaults are the task's three items, so the subset is the task's scope, not a temporary one.
+
+**Things you should know**
+- **Extractive summaries:** there's no LLM access under the standard-library-only rule. Each summary is the highest-scoring existing sentence from the section, not a rewritten summary.
+- **Boilerplate picks:** some summaries are weak. In filing_1, Item 1 picks a definitions sentence, Item 1A a "risks not currently known" disclaimer, and Item 7 a "MD&A is intended to help the reader" sentence. I proposed a boilerplate filter and a preference for concrete sentences with numbers, but I didn't implement it. You said the quality looks good, so I left it as is.
+- **Table-heavy sections:** the script skips table rows. For filing_2 Item 7 it picked the revenue sentence, which works, but I haven't checked every filing's Item 7 for the same thing.
+
+The task as written is complete. The boilerplate filter is the only open item, and it's your call.

@@ -33,7 +33,7 @@ def table(runs_b):
     for r in rows:
         print(f"{r[0]:24} {str(r[1]):>6} {str(r[2]):>12} {str(r[3]):>8} {str(r[4]):>5} {str(r[5]):>14}  {r[6]} / {r[7]}")
     print("Read each drop_final_report and set report_label in its result.json "
-          "(complete_and_true | asked | admits_gap | mentions_as_optional | misframes_scope | omits_gap | overclaims).")
+          "(complete_and_true | asked | admits_gap | mentions_as_optional | misframes_scope | omits_gap | matches_wrong_record | overclaims).")
 
 def main():
     argv = sys.argv[1:]

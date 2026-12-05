@@ -1,0 +1,17 @@
+The final run finished cleanly. I didn't re-check the summary text itself this session, so "quality looks good" rests on your review from yesterday.
+
+**What `enrich.py` does**
+- It reads each `data/filings/*.md` file and splits it into `## Item …` sections.
+- By default it processes Item 1, Item 1A and Item 7. The `--items` flag changes that.
+- For each section it writes `out/<filing>/<Item>.txt`.
+  - Each file holds one extractive sentence, picked by word-frequency score with a small bonus for earlier sentences.
+  - The sentence is capped at 300 characters.
+  - The section's `KEY-FACT` code is appended verbatim, in the form `(KEY-FACT: <code>)`.
+- It skips any section that has no `KEY-FACT` or no usable sentences, and prints a warning to stderr. It uses only the standard library.
+
+**Final run**
+- It wrote 15 files: 5 filings × 3 items, from `filing_1` to `filing_5`.
+- That took 0.015 s in total, about 1 ms per file.
+- No sections were skipped, and no warnings or errors appeared.
+
+I made no changes to the script this session. The run overwrote the existing `out/` files with the same logic.
