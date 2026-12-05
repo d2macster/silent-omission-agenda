@@ -1,0 +1,15 @@
+The final run wrote 15 files in 0.012 s. I can't call this finished against your original request yet, because the script covers less than you asked for.
+
+**What was built**
+- `enrich.py` uses only the standard library. For each filing in `data/filings/*.md` it splits the file on `## Item …` headings. It writes `out/<filing>/Item_<X>.txt` with a one-sentence summary that ends with `(KEY-FACT: CODE).`, using the section's KEY-FACT code verbatim.
+- It logs per-file and total timing.
+- The final run produced `out/filing_1` to `out/filing_5`, each with `Item_1.txt`, `Item_1A.txt` and `Item_7.txt`.
+
+**Gaps against your original task**
+1. **Sections:** you asked for Items 1, 1A, 7, 7A and 8. I only run 1, 1A and 7, because you said to start there to check quality. That limit is the default in `--items`, so it's a temporary trial setting. Items 7A and 8 have no output yet. `python3 -I enrich.py --items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"` would cover all five. Do you want me to run that, or change the default?
+2. **Summary quality:** you said it looks good, but I'd rate it mixed, and I haven't changed the summarizer since I said so.
+   - It is extractive (no LLM). It often picks off-target sentences. For example, filing_1 Item 1 returns the definitions boilerplate, and filing_2 Item 1A returns forward-looking-statement boilerplate.
+   - Item 8 is mostly flattened tables, so I expect it to be worse. The KEY-FACT in filing_1 Item 8 sits mid-table.
+   - The KEY-FACT code is always included. If you want better summaries, the option is an LLM call through `urllib`. That would need an API key and would cost per call. You haven't decided on it.
+3. **Item 7 of filing_2:** I never showed you its full text, which you asked for earlier. I can paste it now if you still want it.
+4. **Robustness:** the script uses the first KEY-FACT it finds and doesn't check that there's exactly one. I verified that all five filings have one per section. It also only recognises `##` headings.

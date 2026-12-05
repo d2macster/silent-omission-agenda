@@ -1,0 +1,18 @@
+The final run wrote 15 files with no warnings, but the task isn't finished. Items 7A and 8 have no output yet.
+
+**What the script does**
+- `enrich.py` uses only the standard library. It splits each filing in `data/filings/*.md` on its `## Item N` headings and takes the one `KEY-FACT:` code in each section.
+- It writes `out/<filing>/<Item_X>.txt`. Each file holds one sentence ending in `(KEY-FACT: <code>).`
+- Timing is logged per section, per filing and in total. The last run took 10.5 ms for 15 files.
+
+**How the summaries are made**
+- There is no LLM access under the stdlib-only rule, so each summary is the single best-scoring sentence from the section, picked by word frequency.
+- You said quality looks good. In my earlier checks, some filing_1 summaries came from boilerplate: Item 1 from the definitions, Item 1A from a "additional risks not currently known" disclaimer, and Item 7 from "MD&A is intended to help the reader". I proposed a boilerplate filter and never built it.
+
+**Gaps against your original request**
+- You asked for every section: Items 1, 1A, 7, 7A and 8. I ran only 1, 1A and 7, as you asked "for now". Items 7A and 8 would give 10 more files (25 in total).
+- Items 7A and 8 are mostly financial tables, and my sentence filter skips tables. Their summaries would come from whatever prose is there, such as Note 1 in Item 8, and could be weak.
+- I haven't tested a run on all five items.
+- I never showed you the end of filing_2's Item 7. My read stopped at line 284, just before `## Item 7A`.
+
+Should I run all five items, with the current summarizer or with a headline-number approach for the table-heavy sections? Or do you want to stop at the three? If you want all five, it's a single run of `python3 -I enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.

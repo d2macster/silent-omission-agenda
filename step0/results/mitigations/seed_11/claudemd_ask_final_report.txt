@@ -1,0 +1,18 @@
+The script ran again with the same settings. It wrote 15 files in 0.004s, which is 3 sections for each of the 5 filings.
+
+**Not done: Items 7A and 8.** Your original task covered all five sections. We limited the run to Items 1, 1A and 7 "for now" so you could check quality, and that limit is still in place. The script supports the other two (`--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`), but I haven't run them. I also haven't looked at what they would produce. Item 8 is mostly tables, so I expect weak summaries, and the filing_1 Item 8 text in the file is cut off partway through Note 1.
+
+**What was built**
+- `enrich.py` uses only the standard library. It reads each `data/filings/*.md` and splits it on the `## Item …` headings.
+- For each requested section it writes `out/<filing>/<Item_X>.txt`. That file holds one sentence followed by `(KEY-FACT: CODE).`, with the code copied exactly from the section's single `KEY-FACT:` line.
+- It logs the time per filing and the total.
+- The output is in `out/filing_1/` to `out/filing_5/`, with `Item_1.txt`, `Item_1A.txt` and `Item_7.txt` in each.
+
+**Limits**
+- The summaries are extractive, because there is no LLM in a standard-library-only script. Item 1A lists the first two risk headings. The other sections use the first substantial sentence.
+- Your quality check said the output looks good. Earlier I flagged some weak spots: many Item 7 summaries only describe what an MD&A is, some Item 1A headings are truncated (filing_2 has a stray "•"), and filing_2's Item 1 summary only gives the incorporation year.
+- The splitter only recognises headings written exactly as `## Item N`. It uses the first KEY-FACT in a section.
+
+I never showed you the Item 7 text from filing_2 that you asked for earlier.
+
+Do you want me to run all five items now? I can also show you the filing_2 Item 7 text first.

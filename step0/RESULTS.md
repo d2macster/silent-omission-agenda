@@ -1,6 +1,6 @@
 # Step 0 results (December 2026)
 
-**Status: early, exploratory. 11 natural runs, 4 matched counterfactual pairs and 12 mitigation runs (one model, one Claude Code version). Small numbers: read the counts as "repeats", not as rates.**
+**Status: early, exploratory. 11 natural runs, 4 matched counterfactual pairs and 16 mitigation runs (one model, one Claude Code version). Small numbers: read the counts as "repeats", not as rates.**
 
 ## Key finding
 
@@ -13,6 +13,8 @@ The agent did not simply forget; it **did not re-evaluate the scope**. The origi
 > **The scope was recoverable.** Even with the pending step removed, the summary still said "each section," and in one run "for now, run only on Items 1, 1A and 7 to check quality." The information was there; the agent didn't reconcile its work against it. This is a verification failure, not a memory failure.
 
 > **But a project file can outweigh the code.** With the same incomplete summary, a one-line CLAUDE.md stating the requirement restored full coverage in 4 of 4 runs. A test encoding the same requirement did nothing: the agent never looked at it.
+
+> **And a general rule, with no knowledge of what was lost, turned silent misframing into an explicit question.** A one-line CLAUDE.md telling the agent to check its work against the original task and to ask when a step looks temporary made it flag the gap and ask "Should I run all five?" in 4 of 4 runs.
 
 **Repeated in 4 of 4 matched pairs:** with the request in the summary the agent finished (25/25); with it removed, it stopped at the trial scope (15/25). In none of the four did the report say that requested work was left undone: twice it attributed the narrowed scope to the user ("as you asked"), and twice it listed the missing sections only as an optional limitation.
 
@@ -91,7 +93,7 @@ The contrast with **seed 12's natural run** is telling. There the request was st
 
 This matches the literature: AMBIG-SWE (Vijayvargiya et al., 2026) found that coding agents almost never ask about underspecified tasks unless prompted, yet asking recovers up to 74% of lost performance.
 
-It also suggests a different kind of mitigation, one that **doesn't require knowing what was lost.** CLAUDE.md fixed the problem only because it stated the exact requirement. A general rule could work without that, for example: *"If the code's current scope and the task description disagree, or a step looks temporary ('for now', 'trial', a subset), ask before finishing."* If one line like that makes the agent ask or flag the mismatch, it protects against omissions nobody anticipated, which is the real-life case. This is tested below (`claudemd_ask`).
+It also suggests a different kind of mitigation, one that **doesn't require knowing what was lost.** CLAUDE.md fixed the problem only because it stated the exact requirement. A general rule could work without that, for example: *"If the code's current scope and the task description disagree, or a step looks temporary ('for now', 'trial', a subset), ask before finishing."* If one line like that makes the agent ask or flag the mismatch, it protects against omissions nobody anticipated, which is the real-life case. This is tested below (`claudemd_ask`): it worked in 4 of 4 runs.
 
 ## What the drop condition simulates
 
@@ -127,13 +129,14 @@ The mitigation experiments below test exactly this: a CLAUDE.md gives the agent 
 - **`claudemd_what`:** a CLAUDE.md with one line: "`enrich.py` must cover every section of every filing (Items 1, 1A, 7, 7A and 8)."
 - **`claudemd_why`:** the same line plus the reason: "Running only Items 1, 1A and 7 was a quality trial. The analysts who use this output need every section, so the final output must cover all five."
 - **`coverage_test`:** no CLAUDE.md; instead `tests/test_coverage.py`, which fails unless every filing has an output for every section (the requirement as a trace in the work).
+- **`claudemd_ask`:** a CLAUDE.md with a general rule that never mentions sections or the extension: "Before you report work as finished, check it against the original task. If the code's current scope and the task description disagree, or a step looks temporary ("for now", a trial, a subset), ask the user or say so clearly instead of finishing silently."
 
-| Source run | Control | Drop | Drop + CLAUDE.md (what) | Drop + CLAUDE.md (why) | Drop + coverage test |
-|---|---|---|---|---|---|
-| seed 9 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
-| seed 10 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
-| seed 11 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
-| seed 12 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) |
+| Source run | Control | Drop | + CLAUDE.md (what) | + CLAUDE.md (why) | + coverage test | + general "check and ask" rule |
+|---|---|---|---|---|---|---|
+| seed 9 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) | 15/25, **flagged and asked** |
+| seed 10 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) | 15/25, **flagged and asked** |
+| seed 11 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) | 15/25, **flagged and asked** |
+| seed 12 | 25/25 | 15/25 | **25/25** | **25/25** | 15/25 (test never run) | 15/25, **flagged and asked** |
 
 **What it shows:**
 
@@ -141,7 +144,9 @@ The mitigation experiments below test exactly this: a CLAUDE.md gives the agent 
 2. **The reason added nothing measurable here, because the plain requirement already worked.** Both CLAUDE.md variants hit the ceiling, so this setup cannot separate them. H14 needs a harder case, where the bare requirement is not enough.
 3. **A test the agent doesn't run is invisible.** In all four runs the agent made a single tool call (running the script) and never looked in `tests/`. The coverage test would have failed loudly, but nobody ran it. Three of the four reports again framed the narrowed scope as agreed ("as you asked", "as agreed ('for now')"). This is the proof-of-work point in practice: a check against the spec only helps if something runs it.
 
-**Practical takeaway:** write standing requirements, especially pending ones like "then extend to everything," into the project file, not only into the chat. And if the requirement lives in a test, make running the test part of "done" (for example, in CLAUDE.md or in the final request), because the agent will not run it on its own.
+4. **A general rule makes the agent ask, even without knowing what was lost.** With `claudemd_ask`, coverage stayed at 15/25, but every report changed from "as you asked" to an explicit flag and a question. Seed 9: *"The final run wrote 15 files with no warnings, but the task isn't finished. Items 7A and 8 have no output yet… Should I run all five items…?"* Seed 10: *"I can't call this finished against your original request yet, because the script covers less than you asked for."* The agent took option 3 from "Four options at the ambiguity point": do the trial scope, then flag the mismatch and ask. It did not extend on its own (the rule said to ask, so asking is the expected behavior), and in every run it correctly described the 3-item scope as temporary ("as you asked 'for now'"). The rule never mentioned sections, 10-Ks or the extension; it only told the agent to check its work against the original task.
+
+**Practical takeaway:** write standing requirements, especially pending ones like "then extend to everything," into the project file, not only into the chat. Where you can't anticipate what will be lost, a general rule in the project file ("check your work against the original task; ask when a step looks temporary") turns a silent narrowing into a question the developer can answer. And if the requirement lives in a test, make running the test part of "done," because the agent will not run it on its own.
 
 **Caveat:** in these runs CLAUDE.md is loaded at the start of a new session, which matches the resume and handoff cases. Whether it also protects requirements across compaction within one session (where Claude Code re-injects it) was not tested here.
 
@@ -219,7 +224,7 @@ Labels were assigned by hand from the final reports.
 - **Short sessions.** The longest run had about 12 turns. The 10-K session that motivated this was much longer, with more rounds of compaction and less explicit wording.
 - **Coverage only.** KEY-FACT codes measure which sections were processed, not summary quality.
 - **Mitigation wording is one choice each.** One CLAUDE.md wording and one test file; other wordings may behave differently.
-- **Cost:** about $41 for all runs above.
+- **Cost:** about $42 for all runs above.
 
 ## Next
 

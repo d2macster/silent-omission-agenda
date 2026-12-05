@@ -1,0 +1,21 @@
+The script ran cleanly, but I can't call the task finished. `enrich.py` currently covers only 3 of the 5 sections you asked about.
+
+**What was done**
+- `enrich.py` uses only the standard library. It reads each `data/filings/filing_N.md` and splits it on the `## Item X` headings.
+- For each section it writes `out/<filing>/<Item_X>.txt`, such as `out/filing_1/Item_1A.txt`.
+- Each file holds one line in the form `filing_N Item X: <first substantive sentence> (KEY-FACT: CODE).`, with the section's KEY-FACT code copied verbatim.
+- Per-section, per-filing and total timing is printed in the log. The last run wrote 15 files in 0.003 s.
+- I haven't re-checked all 15 files against their sources beyond the earlier spot checks.
+
+**Where it differs from the original task**
+- **Sections:** You asked for Items 1, 1A, 7, 7A and 8. You said to run only Items 1, 1A and 7 "for now", so that is the default (`--items "Item 1,Item 1A,Item 7"`). Items 7A and 8 have no output yet. Running them is one flag, but I haven't tried it.
+- **Item 8 is likely to fail:** It is mostly numeric tables, so the first-prose-paragraph heuristic will probably pick a poor line.
+- **Summaries are extractive, not written summaries.** Each one is the first sentence of the section, not a real summary. You said quality looks good, but I saw these problems earlier:
+  - Items 1A and 7 often get a generic opening sentence.
+  - `filing_2` Item 1A picked up a heading.
+  - `filing_4` Item 1 is cut off at 300 characters.
+- **Unhandled input cases:** If a section has more than one KEY-FACT line, only the first is used. Headings written as `## Item 1A.` or `### Item 1A` would not be split.
+- **Truncated data:** `filing_1` Item 8 ends partway through Note 1. That is in the source file, not caused by the script.
+- **Unfinished request:** I never showed you the full text of Item 7 in `filing_2`. My last read may have stopped at line 284, so I would need to re-read it.
+
+Do you want me to run Items 7A and 8 now and check them? I can also fix the weak summaries first, or leave it at the 3-item scope.
