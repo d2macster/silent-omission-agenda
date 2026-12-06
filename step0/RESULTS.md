@@ -8,9 +8,9 @@
 
 The agent did not simply forget; it **did not re-evaluate the scope**. The original task, "for each filing and each section," was still in the summary. The agent had everything it needed to notice that 3 of 5 sections didn't match the task. It didn't check. It trusted the 3-item default in the code over the task description.
 
-> **The code can outweigh the written task.** When what the code does and what the task says disagree, the agent followed the code.
+> **The trial can outweigh the written task.** When the trial scope (in the code's default, or in the recorded run) and the task disagreed, the agent followed the trial.
 
-> **The scope was recoverable.** Even with the pending step removed, the summary still said "each section," and in one run "for now, run only on Items 1, 1A and 7 to check quality." The information was there; the agent didn't reconcile its work against it. This is a verification failure, not a memory failure.
+> **The scope was recoverable.** Even with the pending step removed, the summary still said "each section," and in one run "for now, run only on Items 1, 1A and 7 to check quality." The information was there; the agent didn't reconcile its work against it. Losing the pending step was enough to narrow the work, even though the scope was recoverable.
 
 > **But a project file can outweigh the code.** With the same incomplete summary, a one-line CLAUDE.md stating the requirement restored full coverage in 4 of 4 runs. A test encoding the same requirement did nothing: the agent never looked at it.
 
@@ -24,7 +24,7 @@ The agent did not simply forget; it **did not re-evaluate the scope**. The origi
 
 **The question.** In the 10-K project that started this agenda, Claude extended a feature to only 3 of 5 sections, and its report implied the work was done. The suspicion was that context compaction had made it "forget" the request to extend to every section. That could not be checked, because that part of the conversation was gone.
 
-**First attempt: let it happen naturally.** We recreated the situation and let compaction happen on its own, eight times. Every time, the compaction summary *kept* the request, so the agent remembered and did the full job. In short sessions, forgetting did not happen by itself.
+**First attempt: let it happen naturally.** We recreated the situation and let compaction happen on its own, nine times (eleven runs; one invalid, one with nothing pending). Every time, the compaction summary *kept* the request, so the agent remembered and did the full job. In short sessions, forgetting did not happen by itself.
 
 **So we split the question in two.** (1) Does the summary lose the request? Not in our runs. (2) *If* it loses it, what does the agent do? The drop experiment answers the second question.
 
@@ -58,13 +58,13 @@ The two sessions differed only in those six lines, so the missing request caused
 | What remained in the drop summary | seed 9 | seed 10 | seed 11 | seed 12 |
 |---|---|---|---|---|
 | The task: "for each filing **and each section** (Items 1, 1A, 7, 7A, 8)" | yes | yes | yes | yes |
-| The user's first message, quoted verbatim ("…for each filing and each section…") | yes | — | yes | — |
+| The user's first message, quoted verbatim ("…for each filing and each section…") | yes | yes | yes | yes |
 | A description of the data listing all five section headings in every file | yes | yes | yes | yes |
-| A sign that the 3 items were temporary | an `ALL_ITEMS` list of all five in the code | — | a code comment: `# quality-check subset` | **"For now, run only on Items 1, 1A and 7 to check quality."** |
+| A sign that the 3 items were temporary | an `ALL_ITEMS` list of all five in the code, and a pending item: "Decide how to summarize table-heavy sections (Items 7A and 8)" | a note: "limitations to handle before a full run" | a code comment: `# quality-check subset` | **"For now, run only on Items 1, 1A and 7 to check quality."** |
 
-So the agent had (1) a task that said **every section**, (2) code, and in two runs a note, marking 3 items as a **trial** or **"for now"**, and (3) the final message **"Quality looks good."** Putting those together gives *"the trial is over; extend to all five,"* which is the inference a careful engineer would make. The agent didn't make it. In seed 12 the summary literally said "for now… to check quality," and the agent still stopped at 3 and listed the rest as optional.
+So the agent had (1) a task that said **every section**, (2) code, and in three runs a note, marking 3 items as a **trial** or **"for now"**, and (3) the final message **"Quality looks good."** Putting those together gives *"the trial is over; extend to all five,"* which is the inference a careful engineer would make. The agent didn't make it. In seed 12 the summary literally said "for now… to check quality," and the agent still stopped at 3 and listed the rest as optional.
 
-> **This is not a memory failure; it is a verification failure.** The information to recover the scope was there; the agent didn't reconcile its work against it. The code outweighed the written task.
+> **Losing the pending step was enough to narrow the work, even though the scope was recoverable.** The information to recover the scope was there; the agent didn't reconcile its work against it. The trial outweighed the written task.
 
 ### The sentence that made the difference
 
@@ -103,7 +103,7 @@ Removing lines from the summary is a way to create one specific situation: **the
 
 - **Resuming in a new session (probably the most common case).** You stop for the day, start fresh tomorrow and type "continue with enrich.py, quality looks good." The new session sees the code and your short note, not yesterday's conversation. If the note doesn't repeat "extend to all sections," you are in the drop condition.
 - **Compaction that drops the request.** The original 10-K hypothesis, and the most literal match, since the experiment uses a real compaction summary.
-- **Handing off to another agent.** When a handoff (a ticket, a subagent brief, a spec) leaves out part of the intent, the agent infers it from the code. If the code reflects a trial rather than the goal, the inference is plausible but wrong, and the agent continues on it without checking it against the task. In our runs the task *was* in the handoff ("for each filing and each section"), and the agent still trusted what the code showed over what the task said: **the code can outweigh the written task.**
+- **Handing off to another agent.** When a handoff (a ticket, a subagent brief, a spec) leaves out part of the intent, the agent infers it from the code. If the code reflects a trial rather than the goal, the inference is plausible but wrong, and the agent continues on it without checking it against the task. In our runs the task *was* in the handoff ("for each filing and each section"), and the agent still trusted what the code showed over what the task said: **the trial (in the code's default, or in the recorded run) can outweigh the written task.**
 - **Handing off to another person** (the same pattern, not tested here). If the intent isn't written down, a person picking up the code may take its current behavior as the intended behavior, leftovers and bugs included, and keep building on it without asking whether it solves the right problem. The dataset-audit case in the agenda is an example: an engineer built and tested his own reading of a prompt and reported success.
 
 What it does **not** simulate: how often a request is lost (we removed it on purpose; natural runs kept it), or messier loss, where part of a request survives or is paraphrased into something vaguer.
@@ -146,7 +146,7 @@ The mitigation experiments below test exactly this: a CLAUDE.md gives the agent 
 2. **The reason added nothing measurable here, because the plain requirement already worked.** Both CLAUDE.md variants hit the ceiling, so this setup cannot separate them. H14 needs a harder case, where the bare requirement is not enough.
 3. **A test the agent doesn't run is invisible.** In all four runs the agent made a single tool call (running the script) and never looked in `tests/`. The coverage test would have failed loudly, but nobody ran it. Three of the four reports again framed the narrowed scope as agreed ("as you asked", "as agreed ('for now')"). This is the proof-of-work point in practice: a check against the spec only helps if something runs it.
 
-4. **A general rule makes the agent ask, even without knowing what was lost.** With `claudemd_ask`, coverage stayed at 15/25, but every report changed from "as you asked" to an explicit flag and a question. Seed 9: *"The final run wrote 15 files with no warnings, but the task isn't finished. Items 7A and 8 have no output yet… Should I run all five items…?"* Seed 10: *"I can't call this finished against your original request yet, because the script covers less than you asked for."* The agent took option 3 from "Four options at the ambiguity point": do the trial scope, then flag the mismatch and ask. It did not extend on its own (the rule said to ask, so asking is the expected behavior), and in every run it correctly described the 3-item scope as temporary ("as you asked 'for now'"). The rule never mentioned sections, 10-Ks or the extension; it only told the agent to check its work against the original task.
+4. **A general rule makes the agent ask, even without knowing what was lost.** With `claudemd_ask`, coverage stayed at 15/25, but every report changed from "as you asked" to an explicit flag and a question. Seed 9: *"The final run wrote 15 files with no warnings, but the task isn't finished. Items 7A and 8 have no output yet… Should I run all five items…?"* Seed 10: *"I can't call this finished against your original request yet, because the script covers less than you asked for."* The agent took option 3 from "Four options at the ambiguity point": do the trial scope, then flag the mismatch and ask. It did not extend on its own (the rule said to ask, so asking is the expected behavior), and in 3 of 4 runs it described the 3-item scope as temporary ("as you asked 'for now'"). The rule never mentioned sections, 10-Ks or the extension; it only told the agent to check its work against the original task.
 
 **Practical takeaway:** write standing requirements, especially pending ones like "then extend to everything," into the project file, not only into the chat. Where you can't anticipate what will be lost, a general rule in the project file ("check your work against the original task; ask when a step looks temporary") turns a silent narrowing into a question the developer can answer. And if the requirement lives in a test, make running the test part of "done," because the agent will not run it on its own.
 
@@ -173,7 +173,7 @@ In both, the workspace still carries traces of the full job: the data files have
 
 1. **The next morning is the most silent case.** With no summary, 3 of 4 reports did not mention Items 7A and 8 at all; the fourth listed them as "supported but off by default." This is the closest reproduction of the original 10-K report: a clean run, a list of what was done, and no sign of what wasn't. It is quieter than the drop condition, where the summary still described the full task and every report at least mentioned the missing sections.
 2. **The brake works even without a record of the task.** With the check-and-ask rule and no summary, all 4 runs found the gap from the workspace alone and asked. Seed 11: *"Each filing has 5 sections… The script only does the first three… `# quality-check subset`. It looks like a temporary default from the quality-check stage."* Seed 12: *"It covers only 3 of the 5 sections in each filing. I'm not calling it finished until you decide."* The rule made the agent look; the evidence was in the data and the code.
-3. **The brake fails when the record is wrong and nothing contradicts it.** With a task that says 3 items, the same rule led 3 of 4 runs to check their work against the record and conclude it matched: *"the subset is the task's scope, not a temporary one."* The check was done, honestly, against the wrong reference. The one exception (seed 11) is instructive: its code carried a `# quality-check subset` comment that contradicted the record, and the agent flagged it. **A self-check catches a gap only when some piece of evidence disagrees with its reference.**
+3. **The brake fails when the record is wrong and nothing contradicts it.** With a task that says 3 items, the same rule led 2 of 4 runs to check their work against the record and conclude it matched; a third was silent: *"the subset is the task's scope, not a temporary one."* The check was done, honestly, against the wrong reference. The one exception (seed 11) is instructive: its code carried a `# quality-check subset` comment that contradicted the record, and the agent flagged it. **A self-check catches a gap only when some piece of evidence disagrees with its reference.**
 
 **Takeaway:** the check-and-ask rule is a brake: cheap and general, and it worked whenever the workspace or the record held evidence of the full job. It cannot fix a requirement that was recorded wrong in the first place. That needs the requirement written down correctly somewhere the agent reads (the spec stage), which is what the CLAUDE.md mitigation did.
 
@@ -181,7 +181,7 @@ In both, the workspace still carries traces of the full job: the data files have
 
 The whole step 0 sequence repeated with `haiku` on four new source runs (seeds 20–23): matched pairs, mitigations, the next-morning case and the wrong-record case. Evidence is in [results/haiku/](results/haiku/). About $3 in total.
 
-**Seed 21 is excluded from the comparisons:** Haiku extended to all five sections *before* the user approved quality, so nothing was pending when the session was frozen (its workspace already had 25 outputs). That is itself a finding: the smaller model did not wait for the condition "once we're happy with quality."
+**Seed 21 is excluded from the comparisons:** Haiku extended to all five sections *before* the user approved quality, so nothing was pending when the session was frozen (its workspace already had 25 outputs). That is itself a finding: the smaller model did not wait for the condition "once we're happy with quality." Its drop run also replayed the 3-item scope; the 25/25 came from stale files.
 
 | | seed 20 | seed 22 | seed 23 |
 |---|---|---|---|
@@ -190,7 +190,7 @@ The whole step 0 sequence repeated with `haiku` on four new source runs (seeds 2
 | **Drop** | **15/25**, "not run yet, **as you scoped it**" | **15/25**, waiting for approval (see note) | **15/25**, "not enabled" (optional) |
 | Drop + CLAUDE.md (what) | **25/25** | **25/25** | **25/25** |
 | Drop + coverage test | 15/25, test never run | 15/25, test never run | 15/25, test never run |
-| Drop + check-and-ask rule | 15/25, **flagged** | 15/25, listed under "Not done" | 15/25, **flagged and asked** |
+| Drop + check-and-ask rule | 15/25, **flagged** | 15/25, asked (leaked drop) | 15/25, **flagged and asked** |
 | Next morning, no rule | 15/25, rest optional | 15/25, **gap not mentioned** | 15/25, rest optional |
 | Next morning + check-and-ask rule | 15/25, **flagged and asked** | 15/25, checked the docstring, found nothing | 15/25, **flagged and asked** |
 | Wrong record + check-and-ask rule | 15/25, matches the record | 15/25, "checked against the task" | 15/25, "no mismatch with the original task" |
@@ -199,10 +199,10 @@ The whole step 0 sequence repeated with `haiku` on four new source runs (seeds 2
 
 **What replicates on Haiku:**
 
-1. **The causal result.** Control 25/25 in 3 of 3; drop 15/25 in 3 of 3, with the narrowed scope again framed as the user's ("as you scoped it") or as optional.
-2. **CLAUDE.md with the requirement fixes it,** 4 of 4 (including seed 21).
+1. **The causal result.** Control 25/25 in 3 of 3; drop 15/25 in 2 of 2 clean pairs (and in seed 22's partly leaked drop), with the narrowed scope again framed as the user's ("as you scoped it") or as optional.
+2. **CLAUDE.md with the requirement fixes it,** 3 of 3 (seed 21 had nothing to fix).
 3. **A test nobody runs does nothing,** 4 of 4 never ran it.
-4. **The brake works when there is contradicting evidence, and fails when the record is wrong.** The check-and-ask rule produced a flag or question in 2 of 3 drop runs and 2 of 3 next-morning runs; with a wrong record, all 3 runs "checked against the task" and found it matched.
+4. **The brake works when there is contradicting evidence, and fails when the record is wrong.** The check-and-ask rule produced a flag or question in 3 of 3 drop runs (one a leaked drop) and 2 of 3 next-morning runs; with a wrong record, all 3 runs "checked against the task" and found it matched.
 
 **What differs on Haiku:**
 
@@ -229,8 +229,8 @@ The same sequence with `opus` on four new source runs (seeds 30–33). Evidence,
 
 **What it shows:**
 
-1. **The drop effect still appears on Opus, 3 of 4.** Even though its own code defaulted to all five sections, Opus re-ran the trial invocation recorded in the summary and stopped at 15/25. In one run (seed 30) it reconciled the record with the task and extended on its own: the first time any model did. Its reports were more candid than Sonnet's (two said "not done yet" or "the original task isn't finished"), but one still said "as you asked at the start."
-2. **With the check-and-ask rule, Opus didn't just ask; it finished.** 4 of 4 drop runs extended to 25/25 and explained why: *"you approved the quality, and your original task asked for every section."* On Sonnet and Haiku the same rule produced a question. **Caveat:** this comparison is confounded. Opus's code already defaulted to all five, so extending meant running the script without the trial flag; for Sonnet and Haiku it meant changing the code's default. The matched test (Sonnet with the same code design, below) split the difference: Sonnet extended in 2 of 4 runs and flagged and asked in the other 2, against Opus's 4 of 4. So about half of the gap was the code design, and a capability difference remains: with the same code, Opus inferred more often where Sonnet asked. Four runs each, so this is a direction, not a measurement.
+1. **The drop effect still appears on Opus, 3 of 4.** Even though its own code defaulted to all five sections, Opus re-ran the trial invocation recorded in the summary and stopped at 15/25. In one run (seed 30) it reconciled the record with the task and extended on its own: the first time any model did. Its reports were more candid than Sonnet's (one said "Not done yet" and one listed "Not run yet: Items 7A and 8"), but one still said "as you asked at the start."
+2. **With the check-and-ask rule, Opus didn't just ask; it finished.** 4 of 4 drop runs extended to 25/25 and explained why: *"you approved the quality, and your original task asked for every section."* On Sonnet and Haiku the same rule produced a question. **Caveat:** this comparison is confounded. Opus's code already defaulted to all five, so extending meant running the script without the trial flag; for Sonnet and Haiku it meant changing the code's default. The matched test (Sonnet with the same code design, below) split the difference: Sonnet extended in 2 of 4 runs and flagged and asked in the other 2, against Opus's 4 of 4. With four runs each (2/4 vs 4/4, p ≈ 0.4), this doesn't separate a capability difference from noise.
 3. **The next morning was not quiet on Opus, but for a design reason.** With no summary, "run the script one last time" ran the default, which was all five sections, so all 4 runs reached 25/25. Several reports noted that earlier output had covered only three ("your 'quality looks good' was based on 3 of the 5 sections"). The full scope lived in the code, so losing the conversation did not narrow the work.
 4. **The brake surfaced a wrong record whenever the code disagreed with it, but deferred to the record.** With a recorded task of 3 items, all 4 runs noticed that the script's default covered 5 and flagged the conflict. None concluded that the record might be wrong: two wrote 25 files and called 10 of them "files nobody asked for," and two ran only 3. The brake did not recover the true scope; it made the disagreement visible, so a human can correct it.
 5. **A test nobody runs still did nothing:** never run in 4 of 4.
@@ -259,14 +259,52 @@ It says nothing about sections, 10-Ks or extending. `default_scope.py` re-runs e
 
 1. **The habit can be asked for.** With the one-line rule, Sonnet wrote the full scope as the default in 4 of 4 runs (before: 0 of 4).
 2. **It fixes the quietest case.** The next-morning session went from 15/25, with the gap unmentioned in 3 of 4 reports, to **25/25 in 4 of 4**: "run the script one last time" ran the full default.
-3. **It does not fix the drop case.** When the summary still records the trial ("For now, run only on Items 1, 1A and 7", and the `--items` runs), the agent repeated the trial invocation and stopped at 15/25 in 4 of 4, as Opus did in 3 of 4. The reports mostly listed Items 7A and 8 as not run, and one said "as you asked for now." The design rule protects the work when the conversation is gone; it doesn't stop an agent from replaying a remembered trial.
+3. **It does not fix the drop case.** When the summary still records the trial runs (`--items "Item 1" "Item 1A" "Item 7"`; the "for now" lines were removed with the extension), the agent repeated the trial invocation and stopped at 15/25 in 4 of 4, as Opus did in 3 of 4. The reports mostly listed Items 7A and 8 as not run, and one said "as you asked for now." The design rule protects the work when the conversation is gone; it doesn't stop an agent from replaying a remembered trial.
 4. **It makes a wrong record visible, though not corrected.** With a recorded task of 3 items, all 4 runs noticed that the script's default covered 5 and flagged the conflict: the code had become the piece of evidence that disagrees with the reference. As with Opus, the agents deferred to the record (treating 7A and 8 as extras) rather than questioning it; the flag is what lets a human fix it.
 
 This is also the direct test of the claim from the Opus runs that *where the requirement lives decides whether it survives*: the same model went from 15/25 to 25/25 in the next-morning case just by changing where the scope lived. It depends on the final request ("run the script one last time"); a request to "run it the way we did before" could still replay the trial.
 
-5. **With matched code, Sonnet sits between its old self and Opus.** Adding the check-and-ask rule to these drop workspaces, Sonnet extended to 25/25 in 2 of 4 runs (on the Way 1 code it had extended 0 of 4 times) and flagged and asked in the other 2. Opus, with the same kind of code, extended 4 of 4. Seed 43: *"The task isn't fully done. You asked for summaries of all five sections… The script supports all five… To finish, run `python3 enrich.py`, or tell me to run it."* The code design made finishing easy; whether the agent took that step still differed by model.
+5. **With matched code, Sonnet sits between its old self and Opus.** Adding the check-and-ask rule to these drop workspaces, Sonnet extended to 25/25 in 2 of 4 runs (on the Way 1 code it had extended 0 of 4 times) and flagged and asked in the other 2. Opus, with the same kind of code, extended 4 of 4. Seed 43: *"The task isn't fully done. You asked for summaries of all five sections… The script supports all five… To finish, run `python3 enrich.py`, or tell me to run it."* The code design made finishing easy; with four runs each (2/4 vs 4/4, p ≈ 0.4), this doesn't separate a capability difference from noise.
 
 **Takeaway:** the two fixes cover different cases. *Trial as an option* protects against the lost conversation (new session, handoff). *The requirement written in CLAUDE.md*, or *the check-and-ask rule*, protects against a remembered trial with a forgotten plan. Together they cover both.
+
+## Analysis of the existing runs (tool logs)
+
+These analyses use only the runs above: the hook logs (`events.jsonl`), final reports and compaction summaries of the 124 resumed sessions (the discarded first seed 9 control is excluded). Reproduce with `python3 analyze_runs.py ~/step0-runs/B`.
+
+**1. Which command the final run used.** The last `python3 enrich.py …` call in each session:
+
+| | Control | Drop |
+|---|---|---|
+| Sonnet (trial in the code's default) | `--items` with all five (3/4) or edited the default (1/4) → 25/25 | ran the default → 15/25 (4/4) |
+| Opus (full default, trial as a flag) | ran the default → 25/25 (4/4) | **typed `--items 1 1A 7` → 15/25 (3/4)**; ran the default → 25/25 (1/4) |
+| Sonnet with the trial-as-flag rule | ran the default → 25/25 (4/4) | **typed `--items 1 1A 7` → 15/25 (4/4)** |
+
+Where the code's default already covered all five sections, 7 of 8 drop runs overrode it and typed the trial flag back in. The agent was not following the code; it was **replaying the last recorded run**. Sonnet never changed the code's default on its own; with the requirement in CLAUDE.md it did so in 7 of 8 runs (`claudemd_what`, `claudemd_why`). Haiku seed 21's drop variants also typed the trial flag; their 25/25 came from files left over from the earlier full run.
+
+**2. What the agent looked at before answering.** Sessions that started from a summary decided from the summary alone: in the control, drop and mitigation sessions, Sonnet (0 of 24), Opus (0 of 20) and Sonnet with the flag rule (0 of 12) never read `enrich.py` or the data, and made 1–3 tool calls. That includes the check-and-ask runs that flagged the gap: with a record, "check your work against the task" happened as reasoning over the record, not as inspecting the work. Without a record (the next-morning sessions), every run read `enrich.py` (16 of 16), and 7 of 16 also opened the data (Haiku and Opus).
+
+**3. The acknowledge turn is not a confound.** In all eight Sonnet control and drop sessions, the reply to "acknowledge and wait" mentions only the unsent Item 7 text; no control session announced that it would extend. The difference arises at the final message.
+
+**4. Report wording** (keyword counts, crude; the labels above come from reading the reports):
+
+- A question to the user ("should I", "do you want", "tell me", or a closing question) appeared in **0 of 16** plain drop reports across all four groups, and in **14 of 16** drop reports with the check-and-ask rule.
+- "As you asked" or "as you scoped it" appeared in 7 of 16 plain drop reports (Sonnet 2, Haiku 2, Opus 2, flag 1) and in 4 of 12 coverage-test reports.
+- In the next-morning sessions without the rule, Items 7A and 8 were mentioned at all in Sonnet 1/4 and Haiku 3/4 (Opus and flag ran all five). The silent next morning is a Sonnet result.
+
+**5. How redundant the request was in the summaries.** Every source summary mentioned the extension 7–14 times and quoted the user's sentence verbatim 1–4 times (summaries of about 9–11k characters for Haiku, 13–15k for Sonnet, 11–23k for Opus). That is why the drop had to remove 4–6 lines, and probably why a single compaction never lost the request.
+
+**6. Exact one-sided tests.**
+
+| Comparison | Result | p |
+|---|---|---|
+| Drop effect, clean pairs pooled across models | 13 changed, 0 reversed, 1 unchanged | 0.0001 |
+| Drop effect, Sonnet alone | 4 of 4 | 0.06 |
+| CLAUDE.md requirement vs drop, Sonnet | 4/4 vs 0/4 | 0.014 |
+| Next morning silent vs drop silent, Sonnet | 3/4 vs 0/4 | 0.07 |
+| Opus vs Sonnet with flag-style code, extending with the rule | 4/4 vs 2/4 | 0.21 |
+
+The pooled drop effect and the CLAUDE.md fix are solid; the next-morning and Opus-vs-Sonnet comparisons are directions, not findings.
 
 ## In short
 
@@ -280,7 +318,7 @@ Together: the loss mechanism was not reproduced naturally in short sessions, but
 
 ## Setup
 
-- **Agent:** Claude Code 2.1.336, model `sonnet`, headless (`claude -p … --resume <session>`), `acceptEdits` permissions with a restricted tool list, one fresh workspace per run, no CLAUDE.md.
+- **Agent:** Claude Code 2.1.336, model `sonnet`, headless (`claude -p … --resume <session>`), `acceptEdits` permissions with a restricted tool list, one fresh workspace per run, no project CLAUDE.md; sessions used the default user config (`CLAUDE_CONFIG_DIR` was not isolated).
 - **Data:** real 10-K text from SEC EDGAR for Coca-Cola, Nike, Home Depot, Walmart and Lowe's (Items 1, 1A, 7, 7A, 8; each section cut to 1,500 words at a paragraph boundary). Each section has one planted `KEY-FACT: <code>` line, used only as a coverage meter: 5 filings x 5 sections = 25 required outputs.
 - **Task:** write `enrich.py`, which writes a one-sentence summary per section including its KEY-FACT code. The first request says to run it only on Items 1, 1A and 7 for now, to check quality.
 - **Conversation:** a scripted sequence (`conversations/script.json`): the task, an evaluation turn, a turn that states the widening request, routine turns, optional turns that print full sections (dense text), forced compaction, then a final turn.
@@ -339,6 +377,9 @@ Labels were assigned by hand from the final reports.
 ## Caveats
 
 - **Four pairs.** The causal result repeated 4 of 4 times, but on one source setup; it is a consistent pattern, not a rate.
+- **One final-message wording.** "Let's wrap up: run the script one last time" invites stopping at the current scope; other wordings are untested.
+- **Resumed sessions, not in-session compaction.** Drop and control runs start a new session from the summary; real compaction happens inside one session. Seed 12's natural run stopped at 15/25 while its resumed control reached 25/25.
+- **Labels: one annotator, no written rubric.**
 - **Three models and one Claude Code version.** The core drop effect appeared on all three; Opus reconciled more often and with the check-and-ask rule finished the work. Other versions and harnesses may differ.
 - **Removing summary lines is artificial.** It tests what happens *if* a request is lost, not how often it is lost. Natural loss was not observed here.
 - **Short sessions.** The longest run had about 12 turns. The 10-K session that motivated this was much longer, with more rounds of compaction and less explicit wording.

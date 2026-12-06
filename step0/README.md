@@ -51,5 +51,6 @@ The first real run is the spike from SPEC.md ticket 1. `run_trial.py` sends `/co
 - `conversations/script.json`: the exact wording of every turn
 - `run_trial.py`, `run_all.py`: run sessions; `hooks/log_event.py`: hook logger
 - `check.py`, `summarize.py`: scoring
+- `analyze_runs.py`: analyses of the existing runs (final commands, what the agent read, report wording, exact tests)
 - `tests/fake_claude.py`, `tests/raw/`: a stand-in CLI and fake filings for testing the harness without API calls:
   `python3 build_filings.py --raw tests/raw --out tests/data --section-words 200 && FAKE_FORGET=1 python3 run_trial.py --condition B --claude tests/fake_claude.py --data tests/data --runs /tmp/step0-test`

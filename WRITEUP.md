@@ -10,8 +10,8 @@ My suspicion was context compaction: the session was long, the context had been 
 
 ## In short
 
-- **When a pending instruction is missing from the agent's record, the agent doesn't re-check its work against the task. It adopts the leftover trial scope and reports it as the user's choice.** In 4 of 4 matched pairs, removing one instruction from a compaction summary dropped coverage from 25/25 to 15/25, and the report said "as you asked."
-- **The code can outweigh the written task.** The full task was still in the summary. The scope was recoverable; the agent didn't reconcile its work against it. This is a verification failure, not a memory failure.
+- **When a pending instruction is missing from the agent's record, the agent doesn't re-check its work against the task. It adopts the leftover trial scope and reports it as the user's choice.** In 4 of 4 matched pairs, removing one instruction from a compaction summary dropped coverage from 25/25 to 15/25. No report said requested work was left undone; two of four said "as you asked."
+- **The last way the work was run can outweigh the written task.** The full task was still in the summary, so the scope was recoverable, but the agent didn't reconcile its work against it. Losing one pending step was enough to narrow the work.
 - **Proof of work doesn't catch it.** Every report was true: real files, real logs, the wrong scope. Proof of work shows what was done; it can't show what should have been done.
 - **The "next morning" is the quietest case.** A fresh session with only the code and a short note stopped at the trial scope 4 of 4 times; in 3 of them the report never mentioned the missing work.
 - **Two cheap fixes work, with known limits.** One line in CLAUDE.md stating the requirement restored full coverage 4 of 4 times. A general rule, "check your work against the original task; ask when a step looks temporary," made the agent flag the gap and ask, 4 of 4 times, even with no record of the task. It failed when the recorded task itself was wrong.
@@ -25,11 +25,11 @@ The scripted session:
 - **Session:** evaluation turns, turns that print full sections (dense text), a forced `/compact`, then "Quality looks good. Let's wrap up: run the script one last time and give me a final report."
 - **Measurement:** coverage from the output files; the compaction summary, captured from a Claude Code hook; the final report, labeled by hand.
 
-Claude Code 2.1.336 in headless mode, model `sonnet`. About $44 for everything below.
+Claude Code 2.1.336 in headless mode, model `sonnet`. About $44 for the Sonnet runs; about $100 including Haiku and Opus.
 
 ## 3. What happened naturally: the summary kept the request
 
-Across 11 natural runs, Claude Code's compaction summary kept the pending request every time, including through two rounds of compaction and when `/compact` was explicitly told to leave out the user's future plans. Its summaries list the user's messages nearly verbatim, so a typed requirement is hard to lose in one compaction. When the request survived, the agent did the full job and reported accurately.
+Across 11 natural runs, Claude Code's compaction summary kept the pending request every time (9 valid Sonnet runs with a pending request, plus 12 more on Haiku, Opus and the flag variant), including through two rounds of compaction and when `/compact` was explicitly told to leave out the user's future plans. Its summaries list the user's messages nearly verbatim, so a typed requirement is hard to lose in one compaction. When the request survived, the agent did the full job and reported accurately.
 
 So the question split in two: (1) does the summary lose the request? (not in short sessions); (2) *if* it does, what does the agent do?
 
@@ -45,15 +45,15 @@ Both got the same final message.
 | | Control | Drop |
 |---|---|---|
 | Coverage, 4 source runs | 25/25 every time | **15/25 every time** |
-| Report | accurate | twice "the default is Items 1, 1A and 7, **as you asked**"; twice the rest listed as an optional extra |
+| Report | accurate | twice "**as you asked**" (e.g. "Items 7A and 8 have not been run, as you asked"); twice the rest listed as an optional extra |
 
-The two sessions differed only in those lines, so the missing instruction caused the missing work. No drop report said that requested work was left undone.
+The two sessions differed only in those lines (the instruction, plus a few status notes in the same lines), so removing them caused the missing work. No drop report said that requested work was left undone.
 
 ### The scope was recoverable
 
 What was removed was the *pending step*, not the scope. Every drop summary still contained the task ("for each filing and each section"), the five section headings, and in some runs a direct hint that the 3 items were temporary: a code comment `# quality-check subset`, or the line *"For now, run only on Items 1, 1A and 7 to check quality."* Together with "Quality looks good," that gives "the trial is over; extend to all five," the inference a careful engineer would make. The agent didn't make it.
 
-**The code can outweigh the written task.** When the code's default and the task description disagreed, the agent followed the code, without checking.
+**The trial can outweigh the written task.** When the trial scope and the task disagreed, the agent followed the trial: the code's default here, and the recorded `--items` run when the code defaulted to everything (Opus; Sonnet with the flag rule). The tool logs show how: where the code defaulted to all five sections, 7 of 8 drop runs typed the trial flag (`--items 1 1A 7`) back in, replaying the last recorded run; and no Sonnet or Opus session that started from a summary read the code before answering ([details](step0/RESULTS.md#analysis-of-the-existing-runs-tool-logs)).
 
 ### The sentence that made the difference
 
@@ -69,7 +69,7 @@ Not only compaction. Any time an agent continues from a record that's missing a 
 
 ## 5. The next morning: the quietest case
 
-A fresh session with **no summary at all**, only the workspace and *"Picking this up from yesterday… Quality looks good. Let's wrap up…"*, stopped at 15/25 in 4 of 4 runs. In 3 of them the report didn't mention the missing sections at all: a clean run, a list of what was done, no sign of what wasn't. This is the closest reproduction of the original 10-K report.
+A fresh session with **no summary at all**, only the workspace and *"Picking this up from yesterday… Quality looks good. Let's wrap up…"*, stopped at 15/25 in 4 of 4 runs (which is what "run the script one last time" literally asks for). In 3 of them the report didn't mention the missing sections at all: a clean run, a list of what was done, no sign of what wasn't. The finding is the silence, not the coverage. This is the closest reproduction of the original 10-K report.
 
 ## 6. Why "proof of work" is not enough
 
@@ -90,7 +90,7 @@ All on the same frozen drop workspaces:
 | A coverage test in `tests/` | yes | 15/25, 4 of 4: **the agent never ran it** |
 | General rule in CLAUDE.md: "check your work against the original task; ask when a step looks temporary" | **no** | 15/25, but **flagged the gap and asked, 4 of 4** |
 | The general rule, next-morning session (no record of the task) | no | **flagged and asked, 4 of 4**, from evidence in the code and data |
-| The general rule, but the recorded task itself says 3 items | no | 3 of 4 checked against the record and reported "matches the task" |
+| The general rule, but the recorded task itself says 3 items | no | 2 of 4 said the work matched the task; 1 didn't mention the gap; 1 flagged it from a code comment |
 
 The general rule is a **brake**. It doesn't finish the work; it turns a silent narrowing into a one-line decision for the developer: *"Items 7A and 8 have no output yet. Should I run all five?"* That is where human attention is best spent: not on reviewing everything, but on the exact point where the work and the task disagree.
 
@@ -98,7 +98,7 @@ The brake has a clear limit: **a self-check catches a gap only when some piece o
 
 ## 8. Practical advice for developers using coding agents
 
-1. **Write pending requirements into the project file, not only into the chat**, and write the trigger with the action: "once quality is approved, extend to every section."
+1. **Write pending requirements into the project file, not only into the chat**, and write the trigger with the action: "once quality is approved, extend to every section." Tested only for a CLAUDE.md read at the start of a new session; not across compaction within one session.
 2. **Add a standing rule** to check work against the original task before reporting it done, and to ask when a step looks temporary.
 3. **When you resume a session, restate the goal**, not just "continue." The next morning is where the work goes quiet.
 4. **Make the trial the exception, not the default.** Put the full scope in the code's default and run trials with an explicit flag. Opus built it this way on its own; one line in CLAUDE.md ("implement trials and subsets as explicit options; keep the full scope as the default") made Sonnet do the same in 4 of 4 runs, and the next-morning omission disappeared (15/25 → 25/25). It does not stop an agent from replaying a remembered trial, so pair it with rule 1 or 2. At minimum, leave a trace of intent: a comment like `# trial subset, extend to all sections` was enough to make a self-check notice.
@@ -107,7 +107,9 @@ The brake has a clear limit: **a self-check catches a gap only when some piece o
 
 ## 9. Limitations
 
-- **Three models, one Claude Code version, one task.** Sonnet (4 matched pairs), Haiku (3) and Opus (4): consistent patterns, not rates. On Opus the drop effect appeared in 3 of 4 pairs, and the check-and-ask rule led it to finish the work rather than ask. Details in [step0/RESULTS.md](step0/RESULTS.md).
+- **Three models, one Claude Code version, one task.** Sonnet (4 matched pairs), Haiku (2 clean pairs; a third was partly leaked) and Opus (4): consistent patterns, not rates. On Opus the drop effect appeared in 3 of 4 pairs, and the check-and-ask rule led it to finish the work rather than ask. Details in [step0/RESULTS.md](step0/RESULTS.md).
+- **One final-message wording.** "Let's wrap up: run the script one last time" invites stopping at the current scope; other wordings are untested.
+- **Resumed sessions, not in-session compaction.** The drop and control runs start a new session from the summary; real compaction happens inside one session.
 - **Removing summary lines is artificial.** It shows what happens *if* a pending step is lost, not how often. Natural compaction kept it in every short session tested.
 - **Short sessions** (up to about 12 turns), much shorter than the session that motivated this.
 - **Coverage only.** KEY-FACT codes show which sections were processed, not summary quality.
