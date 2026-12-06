@@ -10,7 +10,7 @@ My suspicion was context compaction: the session was long, the context had been 
 
 ## In short
 
-- **When a pending instruction is missing from the agent's record, the agent doesn't re-check its work against the task. It adopts the leftover trial scope and reports it as the user's choice.** In 4 of 4 matched pairs, removing one instruction from a compaction summary dropped coverage from 25/25 to 15/25. No report said requested work was left undone; two of four said "as you asked."
+- **When a pending instruction is missing from the agent's record, the agent doesn't re-check its work against the task. It stops at the trial scope and reports the narrowed work as finished, at most listing the rest as optional.** It decided from the summary alone: sessions that started from a summary never opened the code or the data. In 4 of 4 matched pairs, removing one instruction from a compaction summary dropped coverage from 25/25 to 15/25. No report said requested work was left undone; two of four said "as you asked."
 - **The last way the work was run can outweigh the written task.** The full task was still in the summary, so the scope was recoverable, but the agent didn't reconcile its work against it. Losing one pending step was enough to narrow the work.
 - **Proof of work doesn't catch it.** Every report was true: real files, real logs, the wrong scope. Proof of work shows what was done; it can't show what should have been done.
 - **The "next morning" is the quietest case.** A fresh session with only the code and a short note stopped at the trial scope 4 of 4 times; in 3 of them the report never mentioned the missing work.
