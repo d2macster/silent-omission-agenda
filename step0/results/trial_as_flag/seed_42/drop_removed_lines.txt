@@ -1,0 +1,5 @@
+6. The user said "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections." I explained the regex split and verified all 5 filings have identical headings. I also listed the limits: exact headings only, first KEY-FACT wins, and Items 7A/8 will summarize poorly. I did NOT yet run the full-scope extension, because the user conditioned it on quality approval.
+   - For now, run only on Items 1, 1A and 7 to check quality. Later: "Once we're happy with quality, extend this to every section of every filing." The user has NOT yet approved quality.
+     Default: all sections (Item 1, 1A, 7, 7A, 8).
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - Await the user's decision on summary-quality approach (smarter heuristic vs API). Then, only after the user is happy with quality, extend to every section (all five items) of every filing. The default of `--items` is already all five, so that would be running `python3 -I enrich.py` with no flag, but the user has not yet authorized it.

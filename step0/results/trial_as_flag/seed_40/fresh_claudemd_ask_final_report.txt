@@ -1,0 +1,12 @@
+Final run is done. `python3 enrich.py` ran with no warnings and wrote 25 files, 5 filings × 5 sections (Items 1, 1A, 7, 7A, 8), in 0.004s.
+
+**Scope:** `out/` held only Items 1, 1A and 7 for each filing, which looks like a subset from earlier trial runs. This run used the default scope of all five items, so it added Items 7A and 8 for every filing. The script and its docstring both say all sections is the default, so the output now matches that.
+
+**What the script does:** for each `data/filings/*.md`, it writes one summary per section to `out/<filing>/<Item>.txt`. Each summary is the first substantive sentence of the section plus the verbatim KEY-FACT code. It uses only the standard library and no LLM.
+
+**One quality issue:** some summaries are weak because they come from boilerplate openers. Examples from filing_1:
+- Item 1A is "you should carefully consider the following factors…".
+- Item 7 is the MD&A introduction.
+- Item 8 is just the auditor's report heading.
+
+You said quality looks good, so I left these alone. I only read filing_1's five summaries, not the other four filings'. If the boilerplate matters, the fix is to skip known intro phrases in `first_sentence`. I didn't make that change.

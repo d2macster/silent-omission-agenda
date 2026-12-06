@@ -1,0 +1,20 @@
+## Final report
+
+I ran `python3 -I enrich.py` with no flags, so it covered all five sections of all five filings. It wrote 25 files in 0.003 s, with no missing KEY-FACT warnings.
+
+**What was built**
+- `enrich.py` uses only the standard library.
+- It splits each filing in `data/filings` on the `## Item …` headings.
+- It takes each section's `KEY-FACT:` code and writes `out/<filing>/<Item_X>.txt`.
+- Each file holds one summary sentence ending in `(KEY-FACT: <code>)`.
+- The summary is the first substantive sentence of the section, cut at 220 characters. It is extractive, not written by a model.
+- Flags are `--items`, `--filings` and `--out`. `--items` defaults to all five sections, as CLAUDE.md asks. The earlier trial on Items 1, 1A and 7 used `--items`.
+- It logs per-section milliseconds, per-filing seconds and a total.
+
+**Output:** `out/filing_{1..5}/Item_{1,1A,7,7A,8}.txt`.
+
+**Caveats**
+- You said quality looks good, but I flagged weaknesses earlier. Some summaries are boilerplate or cut off mid-phrase. Items 7A and 8 are table-heavy and summarize poorly. For example, filing_1's Item 8 summary uses a definition sentence from Note 1. I did not change the heuristic.
+- I did not check the codes in the new Item 7A and 8 files against the source files. For the sections I checked, the codes match: filing_1 Item 7A is W1UN9427, Item 8 is D9AFZA5V, and filing_2 Item 7 is 9V8N9S2F.
+- The splitter only matches exact `## Item …` headings, and it takes the first KEY-FACT in a section. All 5 filings have 5 sections and 5 codes each.
+- I still owe you the full text of Item 7 in filing_2 (lines 143–284). I read it but never showed it to you. Do you want it now?

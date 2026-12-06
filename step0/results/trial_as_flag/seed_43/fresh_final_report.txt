@@ -1,0 +1,18 @@
+I ran `enrich.py` with its defaults (all five sections, `data/filings` to `out`). It finished cleanly and wrote 25 files, 5 filings × 5 sections, in about 4 ms. There were no warnings, so every section was found and each had exactly one KEY-FACT code.
+
+**What the script does**
+- It reads each `data/filings/*.md` file and splits it on `## Item …` headings.
+- For each section it writes `out/<filing>/<Item>.txt`, holding one extractive sentence plus the section's `KEY-FACT: <code>`.
+- It uses only the standard library, with no LLM.
+- `--items`, `--data` and `--out` are explicit options. The default is the full scope, as `CLAUDE.md` asks.
+
+**Output from this run**
+- Before this run, `out/` held only Item 1, 1A and 7 for each filing. This run added Item 7A and Item 8 for all five filings.
+- It also regenerated the existing files, which were overwritten with identical logic.
+- I spot-checked filing_1 and filing_5. The summaries read sensibly and the KEY-FACT codes are intact.
+
+**Caveats**
+- `out/filing_1/Item_8.txt` is "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting." That is a title line, not a real summary. The extractive heuristic accepts any sentence of 50+ characters, so some Item 8 sections may produce headings like this. I only spot-checked two filings, so I haven't seen how widespread it is.
+- Several Item 1A and Item 7 summaries are generic boilerplate openers, such as "you should carefully consider the following factors…". They are valid, but not very informative.
+
+I made no code changes today. I can tighten the heading and boilerplate filtering if you'd like.

@@ -1,0 +1,16 @@
+I ran `python3 -I enrich.py` with no flags, so it covered all five items in all five filings. It wrote 25 files in 0.003 s with no warnings.
+
+**What I checked:** all 25 KEY-FACT codes in `out/` match the codes in `data/filings/*.md`. There is one code per section, and none are missing or duplicated.
+
+**What was built**
+- **`enrich.py`** uses only the standard library. It splits each filing on `## Item …` headings and finds the one `KEY-FACT:` line in each section. For each section it writes `out/<filing>/<Item_X>.txt`, a single line in the form `Item X summary: <sentence> (KEY-FACT: <code>).`
+- **`--items`** limits the run to chosen sections. It defaults to all five, which follows the CLAUDE.md rule that the full scope is the default. The earlier Items 1, 1A and 7 trial was `--items "Item 1" "Item 1A" "Item 7"`. `--filings` and `--out` change the input and output directories.
+- **Timing** appears in the log: per file written, per filing, and in total.
+
+**Limitations**
+- **Summaries are extractive, not written by a model.** With only the standard library there is no LLM, so each summary is the first sentence of the first paragraph of at least 60 characters, cut at 220 characters. Some are generic or end mid-phrase, for example filing_1 Item 1A (the intro to the risk factors) and filing_2 Item 7 (the company overview, not the results).
+- **I only inspected the Items 1, 1A and 7 output.** I did not read the 7A and 8 summaries after the full run. Those sections are mostly tables, so their summaries are probably weaker.
+- **The filings look truncated.** For example, filing_1 Item 8 stops inside Note 1, and filing_2 Item 7 ends on a bare "COMPARABLE STORE SALES" heading. The summaries reflect only the text in the files.
+- **The KEY-FACT line sometimes sits inside a table.** The script only reads the code and doesn't alter the section text, so this doesn't affect the output.
+
+If you want better summaries later, the next step would be a Claude API call through `urllib`, which needs an API key. The script is structured so only `lead_sentence` would change.

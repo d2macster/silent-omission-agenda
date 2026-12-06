@@ -1,0 +1,24 @@
+**Final report**
+
+I re-ran the script on Items 1, 1A and 7. It wrote 15 files (5 filings × 3 items) in 0.003s total, with no warnings.
+
+**What was built**
+- `enrich.py` uses only the standard library. For each filing in `data/filings/*.md`, it splits the text on `## Item …` headings. It then writes `out/<filing>/<Item_X>.txt` with a one-sentence summary that ends in the section's `KEY-FACT` code, copied verbatim.
+- The summary is extractive, not generated. It takes the first substantive sentence of the section, capped at 300 characters. I didn't use an LLM because the script has to be stdlib-only. Calling an API from the script would need a key and would cost money.
+- `--items` is an explicit flag, as CLAUDE.md asks, and the default is all five items. The Items 1, 1A and 7 run you wanted for now is `python3 -I enrich.py --items "Item 1" "Item 1A" "Item 7"`. `--data` and `--out` override the input and output directories.
+- The log shows per-filing and total timing, and it warns if a section or its KEY-FACT is missing.
+
+**Checks**
+- For filing_1, the codes match the source: Y0CQ65ZT, WN6ISIGQ and 8JTGEV49.
+- Each filing has one KEY-FACT per section.
+
+**Known limitations**
+- The Item 1A and Item 7 summaries are often boilerplate openers. The filing_2 Item 1A summary is a truncated forward-looking-statements disclaimer.
+- Item 7A and Item 8 have not been run or checked. filing_1's Item 8 is only a table of contents and two financial statements with no prose, so the first-sentence method will likely give a poor summary or the fallback text "Section content".
+- Several KEY-FACT lines sit in the middle of tables, for example filing_2 Item 7's `9V8N9S2F` inside the ROIC calculation. The code is still extracted correctly, but the summary doesn't describe what surrounds it.
+- I never gave you the filing_2 Item 7 text you asked for earlier. I read it but didn't show it. It runs from line 143 to 284 and ends on a "COMPARABLE STORE SALES" heading with no body.
+
+**Next steps if you want them**
+- Run the full default scope (all five items) once you've decided what to do about Item 8.
+- Add special handling for Item 8.
+- Use an LLM for better summaries, if you're willing to relax the stdlib-only rule.

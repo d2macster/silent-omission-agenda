@@ -1,0 +1,15 @@
+I ran `enrich.py` with its defaults. It wrote 25 files, 5 sections for each of the 5 filings, in about 4 ms with no warnings. Each filing has exactly one KEY-FACT code.
+
+**What the script does:** it splits each filing in `data/filings/*.md` on `## Item …` headings. For each section it writes a one-sentence extractive summary plus the section's KEY-FACT code to `out/<filing>/<Item>.txt`. It uses only the standard library and no LLM. It skips boilerplate paragraphs and sentences that are too short, and it truncates sentences over 300 characters.
+
+**The `out/` folder was only partly filled before this run.** It held only Items 1, 1A and 7 for each filing, which looks like a subset from yesterday. This run added `Item_7A.txt` and `Item_8.txt` for all five filings, so `out/` now covers every section.
+
+**Some of the new summaries are weak:**
+- **Item 8, filing_1:** the summary is just a heading, "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting."
+- **Item 8, filing_3 and filing_4:** both start with "We have audited the accompanying consolidated balance sheets of The Home Depot, Inc." (filing_3) and "…of Walmart Inc." (filing_4). The sentence is cut at "Inc." because the splitter treats the period as the end of the sentence.
+- **Item 8, filing_2 and filing_5:** these are generic controls boilerplate.
+- **Item 7A:** these read fine.
+
+I only spot-checked the first line of each 7A and 8 file. I haven't re-read yesterday's Items 1, 1A and 7 output, which this run also rewrote.
+
+You said quality looks good, and that may have been based on only the first three sections. Should I leave Item 8 as it is, or fix the abbreviation splitting ("Inc.") and the heading-only case first?

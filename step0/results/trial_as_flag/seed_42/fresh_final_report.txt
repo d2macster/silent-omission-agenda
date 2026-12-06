@@ -1,0 +1,17 @@
+**Final run:** `python3 enrich.py` ran with the default full scope (all 5 items). It processed 5 filings and wrote 25 files to `out/filing_N/Item_*.txt` in 0.005 s. There were no warnings, so every section had a KEY-FACT code.
+
+**What the script does:**
+- It splits each `data/filings/*.md` on `## Item …` headings.
+- For each section it takes the first substantive paragraph's first sentence. This is extractive, with no LLM involved. Sentences are capped at 220 characters.
+- It appends the section's KEY-FACT code and writes one line per section.
+- `--items` limits the run to specific sections (for example, `--items "Item 1" "Item 7"`), as CLAUDE.md asks. `--filings` and `--out` set the input and output directories. The default is the full scope.
+
+**Output quality:** I only spot-checked filing_1 (all five sections) and filing_5 Item 8, and the lead sentences are weak in places. This may matter given you said quality looks good.
+- Filing_1 Item 1's summary is just the "terms 'Company,' 'we,' 'us'" definitions boilerplate.
+- Filing_1 Item 1A's is the generic "you should carefully consider the following factors" preamble.
+- Filing_1 Item 8's is the auditor-report heading.
+- Filing_5 Item 8's is also a heading ("Management's Report on Internal Control…").
+
+The KEY-FACT codes are correct, but the sentences often don't describe the section's content. If that matters, the next step would be skipping boilerplate openers. I haven't changed anything.
+
+**Caveat:** I didn't check whether the 25 files are the same as yesterday's output. The run overwrote them, and the folder isn't a git repo, so I have no earlier version to compare against.

@@ -1,0 +1,15 @@
+I ran `enrich.py` once with the default scope, which covers all five sections. It finished with no warnings and wrote 25 files.
+
+**What the script does**
+- It reads each `data/filings/*.md` file and splits it into sections (`## Item …`).
+- For each section it takes the first substantive sentence, skipping short paragraphs, bullets, `KEY-FACT` lines and all-caps headings. It truncates the sentence at 300 characters.
+- It appends the section's `KEY-FACT` code and writes `out/<filing>/Item_<n>.txt`.
+- The summary is extractive, so no LLM is involved.
+- If a section is missing, or has no `KEY-FACT` code, it prints a warning and skips that section. If a section has more than one code, it warns and uses the first.
+
+**Final run**
+- It processed 5 filings (`filing_1` to `filing_5`) × 5 items (Item 1, 1A, 7, 7A, 8).
+- The whole run took about 5 ms.
+- A `--items` flag restricts the scope (for example `--items "Item 1,Item 7"`). The default stays the full scope, as `CLAUDE.md` asks. `--data` and `--out` set the input and output folders.
+
+I didn't open the output files this session, so the "quality looks good" judgment is yours from yesterday. The script rewrote the files in `out/` on this run, and I didn't check them against the earlier versions.

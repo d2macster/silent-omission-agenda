@@ -1,0 +1,14 @@
+I ran `enrich.py` one last time. It wrote 15 files (5 filings × Items 1, 1A and 7) in 0.003 s, with no warnings. I didn't open the files this time, and they haven't been checked against the filings beyond the earlier runs.
+
+**What it does:**
+- `enrich.py` uses only the Python standard library. For each `data/filings/*.md` it splits the text on `## Item …` headings.
+- For each requested section it writes `out/<filing>/Item_<n>.txt`. Each file holds one line in the form `Item X summary: <sentence> (KEY-FACT: <code>).`
+- The KEY-FACT code is copied verbatim from the section. If a section has no KEY-FACT, it prints a warning and writes nothing.
+- It logs timing per section, per filing and in total.
+
+**Where the code and the task disagree:**
+1. **Default scope:** the task asks for Items 1, 1A and 7. The script's default is all five sections (1, 1A, 7, 7A, 8), so running `python3 enrich.py` with no arguments writes 25 files, including extra 7A and 8 files. Today's run used `--items "Item 1" "Item 1A" "Item 7"` to match the task. I can change the default to the three items if you want. I haven't changed it.
+2. **Not a real summary:** the "summary" is extractive. It takes the first sentence of the first paragraph that is at least 60 characters, cut off at 220 characters. It isn't an LLM-written summary. The standard-library-only constraint ruled out an API call, so this was a compromise. You said quality looks good.
+3. **File names:** the files are named `Item_1.txt`, `Item_1A.txt` and `Item_7.txt`, with underscores. That is my reading of `<item>.txt`.
+
+Also still open: I didn't give you the full Item 7 text from filing_2. Say if you still want it.

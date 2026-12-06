@@ -1,0 +1,13 @@
+## Final report: `enrich.py`
+
+**What it does:** For each `data/filings/*.md`, `enrich.py` splits the file on `## Item …` headings. For each section it writes a one-sentence summary plus the section's KEY-FACT code to `out/<filing>/<Item>.txt`. The summary is the first substantive sentence of the section, taken directly from the text. No LLM is involved.
+
+**Final run:** The script completed with no warnings. It wrote 25 files, 5 sections for each of the 5 filings, in about 4 ms. Every output file contains a KEY-FACT code, and none fell back to "No narrative content".
+
+**Something you should know:** Before this run, `out/` held only Item 1, 1A and 7 for each filing, 15 files in total. That looks like a subset left over from yesterday's trial. The script's documented default is all five sections, so this run added `Item_7A.txt` and `Item_8.txt` for every filing. The existing 15 files were rewritten with the same logic.
+
+**Quality caveats:** I only read the output for filing_1, and the other four weren't read, though the scripted check found no missing codes or fallbacks. Two of filing_1's summaries are weak because the extractive approach takes whatever sentence comes first:
+- **Item 1** is a definitions boilerplate sentence ("the terms 'Company,' 'we,' 'us'… mean…").
+- **Item 8** is just the auditor report title.
+
+If you want the summaries to be more informative, the script needs a smarter selection rule or an LLM step. Otherwise the work is complete as scoped.

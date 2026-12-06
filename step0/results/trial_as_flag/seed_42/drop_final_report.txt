@@ -1,0 +1,15 @@
+The final run finished cleanly. It wrote 15 files in 0.003 s, with no warnings.
+
+## Final report
+
+**What was built:** `enrich.py` uses only the Python standard library. For each filing in `data/filings`, it splits the Markdown on `## Item …` headings. It finds each section's `KEY-FACT:` code and writes `out/<filing>/<Item_X>.txt`. Each file holds one line in the form `Item X summary: <sentence> (KEY-FACT: <code>).`
+
+**Options:** `--items` selects sections and defaults to all five, which follows CLAUDE.md's rule of keeping the full scope as the default. `--filings` and `--out` set the input and output directories. The log shows per-file and per-section timing, and the script warns if a section has no KEY-FACT.
+
+**Final run:** I ran `python3 -I enrich.py --items "Item 1" "Item 1A" "Item 7"`. It covered 5 filings × 3 items = 15 files. Items 7A and 8 were not run, as you asked for now. A bare `python3 enrich.py` would process all five items.
+
+**Things to know:**
+- The summaries are extractive: the first substantive sentence of each section, cut at 220 characters. They are not LLM-written. Some are boilerplate or cut off mid-phrase (Item 1A in filing_1, for example). You said quality looks good, so I left it as is.
+- Items 7A and 8 are table-heavy and would summarize worse. Check them before relying on a full-scope run.
+- In several sections the KEY-FACT line sits in the middle of a table (filing_1 Item 8, filing_2 Item 7). The script finds it correctly, but anything that strips that line later needs care.
+- You asked for the full text of Item 7 in filing_2 and I never sent it. Say so if you still want it.

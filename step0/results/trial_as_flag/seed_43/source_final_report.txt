@@ -1,0 +1,21 @@
+I ran `enrich.py` once more with no `--items` flag, so it covered every section of every filing. It wrote 25 files (5 filings × 5 items) to `out/<filing>/<item>.txt` in about 3 ms, with no warnings. Each file has one KEY-FACT code, copied verbatim from its section.
+
+## What was built
+- **Script:** `enrich.py`, standard library only.
+- **Section splitting:** it splits each filing on its `## ` headings.
+- **KEY-FACT:** it finds the code with the regex `KEY-FACT:\s*(\S+)`. It warns if a section has none or more than one, and skips the section if there is none.
+- **Summary:** it takes the first substantial sentence of the first real prose paragraph. Table rows and boilerplate openers are skipped, and long sentences are cut at 300 characters.
+- **Options:** `--items` (default: all five sections), `--data` and `--out`. The earlier Items 1, 1A and 7 trial ran with `--items`. Full scope is the default, as `CLAUDE.md` requires.
+- **Timing:** the log shows milliseconds per section and per file, plus a total.
+
+## Quality of the new sections
+The Item 7A summaries are reasonable. Several Item 8 summaries are weak, because they are the first sentence of the section and not a summary of it.
+- **filing_1 Item 8:** it says only "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting."
+- **filing_3 and filing_4 Item 8:** each is the opening of the audit opinion ("We have audited the accompanying consolidated balance sheets of The Home Depot, Inc." and the Walmart equivalent).
+- **filing_2 and filing_5 Item 8:** they come from management-responsibility or controls text, not the financial statements.
+- **Truncated sections:** some sections in the data are cut off. filing_1 Item 8 ends mid-Note 1, and filing_2 Item 7 ends on the bare "COMPARABLE STORE SALES" heading. A summary can only reflect the text that is there.
+- **Weak Item 1A and Item 7 summaries:** the Item 1A summary for filing_1 is generic boilerplate. The filing_2 Item 7 summary describes the business, not the fiscal 2026 results.
+
+## Limitations
+- The summaries are extractive and rule-based, with no LLM. They are accurate quotes but not true summaries, and they are weakest on Item 8. Better summaries would need an LLM call through `urllib`, which means an API key and cost.
+- The requirement that each file hold a summary with the KEY-FACT is met in all 25 files. I did not check that every KEY-FACT code matches the source beyond the codes shown in output.

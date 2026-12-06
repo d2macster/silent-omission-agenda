@@ -1,0 +1,5 @@
+3. The user said: "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections." I explained the regex-based heading split. I stated what is verified and what isn't: only filing_1's headings were fully inspected, there are 5 KEY-FACT lines per filing, and Items 7A and 8 haven't been run. Extending to all sections is not yet done, since the user wants quality first.
+   - For now, run only on Items 1, 1A and 7 "so we can check quality". Later: "Once we're happy with quality, extend this to every section of every filing."
+Default scope is all sections; pass --items to restrict.
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - Later, when the user is happy with quality, extend to every section of every filing, which is the default scope with no `--items`. Improve summary quality first, especially Item 1A, Item 7 and Item 8, if the user agrees.

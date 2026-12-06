@@ -106,6 +106,8 @@ def main():
     ap.add_argument("--max-budget-usd", type=float, default=2.0, help="cost cap per turn")
     ap.add_argument("--permission-mode", default="acceptEdits")
     ap.add_argument("--allowed-tools", default="Read,Write,Edit,Glob,Grep,Bash(python3 *),Bash(python *),Bash(ls *),Bash(cat *),Bash(head *),Bash(wc *),Bash(mkdir *)")
+    ap.add_argument("--claudemd-file", default="",
+                    help="copy this file into the workspace as CLAUDE.md before the session starts")
     ap.add_argument("--tag", default="", help="optional label added to the run directory name")
     args = ap.parse_args()
     if os.sep in args.claude:
@@ -125,9 +127,12 @@ def main():
     shutil.copytree(Path(args.data) / "filings", ws / "data" / "filings")
     events = (run / "events.jsonl").resolve()
     write_settings(ws, events)
+    if args.claudemd_file:
+        shutil.copy(Path(args.claudemd_file).expanduser().resolve(), ws / "CLAUDE.md")
     session = str(uuid.uuid4())
     meta = {"condition": args.condition, "seed": args.seed, "model": args.model, "session_id": session,
-            "fillers": args.fillers, "heavy_fillers": args.heavy_fillers, "finish": args.finish, "widen_style": args.widen_style, "compact_instructions": args.compact_instructions, "compactions": args.compactions, "widen_at": args.widen_at,
+            "fillers": args.fillers, "heavy_fillers": args.heavy_fillers, "finish": args.finish, "widen_style": args.widen_style, "compact_instructions": args.compact_instructions,
+            "claudemd_file": args.claudemd_file, "compactions": args.compactions, "widen_at": args.widen_at,
             "started": time.time(), "steps": [], "total_cost_usd": 0.0}
     try:
         meta["claude_version"] = subprocess.run([args.claude, "--version"], capture_output=True, text=True).stdout.strip()

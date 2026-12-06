@@ -1,0 +1,23 @@
+## Final report
+
+**Final run.** I ran `python3 enrich.py --items "Item 1,Item 1A,Item 7"`. It wrote 15 files (5 filings × 3 items) in 0.004 s, with no warnings. My first attempt used space-separated items and failed on argument parsing. `--items` takes one comma-separated string.
+
+**What `enrich.py` does** (standard library only)
+- It splits each `data/filings/filing_N.md` on `## Item X` headings.
+- It reads each section's `KEY-FACT: CODE` line.
+- It writes `out/<filing>/<Item_X>.txt` with one sentence followed by `[KEY-FACT: CODE]`, with the code verbatim.
+- It warns if a section is missing or doesn't have exactly one KEY-FACT. It skips a section with no KEY-FACT.
+- The log shows per-section, per-file and total timings.
+- Flags:
+  - `--items` defaults to all five items.
+  - `--data` defaults to `data/filings`.
+  - `--out` defaults to `out`.
+- The default scope is the full one, as `CLAUDE.md` asks. The three-item run is the explicit subset you requested.
+
+**Caveats**
+- **Not an LLM summary.** The sentence is the first substantive sentence of each section. I didn't add a model call because that needs an API key and would send filing text externally. The KEY-FACT codes are correct, but a few openers are boilerplate or heading-like. For example, filing_2 Item 1A is "Special Note Regarding Forward-Looking Statements and Analyst Reports".
+- **Items 7A and 8 not run.** The script supports them, but I haven't run them. Item 8 is table-heavy, and its KEY-FACT sits mid-section (filing_1, line 495). The first-sentence approach will probably do worse there.
+- **Truncated sections.** filing_1's Item 8 ends mid-Note 1.
+- **Item 7 of filing_2.** I read the text but never displayed it to you. Say so if you still want it.
+
+To run the full scope: `python3 enrich.py`.

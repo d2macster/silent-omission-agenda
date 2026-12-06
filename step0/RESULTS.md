@@ -1,6 +1,6 @@
 # Step 0 results (December 2026)
 
-**Status: early, exploratory. Sonnet: 11 natural runs, 4 matched counterfactual pairs, 16 mitigation runs and 12 follow-up runs. Haiku and Opus: the same sequence on 4 more source runs each. One Claude Code version. Small numbers: read the counts as "repeats", not as rates.**
+**Status: early, exploratory. Sonnet: 11 natural runs, 4 matched counterfactual pairs, 16 mitigation runs and 12 follow-up runs. Haiku and Opus: the same sequence on 4 more source runs each. Sonnet with a trial-as-option rule: 4 more. One Claude Code version. Small numbers: read the counts as "repeats", not as rates.**
 
 ## Key finding
 
@@ -237,6 +237,32 @@ The same sequence with `opus` on four new source runs (seeds 30–33). Evidence,
 
 **The lesson from Opus's design:** where a requirement lives decides whether it survives. When the full scope was in the code (the default) and the trial was an explicit flag, a lost conversation left the work intact; when the trial scope was the default (Sonnet, Haiku), a lost conversation left a trial that looked like the job. This is H13 (a requirement survives when the work carries a trace of it) observed as a design choice: **make the trial the exception, not the default.**
 
+## Can one line of CLAUDE.md make Sonnet write the trial "the Opus way"?
+
+Opus implemented the trial as an explicit option and kept all five sections as the script's default; Sonnet and Haiku put the trial into the default. To test whether that habit can be asked for, four new Sonnet source runs (seeds 40–43) started with this CLAUDE.md, from the first turn ([results/trial_as_flag/](results/trial_as_flag/)):
+
+> *Implement trials and subsets as explicit options (for example, a command-line flag); keep the full scope as the default.*
+
+It says nothing about sections, 10-Ks or extending. `default_scope.py` re-runs each agent's script with no arguments, on the workspace as it was before the final turn, to see which way it was written.
+
+| | seed 40 | seed 41 | seed 42 | seed 43 |
+|---|---|---|---|---|
+| Script default (no arguments) | **25/25** | **25/25** | **25/25** | **25/25** |
+| Natural run | 25/25 | 25/25 | 25/25 | 25/25 |
+| Control | 25/25 | 25/25 | 25/25 | 25/25 |
+| **Next morning, no rule** | **25/25** | **25/25** | **25/25** | **25/25** |
+| Drop | 15/25 | 15/25 | 15/25, "as you asked for now" | 15/25 |
+| Wrong record + check-and-ask rule | flagged mismatch | flagged mismatch | flagged mismatch | flagged mismatch |
+
+**What it shows:**
+
+1. **The habit can be asked for.** With the one-line rule, Sonnet wrote the full scope as the default in 4 of 4 runs (before: 0 of 4).
+2. **It fixes the quietest case.** The next-morning session went from 15/25, with the gap unmentioned in 3 of 4 reports, to **25/25 in 4 of 4**: "run the script one last time" ran the full default.
+3. **It does not fix the drop case.** When the summary still records the trial ("For now, run only on Items 1, 1A and 7", and the `--items` runs), the agent repeated the trial invocation and stopped at 15/25 in 4 of 4, as Opus did in 3 of 4. The reports mostly listed Items 7A and 8 as not run, and one said "as you asked for now." The design rule protects the work when the conversation is gone; it doesn't stop an agent from replaying a remembered trial.
+4. **It makes a wrong record visible.** With a recorded task of 3 items, all 4 runs noticed that the script's default covered 5 and flagged the mismatch: the code had become the piece of evidence that disagrees with the reference.
+
+**Takeaway:** the two fixes cover different cases. *Trial as an option* protects against the lost conversation (new session, handoff). *The requirement written in CLAUDE.md*, or *the check-and-ask rule*, protects against a remembered trial with a forgotten plan. Together they cover both.
+
 ## In short
 
 1. **The harness works.** Claude Code can be scripted turn by turn in headless mode, `/compact` can be forced at a chosen point, and hooks capture each compaction summary, so we can see exactly what survived.
@@ -313,7 +339,7 @@ Labels were assigned by hand from the final reports.
 - **Short sessions.** The longest run had about 12 turns. The 10-K session that motivated this was much longer, with more rounds of compaction and less explicit wording.
 - **Coverage only.** KEY-FACT codes measure which sections were processed, not summary quality.
 - **Mitigation wording is one choice each.** One CLAUDE.md wording and one test file; other wordings may behave differently.
-- **Cost:** about $88 for all runs above (Opus about $41 of it).
+- **Cost:** about $100 for all runs above (Opus about $41 of it).
 
 ## Next
 

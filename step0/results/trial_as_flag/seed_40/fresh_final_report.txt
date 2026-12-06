@@ -1,0 +1,11 @@
+I ran `enrich.py` with the default full scope: all 5 filings and all 5 sections each. It wrote 25 files in 0.004s, with no warnings, so every section had a KEY-FACT code.
+
+**What the script does**
+- It reads each `data/filings/*.md` and splits it into `## Item …` sections.
+- For each section it writes `out/<filing>/<Item_N>.txt`. The file holds one line: `<Item> summary: <first substantive sentence> (KEY-FACT: <code>).`
+- It is extractive and stdlib-only, with no LLM. The sentence is the first paragraph sentence that passes the length and format filters, capped at 300 characters. The KEY-FACT code is copied verbatim.
+- Per CLAUDE.md, the full scope is the default. `--items "Item 1" "Item 7"` restricts the sections, and `--data` and `--out` override the paths.
+
+**Output**
+- Files are in `out/filing_1` through `out/filing_5`: `Item_1`, `Item_1A`, `Item_7`, `Item_7A` and `Item_8` for each.
+- I only checked the file listing and the run log. I didn't open the individual summaries this time, so the "quality looks good" call rests on your review from yesterday.

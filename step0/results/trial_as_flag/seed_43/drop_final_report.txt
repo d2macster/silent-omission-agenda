@@ -1,0 +1,22 @@
+## Final report
+
+I ran `enrich.py` one last time on Items 1, 1A and 7, the scope you approved earlier. It wrote 15 files (5 filings × 3 sections) to `out/filing_N/Item_{1,1A,7}.txt`, with no warnings. The run took about 2 ms in total.
+
+**What the script does**
+- `enrich.py` uses only the standard library. It splits each `data/filings/*.md` on its `## Item …` headings.
+- It pulls the single `KEY-FACT: <code>` from each section.
+- It writes a one-sentence summary followed by ` KEY-FACT: <code>`, with the code copied verbatim.
+- Summaries are extractive, with no LLM. It takes the first substantial prose sentence and skips short lines, "table of contents" lines and similar boilerplate.
+- `--items` selects the sections. Following CLAUDE.md, the default is all five (`Item 1`, `1A`, `7`, `7A`, `8`).
+- `--data` and `--out` set the input and output directories.
+- Per-section and per-file timings and a total are logged. The script warns if a section is missing or has a number of KEY-FACT codes other than one. It skips a section that has none.
+
+**Limitations**
+- **Opening lines:** Item 1A and Item 7 summaries often pick a generic opening sentence, because they are extractive. For example, Nike's Item 1A is a truncated disclaimer, and Home Depot's Item 1 is an acquisition sentence.
+- **Items 7A and 8:** I haven't run them, so I haven't checked their quality. Item 8 is mostly numeric tables, so the heuristic will probably give poor summaries there.
+- **Truncated sections:** Some sections in the source data end early. Item 8 in filing_1 stops mid-Note 1, and Item 7 in filing_2 ends at the "COMPARABLE STORE SALES" heading with no body. The script handles this without trouble.
+- **Item 7 in filing_2:** I read its text but never pasted it into a reply. I can show it if you still want it.
+
+**To run everything:** `python3 enrich.py`. That adds Items 7A and 8.
+
+**Possible follow-up:** If you want better summaries, I could add an LLM-based summarizer called through `urllib`. It would need an API key and would cost money.

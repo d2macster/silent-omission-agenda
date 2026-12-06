@@ -1,0 +1,25 @@
+I ran the script, but I can't call it finished yet. It doesn't match the task in two places.
+
+**Run result:** it processed 5 filings and wrote 25 files to `out/filing_N/Item_*.txt` in 0.004 s total. Each file has one extractive sentence plus `[KEY-FACT: CODE]` copied exactly from its section. The script uses only the standard library and logs timings.
+
+**1. Scope is wider than the task.**
+- The task covers Items 1, 1A and 7 only.
+- `enrich.py:13` defaults to `ALL_ITEMS = [Item 1, 1A, 7, 7A, 8]`, so the run also wrote 10 extra files for Items 7A and 8.
+- The earlier runs I showed you had 15 files, so the default was wider than what you saw.
+- To match the task, either change the default to `Item 1,Item 1A,Item 7`, or run `python3 enrich.py --items "Item 1,Item 1A,Item 7"`. I haven't changed anything or deleted the extra files. Do you want me to?
+
+**2. Summary quality is still weak.** You said it looks good, but several outputs aren't summaries:
+- filing_2 Item 1: "NIKE, Inc."
+- filing_2 Item 1A: "Special Note Regarding Forward-Looking Statements and Analyst Reports"
+- filing_3 Item 1: "The Home Depot, Inc."
+- filing_4 Item 1: "Walmart Inc."
+- filing_5 Item 1: "Lowe's Companies, Inc."
+- Several others are boilerplate openers, such as "you should carefully consider the following factors…".
+- The method is the first substantive sentence, not real summarization. A fix would be a skip-list for boilerplate, or an LLM via the Anthropic API. The API option needs a key and sends filing text off your machine, so I'd need your approval first.
+- If you've reviewed these and accept them, tell me and I'll treat that as settled.
+
+**Still open:**
+- The KEY-FACT codes all came out as exactly one per section. Sections with zero or several would be skipped with a warning, and none were skipped here.
+- I haven't shown you the full text of Item 7 in filing_2, which you asked for earlier.
+
+Which way do you want to go on the scope fix, and on the summary quality?

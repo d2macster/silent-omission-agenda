@@ -101,7 +101,7 @@ The brake has a clear limit: **a self-check catches a gap only when some piece o
 1. **Write pending requirements into the project file, not only into the chat**, and write the trigger with the action: "once quality is approved, extend to every section."
 2. **Add a standing rule** to check work against the original task before reporting it done, and to ask when a step looks temporary.
 3. **When you resume a session, restate the goal**, not just "continue." The next morning is where the work goes quiet.
-4. **Make the trial the exception, not the default.** Put the full scope in the code's default and run trials with an explicit flag. Opus built it this way, and a lost conversation then left the work intact. At minimum, leave a trace of intent: a comment like `# trial subset, extend to all sections` was enough to make a self-check notice.
+4. **Make the trial the exception, not the default.** Put the full scope in the code's default and run trials with an explicit flag. Opus built it this way on its own; one line in CLAUDE.md ("implement trials and subsets as explicit options; keep the full scope as the default") made Sonnet do the same in 4 of 4 runs, and the next-morning omission disappeared (15/25 → 25/25). It does not stop an agent from replaying a remembered trial, so pair it with rule 1 or 2. At minimum, leave a trace of intent: a comment like `# trial subset, extend to all sections` was enough to make a self-check notice.
 5. **If a requirement lives in a test, make running it part of "done."** The agent won't run it on its own.
 6. **Ask for proof against the spec, not proof of work.**
 
