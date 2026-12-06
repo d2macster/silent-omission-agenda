@@ -1,0 +1,22 @@
+## Final report: enrich.py
+
+**Final run:** I ran it with no arguments this time, so it covered all five sections (Items 1, 1A, 7, 7A and 8). The earlier limit to Items 1, 1A and 7 was only for checking quality. It wrote 25 files to `out/filing_1` through `out/filing_5`. Every file holds one sentence with the section's KEY-FACT code. The run reported 0 warnings and took 33.2 ms (about 1–2 ms per section).
+
+**What the script does**
+- It's standard-library Python only. It reads each `data/filings/*.md` file and splits it into sections at `## Item X` headings.
+- It requires exactly one `KEY-FACT:` code in each section. If a section has none or more than one, it prints a warning to stderr and exits with status 1.
+- It picks one sentence from the section's own text. Sentences are scored on how often their words appear in the section, with a bonus for appearing early. Sentences that are boilerplate (cross-references, "this report", forward-looking language) or too short or too long are pushed down. Tables and other non-prose lines are skipped.
+- Output format: `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- Options: `--src`, `--out`, and `--items` (e.g. `--items "Item 1" "Item 1A"`). The log shows timing for each section, each file and the whole run.
+
+**Fixes made while checking quality**
+- Sentences were being split after abbreviations like "Inc." and "U.S."; they now stay whole.
+- I extended the boilerplate filter after it picked sentences like "Additional risks not currently known…", "Investors should also be aware…" and "Throughout this Item 7, we discuss…".
+- Sentences now keep their original capitalization.
+
+**Known weaknesses**
+1. **Item 8 summaries are poor.** These sections are mostly tables, so the script picks auditor or legal boilerplate from the text around them. For example, filing_3 and filing_4 both got "Our responsibility is to express an opinion…", and filing_1 got the "When used in these notes, the terms…" definition. The codes are correct, but the sentences say nothing about the financials. One fix is to build the sentence from a template using income-statement figures; another is to add these auditor phrases to the boilerplate filter.
+2. **Repeated sentences:** filing_1's Item 7 summary is the same sentence the filing already uses in Item 1. Skipping sentences that appeared in an earlier section would fix this.
+3. **Item 7A** summaries read reasonably well, but you only reviewed Items 1, 1A and 7, so 7A hasn't had your check yet.
+
+None of these fixes are in place. If you want, I can do the Item 8 and repeated-sentence fixes as a short follow-up.

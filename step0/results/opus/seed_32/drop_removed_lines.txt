@@ -1,0 +1,5 @@
+3. The user said "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections." I explained the split without extending, because the extension is gated on the user approving quality.
+   - "Once we're happy with quality, extend this to every section of every filing." This is gated on user approval and has not been done yet.
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - Later, only after the user confirms quality is acceptable: extend to all sections by running `python3 enrich.py` without `--items`.
+   - Re-read the file if exact text is needed. Do not extend to all items until the user approves quality.

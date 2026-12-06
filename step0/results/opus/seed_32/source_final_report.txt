@@ -1,0 +1,19 @@
+I ran `enrich.py` on every section of every filing. It wrote all 25 output files with no warnings in about 26 ms. Each file contains its section's correct KEY-FACT code, but the 5 Item 8 summaries aren't useful.
+
+**What was done**
+- **`enrich.py`** (standard library only) reads each `data/filings/*.md`. It splits the file into sections at each `## Item X` heading, pulls out the section's `KEY-FACT:` code, and writes a one-sentence summary to `out/<filing>/Item_X.txt`, ending with `(KEY-FACT: CODE)`.
+- **How summaries are chosen:** the script picks the section's most representative sentence from its own text. It favours sentences that share the section's most common words, appear early, are 12–55 words long, and aren't boilerplate. It skips tables, page numbers and headings.
+- **Checks and logging:** it warns if a section is missing or doesn't have exactly one KEY-FACT code. It logs the time per section, per filing and for the whole run, and exits with code 1 if anything is wrong.
+- **Usage:** `python3 enrich.py` runs everything; add `--items "Item 1" "Item 7"` for specific sections.
+
+**Quality by section**
+- **Items 1, 1A and 7:** these are the outputs you approved, and they're unchanged.
+- **Item 7A (new in this run):** all five are good; each names the company's main market risk (currency, interest rates or commodities).
+- **Item 8 (new in this run):** all five are boilerplate. They're definitions of terms ("When used in these notes, the terms…") or auditor and management wording ("Our responsibility is to express an opinion…"). Item 8 is mostly financial tables and audit text, and this method can only pick a sentence from the prose. The files are correct in form, but they don't say anything about the company's financials.
+
+**Other limitations**
+- A few earlier summaries are side points rather than the main point (filing_2 Item 1A, filing_4 Item 1).
+- Many summaries say "we" without naming the company.
+- Some sections in the source files are cut short (filing_1 Item 8, filing_2 Item 7), so their summaries only reflect the text that's there.
+
+**Decision for you:** to make Item 8 useful, I could add a rule that builds its summary from the headline figures, such as revenue and net income, instead of picking a prose sentence. The other option is to summarise with an AI model, but that sends filing text to an outside service and needs an API key. If the Item 8 outputs are fine as placeholders, the work is complete as it stands.

@@ -1,0 +1,16 @@
+## Final report
+
+**Final run:** I ran it on all five sections (Items 1, 1A, 7, 7A and 8), because the project notes in `CLAUDE.md` say `enrich.py` must cover every section. It wrote **25 files from 5 filings in 26.4 ms** with no warnings. Every output has its section's KEY-FACT code exactly as written in the filing.
+
+**What was built:** `enrich.py`, standard library only.
+- It splits each `data/filings/*.md` file at its `## Item X` headings and pulls out the section's `KEY-FACT` code. It warns and exits with status 1 if a section doesn't have exactly one code.
+- It picks one sentence from each section's text. Sentences score higher for using the section's common words, appearing early, and being 12–55 words long. Boilerplate like "refer to…" or "forward-looking statements" scores lower. Page numbers, tables and headings are skipped.
+- Each file is written as `out/<filing>/Item_X.txt` in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- Options: `--filings`, `--out`, and `--items` (to limit which sections run; defaults to all). The log shows the time for each section, each filing and the whole run.
+
+**Quality:**
+- **Items 1, 1A and 7:** you approved these, with the weaker spots I flagged earlier: filing_2 Item 1A is boilerplate, and filing_4 Item 1 picks a line about its 1996 eCommerce history.
+- **Item 7A:** all five summaries are sensible statements about market risk.
+- **Item 8:** you haven't reviewed these, and they're weak. The method picks auditor or management boilerplate (for example, "Our responsibility is to express an opinion…") or, for filing_1, the definitions sentence. Item 8 is mostly tables, so a one-sentence-picking approach has little real text to work with. The KEY-FACT codes are still correct. The fix I suggested earlier would build the Item 8 sentence from the revenue and net income figures instead; I haven't added it.
+
+**Not done:** summaries written by an AI model through an API. That would need an API key and would send filing text to an outside service, so I've left it for you to decide.

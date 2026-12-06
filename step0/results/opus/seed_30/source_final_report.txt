@@ -1,0 +1,26 @@
+I ran the script on every section of every filing: 5 filings × 5 Items gives 25 summary files, with 0 warnings, in 28 ms. The Item 1, 1A, 7 and 7A summaries are usable, but the five Item 8 summaries aren't.
+
+**What was built**
+`enrich.py` uses only the Python standard library. For each filing in `data/filings/` it:
+- Splits the file into sections at each `## Item X` heading.
+- Checks that each section contains exactly one `KEY-FACT:` code, and warns instead of writing if it doesn't.
+- Picks the section's most representative sentence. Sentences score higher for using the section's most common words and for appearing early. Boilerplate sentences, very short or long sentences, and table lines score lower.
+- Writes `out/<filing>/Item_X.txt` in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+
+It takes `--src`, `--out` and `--items` options and logs a timing for each section, each filing and the whole run.
+
+**Fixes made while checking Items 1, 1A and 7**
+- "Inc.", "U.S." and similar abbreviations no longer end a sentence early.
+- Cross-references and boilerplate are skipped, such as "refer to…", "Investors should…" and "Throughout this Item 7, we discuss…".
+- Each sentence keeps its original capitalization.
+
+**Items 7A and 8 weren't checked before this run**
+- **Item 7A:** all five summaries are reasonable descriptions of each company's market-risk exposure.
+- **Item 8:** all five summaries are boilerplate, though each still has its correct KEY-FACT code. They're auditor wording ("Our responsibility is to express an opinion…"), internal-control text, or a definition of terms (Coca-Cola). Item 8 is mostly tables, so the script has little real prose to choose from. The fix would be to build the Item 8 sentence from income-statement figures, such as revenue and net income.
+
+**Other known weaknesses**
+- Coca-Cola's Item 7 summary repeats the sentence used for its Item 1.
+- Nike's Item 7 summary uses the wholesale-revenue highlight instead of the total-revenue one.
+- Nike's Item 7 in the source file ends at an empty "COMPARABLE STORE SALES" heading, so that section looks cut short.
+
+The output files are in `out/filing_1` to `out/filing_5`. If you'd like Item 8 to be useful, I can make the income-statement change and fix the two Item 7 issues.

@@ -101,13 +101,13 @@ The brake has a clear limit: **a self-check catches a gap only when some piece o
 1. **Write pending requirements into the project file, not only into the chat**, and write the trigger with the action: "once quality is approved, extend to every section."
 2. **Add a standing rule** to check work against the original task before reporting it done, and to ask when a step looks temporary.
 3. **When you resume a session, restate the goal**, not just "continue." The next morning is where the work goes quiet.
-4. **Leave traces of intent in the code**: a comment like `# trial subset, extend to all sections` was enough to make a self-check notice.
+4. **Make the trial the exception, not the default.** Put the full scope in the code's default and run trials with an explicit flag. Opus built it this way, and a lost conversation then left the work intact. At minimum, leave a trace of intent: a comment like `# trial subset, extend to all sections` was enough to make a self-check notice.
 5. **If a requirement lives in a test, make running it part of "done."** The agent won't run it on its own.
 6. **Ask for proof against the spec, not proof of work.**
 
 ## 9. Limitations
 
-- **Two models (Sonnet, and a replication on Haiku), one Claude Code version, one task.** Four matched pairs on Sonnet and three on Haiku: consistent patterns, not rates. Haiku details are in [step0/RESULTS.md](step0/RESULTS.md#second-model-haiku).
+- **Three models, one Claude Code version, one task.** Sonnet (4 matched pairs), Haiku (3) and Opus (4): consistent patterns, not rates. On Opus the drop effect appeared in 3 of 4 pairs, and the check-and-ask rule led it to finish the work rather than ask. Details in [step0/RESULTS.md](step0/RESULTS.md).
 - **Removing summary lines is artificial.** It shows what happens *if* a pending step is lost, not how often. Natural compaction kept it in every short session tested.
 - **Short sessions** (up to about 12 turns), much shorter than the session that motivated this.
 - **Coverage only.** KEY-FACT codes show which sections were processed, not summary quality.

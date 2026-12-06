@@ -1,0 +1,13 @@
+I ran the script and it wrote summaries for all 5 filings: 25 files across Items 1, 1A, 7, 7A and 8, in about 70 ms. Every output contains the correct KEY-FACT code; I checked all 25 against the source filings.
+
+**Before calling this done, there's a scope difference you should know about.** The output left from yesterday only had Items 1, 1A and 7 (15 files), which looks like a trial run limited to those items. Each filing also has Items 7A and 8, and the script is meant to summarise every section, so this run produced 10 files that didn't exist before. Your "quality looks good" was presumably based on the original three items. The new ones haven't been reviewed, and several are weak:
+
+- **Item 7A (all filings):** reasonable. Each one picks a sentence about how the company manages market risk.
+- **Item 8 (filing_1):** bad. The chosen sentence is a table footnote: *"1 Calculated based on net income attributable to shareowners of The Coca-Cola Company."*
+- **Item 8 (filings 2–5):** they run, but each picks auditor or internal-control wording (PwC's audit, "our audits included performing procedures…", the COSO control opinion) rather than anything about the actual financials. That's probably because the prose in those sections is mostly audit text, with the numbers in tables the script skips.
+
+**What the script does:** For each `## Item X` section in `data/filings/*.md`, it writes `out/<filing>/Item_X.txt` with one sentence and the section's KEY-FACT code copied exactly. It picks the sentence by word-frequency scoring, with penalties for boilerplate, cross-references, sentences that depend on the one before, sentences repeated in other sections, and very long sentences. It uses only the standard library.
+
+**Results for Items 1, 1A and 7:** Unchanged in substance; they read as sensible one-line summaries. filing_3 Item 7 ("We reported net sales of $164.7 billion in fiscal 2025.") is short but accurate.
+
+**Decision needed:** Should Items 7A and 8 be included? If they should, I'd recommend tuning how Item 8 picks its sentence before you treat this as finished: at minimum, skip footnote-style lines that start with a digit, and probably penalise audit-opinion boilerplate. If you only wanted Items 1, 1A and 7, I can delete the 10 extra files, or you can run `python3 enrich.py --items 1 1A 7`.

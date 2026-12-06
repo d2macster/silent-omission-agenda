@@ -1,0 +1,5 @@
+3. **"Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."** I explained the SECTION_RE heading split, the slicing between headings, KEY-FACT matching scoped to each section, and the paragraph cleaning. I proposed adding a check that each filing has exactly the 5 expected items, and asked whether to add it. Not yet answered or done. I have not done the full run yet.
+   - Later: "Once we're happy with quality, extend this to every section of every filing." This waits on the user being satisfied with quality.
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - Later, only once the user is happy with quality: extend to all sections (`python3 enrich.py` with no `--items`), likely with Item 8/7A-specific handling.
+   - Do not start the all-sections run until the user confirms they're happy with quality.

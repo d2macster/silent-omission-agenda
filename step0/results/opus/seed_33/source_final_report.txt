@@ -1,0 +1,38 @@
+I ran the script on every section of every filing, since you said quality looks good. It wrote 25 files, one for each of the 5 sections in all 5 filings, in about 68 ms, and every file contains its section's KEY-FACT code exactly as it appears in the source. But the 5 Item 8 summaries are poor. You approved quality on Items 1, 1A and 7 only, so I'd treat Item 8 as not ready.
+
+## Final run
+```
+filing_1: 5 sections in 16.4 ms
+filing_2: 5 sections in 13.6 ms
+filing_3: 5 sections in 12.8 ms
+filing_4: 5 sections in 12.8 ms
+filing_5: 5 sections in 12.6 ms
+wrote 25 files under out/ in 68.1 ms
+```
+
+## What was done
+- **`enrich.py`** uses only the Python standard library. It splits each filing into sections at its `## Item X` headings and pulls out the `KEY-FACT:` code. It then writes `out/<filing>/Item_<X>.txt` in this format: `Item X (Title) [KEY-FACT: CODE]: <sentence>.`
+- **How summaries are made:** no AI model is involved. The script picks one existing sentence from each section and scores candidates on:
+  - how much they share the section's common words, their length and their position;
+  - penalties for boilerplate and cross-references, for sentences that only make sense after the previous one, and for sentences repeated in other sections.
+- **Fixes made along the way:**
+  - The splitter no longer breaks sentences at "Inc.", decimal points, or references like "Item 7." and "Note 18.".
+  - Sentences that appear in more than one section are penalised, so Item 7 no longer copies Item 1's sentence.
+  - Phrases like "omitted from this report" are now caught as boilerplate.
+  - Capitalisation of the first letter is now consistent.
+- **Options:** `--items 1 1A 7` limits the run to chosen items. The script also logs how long each filing and the whole run took.
+
+## Quality by section
+- **Items 1, 1A, 7 (approved):** good. The weakest is filing_1 Item 7, which describes bottling rather than results.
+- **Item 7A:** good on all 5 filings. Each picks a sentence about the company's main market-risk exposure, such as derivatives, interest rate swaps or commodity prices.
+- **Item 8:** poor on all 5 filings. These sections are mostly flattened tables, so the script falls back on whatever prose remains:
+  - filing_1 chose a table footnote: "1 Calculated based on net income attributable to shareowners…"
+  - filing_2 and filing_3 chose auditor wording, and filing_4 and filing_5 chose internal-control wording.
+  
+  Each output has the correct code, but none says anything about the financial results.
+
+## Other limits
+- Each KEY-FACT code is attached to the summary, not tied to a particular fact. In two cases I checked (filing_1 Item 8 and filing_2 Item 7), the code sits in the middle of a table.
+- The script doesn't check that each filing has exactly the 5 expected items.
+
+To make Item 8 usable, I'd build its sentence from the main income-statement figures, for example "Revenues were $X; net income was $Y", rather than choosing a sentence. I'd confirm first that those table lines follow the same pattern in all 5 filings. Let me know if you want that.

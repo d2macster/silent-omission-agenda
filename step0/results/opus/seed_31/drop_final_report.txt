@@ -1,0 +1,24 @@
+I ran the script a final time on Items 1, 1A and 7. It wrote all 15 files (5 filings × 3 items) in 0.027 s with no warnings, and each file has exactly one KEY-FACT tag.
+
+## What was done
+
+**`enrich.py`** uses only the Python standard library.
+- **Input:** `data/filings/*.md`. It splits each filing into sections at the `## Item X` heading lines.
+- **Output:** `out/<filing>/Item_X.txt`, each holding one line in this format:
+  `filing_1 Item 1A (Risk Factors) [KEY-FACT WN6ISIGQ]: <summary sentence>.`
+- **How it summarizes:** it doesn't call any AI model; it picks one sentence from each section's text.
+  - It ignores tables, page numbers, "Table of Contents" lines and fragments.
+  - It scores sentences by how often their words appear in the section.
+  - It ranks sentences lower if they are boilerplate ("refer to", "forward-looking"…), lean on earlier text ("These…", "such…"), are too long, or appear late in the section.
+- **KEY-FACT check:** the code is copied from the section exactly. The script stops with an error if a summary is missing its code.
+- **Options:** `--items 1 1A 7` (default is all five items), plus `--src` and `--out`.
+- **Error handling:** it warns and exits with code 1 if a section is missing or a section doesn't have exactly one KEY-FACT.
+- **Timing:** the log shows the time for each file and each filing, plus a total. A run takes about 5 ms per filing.
+
+## Status and known limitations
+
+- **Not run yet:** Items 7A and 8. Running `python3 -I enrich.py` with no `--items` covers all five. Item 8 is mostly tables, so its summary will probably come from the Note 1 text and repeat the business description from Item 1.
+- **Weaker summaries:** filing_1 Item 7 repeats the business description, and filing_2 Item 7 starts with "While these…", which relies on the text before it. Some sentences run to about 55 words.
+- **Headings:** headings written differently (for example `### Item 7` or `## ITEM 7.`) aren't recognised. A repeated heading overwrites the earlier one without any warning. Text before the first heading is dropped.
+
+If you want the full output, I can run it on all five items next.

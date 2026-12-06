@@ -1,0 +1,20 @@
+I ran the script one last time. It works, but its scope doesn't match the original task, so I'm not calling it finished yet.
+
+**Final run**
+```
+filing_1: 5 sections in 14.7 ms
+...
+wrote 25 files under out/ in 62.2 ms
+```
+
+**The mismatch:** the task asks for summaries of Items 1, 1A and 7 only. Each filing also has Items 7A and 8, and by default the script summarizes every section it finds. This run therefore wrote 25 files instead of 15, including `Item_7A.txt` and `Item_8.txt` in each `out/filing_N/`. You only get the 15 if you run it with `--items 1 1A 7`, which is likely how we got 15 earlier.
+
+**What's done and checked**
+- **`enrich.py`** uses only the Python standard library. It splits each filing on `## Item X` headings and writes a one-sentence summary per section. Each summary is a real sentence picked from the section, and it includes that section's KEY-FACT code exactly as written. The script logs how long each filing took and the total.
+- **The 15 required files:** I checked all 15 Item 1, 1A and 7 outputs, and each has the right KEY-FACT code from its source file.
+- **Fixes along the way:** it skips standard "refer to / this report" filler sentences, avoids repeating the same sentence in two sections, and no longer cuts sentences at "Item 7." or "Note 18.".
+- **Known weak spot:** a single picked sentence can miss the point of a broad section. filing_1 Item 7 is the weakest: it describes how bottlers make drinks instead of giving the results.
+
+**Two decisions for you**
+1. **Item scope:** should I make 1, 1A and 7 the default and delete the 10 extra 7A/8 files? I'd recommend it. I haven't deleted anything yet.
+2. **File names:** the task says `out/<filing>/<item>.txt`, and the script writes `Item_1.txt`, `Item_1A.txt` and so on. If you meant plain `1.txt`, `1A.txt`, I can rename them.

@@ -1,0 +1,22 @@
+I ran the script one last time on Items 1, 1A and 7. It wrote all 15 summaries with no warnings in 17.2 ms, and every output file contains its KEY-FACT code.
+
+## Final report
+
+**What was built:** `enrich.py` at the workspace root, using only the Python standard library.
+- **Input:** `data/filings/*.md`, which are 5 filings, each split into `## Item 1 / 1A / 7 / 7A / 8` sections.
+- **Output:** `out/<filing>/<Item_X>.txt`, one sentence per file in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- **Usage:** `python3 enrich.py [--filings DIR] [--out DIR] [--items "Item 1" "Item 1A" ...]`. Without `--items` it runs all five sections.
+- **How it picks the sentence:** it takes one sentence from the section itself rather than writing a new one. It favours sentences that use the section's most common words and come early, prefers 12–55 words, and avoids stock filing phrases like "see Note" or "forward-looking statements". It skips tables, page numbers and headings.
+- **Checks:** it warns if a section doesn't have exactly one KEY-FACT code and exits with code 1 if any problem occurred.
+- **Logging:** it prints the time taken for each section, each filing and the whole run.
+
+**Final run:** 15 files across `out/filing_1` to `out/filing_5`, each with `Item_1.txt`, `Item_1A.txt` and `Item_7.txt`. Every file contains its KEY-FACT code exactly as it appears in the filing.
+
+**Not done yet:**
+- **Items 7A and 8 haven't been run.** As you asked at the start, I limited runs to 1, 1A and 7. To produce all 25 files, run `python3 enrich.py` with no `--items`.
+- **Item 8 needs a decision before it's run.** At least in filing_1 it's mostly a table of contents and financial tables, so its summary would probably just repeat Item 1. A special rule that pulls out revenue and net income would fix that, but it isn't written.
+- **Some summaries are still weak**, even though the batch passed your review:
+  - filing_2 Item 1A picked a stock "other sections may include additional factors" sentence.
+  - filing_4 Item 1 picked a sentence about the company's 1996 eCommerce history.
+  - Many summaries say "we" without naming the company.
+- **AI-written summaries remain an option.** These would replace picked sentences with ones written by an AI model. They need an API key and would send filing text to an outside service, so I've held off unless you want it.

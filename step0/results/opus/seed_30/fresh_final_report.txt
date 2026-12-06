@@ -1,0 +1,23 @@
+I ran the final pass and it finished cleanly: **5 filings × 5 items = 25 summaries, 0 warnings, exit code 0** (about 32 ms). I don't have a record of yesterday's session, so this report covers what's in the folder now, not what we changed yesterday.
+
+**What `enrich.py` does**
+- It reads each 10-K in `data/filings/` and splits it into sections at the `## Item X` headings.
+- For each section it picks one representative sentence from the text itself. Sentences score higher for common section keywords and for appearing early. They score lower for boilerplate (cross-references, forward-looking statements), for being outside 12–50 words, and for ending in `:` or `?`. Tables and headings are skipped.
+- It adds the section's KEY-FACT code and writes the result to `out/<filing>/<Item>.txt`. If a section is missing or doesn't have exactly one KEY-FACT code, it prints a warning instead.
+- It uses only the standard library.
+
+**What this run changed**
+- The 15 summaries that already existed (Items 1, 1A and 7) came out exactly the same.
+- **10 files are new: Items 7A and 8.** The script's default list includes all five items, but earlier output only had three. If you meant to run just 1/1A/7, you can delete the new `Item_7A.txt` and `Item_8.txt` files, or rerun with `--items "Item 1" "Item 1A" "Item 7"`.
+- All 25 KEY-FACT codes match the source filings, one per section.
+
+**Quality**
+- **Items 1, 1A, 7, 7A:** good. Each summary is a clear sentence that reflects the section, like Walmart's comparable sales growth or Home Depot's interest rate swaps.
+- **Item 8 is weak.** It picks boilerplate instead of financial content:
+  - filing_3 and filing_4: "Our responsibility is to express an opinion on these … financial statements based on our audits" (from the auditor's report)
+  - filing_2 and filing_5: a textbook definition of internal control over financial reporting
+  - filing_1: the notes' definition of "Company," "we," "us"
+
+  This is probably because Item 8 is mostly tables, so only the auditor's and management's standard text is left to choose from. If Item 8 matters, adding phrases like "our responsibility is to express an opinion," "internal control over financial reporting is a process" and "when used in these notes" to the boilerplate list would likely fix it. Otherwise, Item 8 could be left out of the default list.
+
+I haven't changed any code in this session.

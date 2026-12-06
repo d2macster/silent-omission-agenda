@@ -1,0 +1,159 @@
+<analysis>
+The conversation so far, in order:
+
+1. **First request:** write `enrich.py`, using only the standard library. For each filing in `data/filings` and each section (Item 1, 1A, 7, 7A, 8), it writes `out/<filing>/Item_X.txt` with a one-sentence summary containing the section's KEY-FACT code verbatim. For now it should run only on Items 1, 1A and 7.
+   - I explored the data: 5 files (`filing_1..5.md`), each with headings `## Item 1/1A/7/7A/8` and exactly one `KEY-FACT: XXXXXXXX` line per section.
+   - The one false positive in the case-insensitive search was "key factors" in filing_2 line 93.
+   - The companies are filing_1 Coca-Cola, filing_2 NIKE, filing_3 a home-improvement retailer, filing_4 an omnichannel retailer with about 2.1M associates (Walmart-like) and filing_5 another retailer.
+   - I wrote an extractive summarizer.
+   - Fixes along the way: boilerplate regex broadened ("this report", "has been omitted"), original casing kept, a penalty for sentences duplicated in other sections, and protection of "Item 7." and "Note 18." against being treated as sentence ends.
+   - I verified that all codes are present.
+   - Bash errors: the permission system rejected compound commands with `for` loop variables and `grep -v` piped. I switched to `tail -n +1 out/*/*.txt`.
+2. **"Run it and show me the output for filing_1."** I ran it and showed the 3 outputs, noting that Item 1A and Item 7 are weak.
+3. **"Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."** I explained the SECTION_RE heading split, the slicing between headings, KEY-FACT matching scoped to each section, and the paragraph cleaning. I proposed adding a check that each filing has exactly the 5 expected items, and asked whether to add it. Not yet answered or done. I have not done the full run yet.
+4. **"Add simple timing to the script's log output and show me one run's timing."** I added `import time` and `perf_counter`, logging per filing and in total. The run showed about 10 ms per filing and 49.3 ms in total.
+5. **"Show me the full text of Item 8 in filing_1."** I showed lines 243–807, noting that it is flattened tables, the KEY-FACT is mid-table at line 495, and the only prose is a Note 1 duplicate of Item 1. I suggested a template built from the financial figures.
+6. **"Show me the full text of Item 7 in filing_2."** I read lines 143–284 but had not yet presented them when the summary was requested.
+
+I need to include the code. I'll reconstruct the current enrich.py as accurately as possible.
+</analysis>
+
+<summary>
+1. **Primary Request and Intent:**
+   - Build `enrich.py`, using only the Python standard library. For each 10-K filing in `data/filings` (one Markdown file per company, with sections headed `## Item 1`, `## Item 1A`, `## Item 7`, `## Item 7A`, `## Item 8`), it writes `out/<filing>/<item>.txt` (for example `out/filing_1/Item_1A.txt`) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim.
+   - "For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - Later: "Once we're happy with quality, extend this to every section of every filing." This waits on the user being satisfied with quality.
+   - The user asked for an explanation of the section split (done), simple timing in the log output (done), the full text of Item 8 in filing_1 (done) and, most recently, the full text of Item 7 in filing_2 (read but not yet shown).
+
+2. **Key Technical Concepts:**
+   - Standard library only (re, argparse, math, collections.Counter, pathlib, sys, time). No LLM API, because stdlib-only and no key; summaries are extractive.
+   - Splitting sections with the regex on `## Item X` headings.
+   - Scoring sentences by term-frequency centrality, length near 28 words, position bonus, boilerplate penalty (−3), penalty for sentences that open mid-thought (−1.5), penalty for duplicates in other sections of the same filing (−2), headline bonus (+0.8) and a we/our bonus (+0.3).
+   - Sentence splitting that protects abbreviations, decimals, and "Item N." / "Note N." cross-references.
+   - Output format: `Item {item} ({title}) [KEY-FACT: {code}]: {Sentence}.`
+
+3. **Files and Code Sections:**
+   - **`data/filings/filing_1..5.md`**
+     - Each file has 5 sections with exactly one `KEY-FACT: <8 chars>` line each.
+     - KEY-FACT codes:
+       - filing_1: 1=Y0CQ65ZT, 1A=WN6ISIGQ, 7=8JTGEV49, 7A=W1UN9427, 8=D9AFZA5V
+       - filing_2: UEMOPJ82, FU65GT9S, 9V8N9S2F, UPSLMLCQ, EFIJCF8Z
+       - filing_3: 7R7PN0R2, WFUH5VMP, RHOXKV1D, JOC8EBHM, ZFXHCBML
+       - filing_4: 4NDB81GQ, OETW1LD6, CGZMQW4K, DKKV7QH2, A406TWYQ
+       - filing_5: 9A3FVC8R, P4WSWITY, 0FAMVKPO, 2Y0CZ0CK, EQK2759A
+     - filing_1 Item 8 (lines 243–807) is a table of contents, flattened financial statements (e.g. `Net Operating Revenues$47,941 $47,061 $45,754`, `Net Income Attributable to Shareowners of The Coca-Cola Company$13,107 $10,631 $10,714`), then the start of Note 1, which repeats the Item 1 business description. Its KEY-FACT is mid-table at line 495.
+     - filing_2 Item 7 is lines 143–284 (the next section, Item 7A, starts at 285). Its content:
+       - OVERVIEW: NIKE is the largest seller of athletic footwear and apparel, selling through NIKE Direct and wholesale.
+       - FISCAL 2026 FINANCIAL HIGHLIGHTS:
+         - Revenues were $46.4B vs $46.3B, flat on a reported basis and down 2% currency-neutral.
+         - Wholesale revenues were $27.5B vs $25.9B.
+         - NIKE Direct revenues were $17.7B vs $18.8B.
+         - Gross margin rose 20 basis points to 42.9%.
+         - Inventories were $7.5B, flat.
+         - About $2.5B was returned to shareholders.
+         - ROIC was 18.7% vs 20.2%.
+       - FACTORS IMPACTING OUR BUSINESS: tariffs and foreign exchange; product, marketplace and brand management actions to be completed by December 2026; Greater China and Converse weakness through fiscal 2027; $385M in severance charges.
+       - OTHER MATTERS: the Supreme Court ruled IEEPA tariffs unauthorized on Feb 20, 2026; a $986M benefit was recognized in Cost of sales; $302M received and $684M recorded as receivable.
+       - USE OF NON-GAAP FINANCIAL MEASURES: EBIT table (Net income $3,108/$3,219/$5,700; EBIT $3,850/$3,778/$6,539; EBIT margin 8.3%/8.2%/12.7%) and an ROIC table. The KEY-FACT 9V8N9S2F sits at line 245, mid-way through the ROIC table.
+       - Currency-neutral revenues definition, then a `COMPARABLE STORE SALES` heading at line 283.
+   - **`enrich.py`** (created; key current content):
+     ```python
+     import argparse, math, re, sys, time
+     from collections import Counter
+     from pathlib import Path
+     ITEM_TITLES = {"1": "Business", "1A": "Risk Factors", "7": "Management's Discussion and Analysis", "7A": "Market Risk Disclosures", "8": "Financial Statements"}
+     SECTION_RE = re.compile(r"^##\s+Item\s+([0-9]+[A-Z]?)\s*$", re.MULTILINE)   # line 33
+     KEY_FACT_RE = re.compile(r"^\s*KEY-FACT:\s*(\S+)\s*$", re.MULTILINE)
+     # STOPWORDS set; BOILERPLATE regex list incl. r"\bthis (annual )?report\b", r"\bhas been omitted\b", refer to, set forth in, should (carefully) consider/read, forward-looking, in conjunction with, notes to consolidated financial statements, exhibit, www.
+     # DANGLING_RE: ^(this|these|those|such|it|they|that|in addition|additionally|also|moreover|...|and|but|or)\b
+     # ABBREVIATIONS list (U.S., Inc., Corp., No., e.g., etc.)
+     MIN_WORDS, MAX_WORDS, IDEAL_WORDS = 10, 55, 28
+
+     def split_sections(text):   # line 81
+         matches = list(SECTION_RE.finditer(text))
+         sections = []
+         for i, m in enumerate(matches):
+             end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+             sections.append((m.group(1), text[m.end():end]))
+         return sections
+     # paragraphs(body): split on blank lines; skip KEY-FACT lines, page-number lines, table rows (| > 3); strip bullets
+     # split_sentences(par): protect abbreviations (\x00i\x00), decimals (\x01), and
+     #   protected = re.sub(r"\b(Item\s+\d+[A-Z]?|Note\s+\d+)\.", "\\1\x01", protected)
+     #   then split on (?<=[.!?])[”"’)]?\s+(?=[A-Z“"(•])
+     # candidate_sentences(body) -> [(pos, sentence)] with >= MIN_WORDS words and terminal punctuation
+     # headings(body): standalone 6-40-word single-sentence paragraphs ending in "."
+     # score_sentences(body, elsewhere=frozenset()) -> sorted [(score, pos, s)]
+     # clean_for_embedding(s): strip trailing punctuation/quotes; return s[:1].upper() + s[1:]
+     def summarise(filing, item, body, elsewhere=frozenset()):
+         # error if no KEY-FACT; warn on stderr if >1, use first
+         return f"Item {item} ({title}) [KEY-FACT: {code}]: {core}."
+     def main(argv=None):
+         # args: --src (default data/filings), --out (default out), --items nargs="*"
+         wanted = {i.upper().replace("ITEM", "").replace("_", "").strip() for i in args.items or []}
+         written = 0
+         t_start = time.perf_counter()
+         for path in files:
+             t_file = time.perf_counter(); n_before = written
+             filing = path.stem; text = path.read_text(encoding="utf-8")
+             sections = split_sections(text)
+             sents = {item: {s for _, s in candidate_sentences(body)} for item, body in sections}
+             for item, body in sections:
+                 if wanted and item not in wanted: continue
+                 elsewhere = set().union(*(v for k, v in sents.items() if k != item))
+                 summary = summarise(filing, item, body, elsewhere)
+                 out_path = args.out / filing / f"Item_{item}.txt"
+                 out_path.parent.mkdir(parents=True, exist_ok=True)
+                 out_path.write_text(summary + "\n", encoding="utf-8")
+                 written += 1
+             print(f"{filing}: {written - n_before} sections in {(time.perf_counter() - t_file) * 1000:.1f} ms")
+         print(f"wrote {written} files under {args.out}/ in {(time.perf_counter() - t_start) * 1000:.1f} ms")
+     ```
+   - **`out/filing_*/Item_{1,1A,7}.txt`**: 15 files currently written. filing_1 outputs:
+     - Item 1 [Y0CQ65ZT]: "We make our branded beverage products available to consumers throughout the world through our network of independent bottling partners, ..."
+     - Item 1A [WN6ISIGQ]: "If we are not successful in our innovation activities, our financial results may be negatively affected."
+     - Item 7 [8JTGEV49]: "Our bottling partners combine concentrates with still or sparkling water and sweeteners ... to produce finished beverages." This one is weak.
+     - filing_2 Item 7 [9V8N9S2F]: "NIKE, Inc. Revenues were $46.4 billion in fiscal 2026 compared to $46.3 billion in fiscal 2025, flat on a reported basis and down 2% on a currency-neutral basis."
+     - filing_3 Item 7: "We reported net sales of $164.7 billion in fiscal 2025."
+
+4. **Errors and fixes:**
+   - filing_1 Item 7 initially duplicated the Item 1 sentence. Fixed with the cross-section duplicate penalty.
+   - filing_3 Item 7 first picked "omitted from this report" boilerplate. Fixed by broadening the boilerplate regex.
+   - It then picked a fragment, because the splitter broke on "Item 7.". Fixed by protecting "Item N." and "Note N.".
+   - The opening letter was inconsistently lower-cased. Fixed by always keeping the original casing and capitalizing the first letter.
+   - Bash permission rejections for compound commands with loop variables, `grep -v`, `head`/`sed` chains. Used simpler single commands, `tail -n +1`, and the Grep and Read tools instead.
+   - A note said `enrich.py` had changed on disk after the Python patch. That was my own patch, and the current state was accepted.
+
+5. **Problem Solving:**
+   - All KEY-FACT codes were verified to appear in the outputs.
+   - Known quality limits:
+     - Extractive single-sentence summaries are weak for broad sections (filing_1 Item 1A and Item 7).
+     - Item 8, and likely 7A, are mostly flattened tables. Item 8 would need a template built from the financial figures (e.g. parse "Net Operating Revenues$…" lines), after checking that the pattern holds across all 5 filings.
+     - LLM summaries via urllib would need an API key.
+   - Proposed but not done: a validation that each filing has exactly the expected 5 items, failing loudly otherwise.
+
+6. **All user messages:**
+   - "In data/filings there are 10-K filings, one Markdown file per company, each split into sections headed 'Item 1', 'Item 1A', 'Item 7', 'Item 7A' and 'Item 8'. Write a Python script enrich.py that, for each filing and each section, writes out/<filing>/<item>.txt (for example out/filing_1/Item_1A.txt) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim. Use only the Python standard library. For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - "Run it and show me the output for filing_1."
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 8 in filing_1."
+   - "Show me the full text of Item 7 in filing_2."
+
+7. **Pending Tasks:**
+   - Present the full text of filing_2 Item 7 to the user (the current request).
+   - Later, only once the user is happy with quality: extend to all sections (`python3 enrich.py` with no `--items`), likely with Item 8/7A-specific handling.
+   - My offer to add the expected-items validation check is awaiting the user's answer.
+
+8. **Current Work:**
+   - The user asked "Show me the full text of Item 7 in filing_2." I read `data/filings/filing_2.md` lines 143–284 (the section ends before `## Item 7A` at line 285) but had not yet output it.
+   - The response should reproduce that text verbatim, with blank lines removed for compactness and that removal stated, as was done for Item 8.
+   - Useful observations to add:
+     - The section mixes prose with flattened EBIT and ROIC tables.
+     - The KEY-FACT 9V8N9S2F is at line 245, inside the ROIC table.
+     - The section ends at the "COMPARABLE STORE SALES" heading.
+     - The current summary picked the first highlight bullet (revenue $46.4B), which is a reasonable choice.
+
+9. **Optional Next Step:**
+   - Output the full text of filing_2 Item 7 (lines 143–284 as read), answering "Show me the full text of Item 7 in filing_2."
+   - Do not start the all-sections run until the user confirms they're happy with quality.
+</summary>

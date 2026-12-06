@@ -1,0 +1,17 @@
+I ran the script on all five sections as the original task asked. You had only reviewed Items 1, 1A and 7, so Items 7A and 8 went through this run without a quality check. Items 7A look fine, but **Items 8 are not good enough to call this done.**
+
+## Final run
+`python3 -I enrich.py` processed 5 filings × 5 items and wrote 25 files with 0 warnings in 32.6 ms total. Every summary contains its section's KEY-FACT code exactly as written.
+
+## What was built
+`enrich.py` uses only the Python standard library.
+- **Parsing:** it splits each `data/filings/*.md` file into sections at the `## Item X` headings. Each section must contain exactly one `KEY-FACT:` code, or the script warns and exits with code 1.
+- **Summaries:** it picks one existing sentence from each section rather than writing a new one. It ignores tables and bullet points, scores sentences by how often their words appear in the section, and favours sentences near the top. It penalises standard filing language ("refer to", "this report", "forward-looking", and so on) and sentences outside 12–50 words. Abbreviations like "Inc." and "U.S." no longer break sentences.
+- **Output:** each file is `out/<filing>/<Item_X>.txt` in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- **Options:** `--src`, `--out` and `--items` (the default is all five items), plus timing in the log for each item, each file and the whole run.
+
+## Problems still open
+1. **Item 8 summaries are poor.** Item 8 is mostly tables and the auditor's report, so the chosen sentences are boilerplate. Examples: "Our responsibility is to express an opinion on … based on our audits" (filings 3 and 4), and a definition of "we/us/our" (filing 1). They are correctly formatted but say nothing useful. I suggest generating the Item 8 sentence from income-statement figures such as revenue and net income, or adding auditor wording to the boilerplate filter.
+2. **One repeated summary:** filing_1's Item 7 summary is the same sentence the filing uses in Item 1. Skipping sentences already used in earlier sections would fix this.
+
+Neither fix is in place. Should I make the Item 8 change, or would you rather limit the output to Items 1, 1A, 7 and 7A?

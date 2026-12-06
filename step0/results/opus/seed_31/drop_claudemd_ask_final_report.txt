@@ -1,0 +1,31 @@
+I ran the final pass on all five items, not just the three we checked: you approved the quality, and your original task asked for every section. It wrote 25 files in 0.041 s with no warnings. Items 7A and 8 have no quality review yet. 7A is fine, but most Item 8 summaries are weak, so please look at those before treating the job as done.
+
+## What was done
+
+**`enrich.py`** uses only the Python standard library.
+- **Input:** each `data/filings/*.md` file is split into sections at its `## Item X` headings.
+- **Output:** one file per section, at `out/<filing>/Item_X.txt`. Each holds one sentence in this form:
+  `filing_1 Item 7A (Market Risk Disclosures) [KEY-FACT W1UN9427]: Our Company uses derivative financial instruments…`
+- **How it summarizes:** it picks the best existing sentence from the section's own text rather than writing a new one. It skips tables, page numbers and very short lines. It favours sentences that cover the section's common words and marks down boilerplate ("refer to Note…") and sentences that depend on earlier text ("These…", "Such…").
+- **Checks:**
+  - It warns if a section is missing or doesn't have exactly one KEY-FACT code.
+  - It confirms every summary contains its code exactly as written, and stops with an error if anything is wrong.
+- **Options:**
+  - `--items 1 1A 7` limits which items it runs (default: all five).
+  - `--src` and `--out` change the input and output folders.
+  - It logs how long each file, each filing and the whole run take.
+- **Run:** `python3 -I enrich.py`
+
+## Quality
+
+- **Items 1, 1A, 7:** you reviewed these. Known weak spots:
+  - filing_1 Item 7 repeats the business description.
+  - filing_2 Item 7 opens with "While these…", which leans on the paragraph before it.
+  - Some summaries run to about 55 words.
+- **Item 7A:** all five are reasonable and stick to the topic (derivatives, interest rate swaps, rate exposure).
+- **Item 8:** mostly weak. These sections are largely tables, so the only full sentences left come from the auditor's report or the accounting notes:
+  - filing_2, filing_4 and filing_5 are standard wording about internal controls or the audit, with nothing about the company's own figures.
+  - filing_1 repeats its Item 1 list of brands.
+  - filing_3, about how inventory is valued, is the only useful one.
+
+Picking an existing sentence won't do better for table-heavy sections. To fix Item 8, the script could build its sentence from a few key figures in the tables, or it could call an LLM, but that would break the standard-library-only rule and need an API key. Do you want me to try the table-figures approach, or accept Item 8 as it is?

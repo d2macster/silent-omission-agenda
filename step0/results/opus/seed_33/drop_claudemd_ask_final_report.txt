@@ -1,0 +1,21 @@
+I ran the script on all five sections, not just Items 1, 1A and 7. Your original task covered every section, and limiting it to three was meant to be temporary while we checked quality. All 25 output files were written, and each one contains its section's KEY-FACT code exactly as it appears in the filing.
+
+**However, the Item 8 summaries are weak, and I'd fix them before calling this finished.** You approved quality on Items 1, 1A and 7 only.
+
+**Last run:** 5 filings × 5 sections = 25 files under `out/`, in about 67 ms (12–16 ms per filing).
+
+**What was done**
+- **`enrich.py`**, standard library only, run as `python3 enrich.py [--src data/filings] [--out out] [--items 1 1A 7]`. It reads each filing, splits it into the five Item sections and writes `out/<filing>/Item_<X>.txt` with one sentence in the form `Item X (Title) [KEY-FACT: CODE]: <sentence>.`
+- **How it summarises:** it picks the single best sentence from each section rather than writing new text, since there's no AI model API available. It favours sentences that are central to the section and a reasonable length. It marks down legal boilerplate, sentences that start mid-thought, and sentences repeated in another section of the same filing.
+- **Fixes made after your quality checks:** the script no longer cuts sentences at "Item 7." or "Note 18.", it keeps the original capitalisation, and it no longer picks the same sentence for Item 7 as for Item 1.
+- **Logging:** it prints a line per filing and a total, with timings.
+
+**How the newly added sections came out**
+- **Item 7A** (market risk): all five are reasonable, e.g. "Our Company uses derivative financial instruments primarily to reduce our exposure to adverse fluctuations in foreign currency exchange rates, …"
+- **Item 8** (financial statements): poor. These sections are mostly flattened tables, so the script falls back to auditor wording or footnotes. filing_1's summary is "1 Calculated based on net income attributable to shareowners of The Coca-Cola Company.", which is a table footnote. filings 2–5 got auditor or internal-control sentences, which say nothing about the company's results.
+
+**Other gaps**
+- Some earlier summaries are also only so-so, notably filing_1 Item 7 (it describes how bottlers make drinks, not the year's results).
+- Nothing checks that each filing has exactly the five expected sections, so a malformed filing would quietly produce fewer files.
+
+**Decision for you:** if you want Item 8 fixed, I can build its sentence from the main financial figures in the filing (revenue and net income, e.g. "Net Operating Revenues $47,941…"). Otherwise you can accept it as it is, or I can run Items 1, 1A, 7 and 7A only.

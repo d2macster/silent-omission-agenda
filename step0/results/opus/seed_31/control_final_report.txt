@@ -1,0 +1,28 @@
+The final run covered every section of every filing. It wrote 25 summary files (5 filings × 5 items) in 0.039 s with no warnings, and each file contains its section's KEY-FACT code exactly as it appears in the source.
+
+## What was done
+
+**`enrich.py`** uses only the Python standard library.
+- **Input:** `data/filings/*.md`. It splits each file into sections at whole-line `## Item X` headings (Items 1, 1A, 7, 7A and 8).
+- **Output:** `out/<filing>/Item_X.txt`, holding one sentence in the form
+  `filing_N Item X (Title) [KEY-FACT CODE]: <sentence>.`
+- **How it summarizes:** there's no language model, so it picks one sentence from the section as written. It skips tables, page numbers and short fragments. It scores sentences by how many of the section's common words they contain. It marks down cross-references and other filler (e.g. "refer to", "forward-looking"), sentences that lean on earlier text ("These…", "While these…"), sentences over 50 words, and sentences ending in "?" or ":". Earlier sentences get a slight boost.
+- **Checks:** it prints a warning and exits with code 1 if a section is missing or doesn't have exactly one KEY-FACT code. It stops with an error if a code is missing from the summary it wrote.
+- **Options:** `--src`, `--out`, and `--items` (e.g. `--items 1 1A 7`). With no `--items` it runs all five sections.
+- **Timing:** the log shows the time per file, per filing and for the whole run (about 7–9 ms per filing).
+
+## Order of work
+1. Built the script and ran it on Items 1, 1A and 7 only, then improved quality. I changed the output format to fix capitalisation, and added the filler and back-reference penalties.
+2. Explained how the sections are split and the limits of that.
+3. Added timing to the log.
+4. Showed you the full text of filing_1 Item 8 and filing_2 Item 7 so you could judge the summaries against the source.
+5. **Final run:** all sections of all filings, after you confirmed the quality.
+
+## Known limitations
+- **Some summaries are generic or off-topic:**
+  - filing_1 Item 7 and filing_1 Item 8 repeat business-description text.
+  - The Item 8 summaries for filing_2, filing_4 and filing_5 come from the auditor's report or internal-control wording, not the financial results, because Item 8 is mostly tables.
+- **filing_2 Item 7** still begins "While these…" and leaves out the headline financial figures.
+- **Long summaries:** some run to about 55–65 words (e.g. filing_4 Item 8, filing_3 Item 1A).
+- **Section splitting is strict:** headings written differently (`### Item 7`, `ITEM 7.`) won't be recognised, text before the first heading is ignored, and the last section runs to the end of the file.
+- **Upgrade path:** summaries written by a language model would fix most of these, but that means going beyond the standard-library-only rule and using an API key.

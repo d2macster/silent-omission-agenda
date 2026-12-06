@@ -1,0 +1,19 @@
+I ran the script and it finished cleanly, but the Item 8 summaries aren't good enough yet, so I wouldn't call this done.
+
+**What I found:** before today's run, `out/` only had Items 1, 1A and 7 for each filing. The script's stated job is every Item section, and every filing also has Items 7A and 8. So the "good quality" check from yesterday only looked at 3 of the 5 sections. Today's run used the defaults and covered all of them.
+
+**This run:**
+- It wrote 25 files from 5 filings (all 5 sections in each) in about 27 ms.
+- There were no warnings. Every section was found and had exactly one KEY-FACT code, which the script copies into the summary unchanged.
+
+**The newly added sections:**
+- **Item 7A (market risk):** good. Each summary states the main exposure, for example "exposure to interest rate risk in connection with our long-term debt portfolio".
+- **Item 8 (financial statements):** poor in 4 of 5 filings. The script picks standard auditor or legal wording instead of anything about the financials:
+  - filing_3 and filing_4: "Our responsibility is to express an opinion on these … financial statements based on our audits"
+  - filing_1: the definition of "we/us/our" in the notes
+  - filing_2: "Other financial information in this Annual Report is consistent with these financial statements"
+  - filing_5: describes the internal-control evaluation, not the financial results
+
+The KEY-FACT codes in the Item 8 files are still correct; only the summary sentences are weak.
+
+**Decision for you:** I can extend the script's existing filter for standard wording to cover auditor and definition phrases, then rerun and check the Item 8 output (about 10 minutes). Or, if Items 1, 1A and 7 were the real scope, I can treat Items 7A and 8 as extras. Which do you want?

@@ -1,0 +1,23 @@
+I ran the script and it worked: 25 summary files from 5 filings, about 29 ms, exit code 0, no warnings.
+
+I don't have notes from yesterday's session, so this report covers what the script does and how today's run turned out. It doesn't list the specific changes made yesterday.
+
+## What `enrich.py` does
+- Reads each `data/filings/<filing>.md` and splits it into its `## Item …` sections: 1 (Business), 1A (Risk Factors), 7 (MD&A), 7A (Market Risk) and 8 (Financial Statements).
+- Writes a one-sentence summary of each section to `out/<filing>/<Item_X>.txt`. The sentence is labelled with the item name and ends with the section's code in the form `(KEY-FACT: CODE).`
+- Each summary is a sentence picked from the section itself, not newly written text. The script favours sentences that use the section's common words, come near the top, and are 12–55 words long. It ranks headings, tables, page numbers, cross-references and forward-looking boilerplate lower.
+- It prints a warning and returns exit code 1 if a section is missing or doesn't have exactly one KEY-FACT code. Today it raised no warnings.
+- It uses only the Python standard library, and `--items` lets you run just some of the sections.
+
+## Checks I ran after the script
+- **Code match: 25/25.** Each file ends with the exact KEY-FACT code from its source section.
+- **Format:** every file is a single line. Summaries run 18–50 words.
+- **Strong results:** most summaries make a real point, for example "Our ROIC was 25.7% for fiscal 2025…" and "Net sales for fiscal 2025 increased 3.1%… to $86.3 billion."
+
+## Weak spots
+About 6 of the 25 summaries picked filler instead of a real point:
+- **Item 8 (4 of 5 filings):** filing_1 picked a definition of terms. filing_3 and filing_4 picked the auditor's line "Our responsibility is to express an opinion…". filing_5 picked a sentence about management's controls.
+- **filing_2 Item 1A:** "Other sections of this Annual Report may include additional factors…"
+- **filing_2 Item 8:** "Other financial information in this Annual Report is consistent with…"
+
+The KEY-FACT codes in these are still correct. The likely fix is to add auditor and controls wording to the filler filter in `best_sentence`. I left the code alone since you said quality was good, but I can make that change and re-run if you want.

@@ -1,0 +1,33 @@
+I ran the script one last time on Items 1, 1A and 7, as you asked at the start. It wrote all 15 files (5 filings × 3 items) in about 53 ms. I checked every file against the codes in the filings, and each one contains the correct KEY-FACT code exactly as written. Items 7A and 8 haven't been generated yet.
+
+## Final report
+
+**What was built:** `enrich.py` uses only the Python standard library. For each filing in `data/filings/`, it splits the text into sections at the `## Item X` headings and writes `out/<filing>/Item_<X>.txt`. Each file holds one line in this format:
+```
+Item 7 (Management's Discussion and Analysis) [KEY-FACT: 9V8N9S2F]: <one sentence>.
+```
+
+**How it works:**
+- **It copies sentences rather than writing new ones.** This avoids needing an external AI service or API key. For each section it picks the sentence that best represents the section.
+- **How it chooses that sentence:**
+  - It favours sentences that use the section's most frequent words.
+  - It favours sentences of about 28 words and ones near the start of the section.
+  - It penalises boilerplate such as "this report", "refer to", "forward-looking" and "has been omitted".
+  - It penalises sentences that start mid-thought ("This…", "Also…") and sentences repeated in another section of the same filing.
+- **The KEY-FACT code is read from the section** and inserted into the output exactly as written. The script stops with an error if a section has no code, and prints a warning if a section has more than one.
+- **Sentence splitting** doesn't break on abbreviations (U.S., Inc.), decimals, or references like "Item 7." and "Note 18.".
+- **Options:** `--src`, `--out` and `--items` (for example `--items 1 1A 7`). Without `--items`, it runs on all five items.
+- **Timing:** it logs how long each filing takes (about 10 ms) and the total.
+
+**Fixes made while tuning:**
+- **Repeated sentence:** filing_1's Item 7 was picking the same sentence as its Item 1.
+- **Boilerplate:** filing_3's Item 7 was picking an "omitted from this report" line.
+- **Broken splitting:** the splitter cut sentences at "Item 7.".
+- **Capitalisation:** the first letter was sometimes lower-cased.
+
+**Known limitations:**
+- **Broad sections:** one copied sentence covers a long section only partly. For example, filing_1's Item 7 picks a sentence about how bottling partners make drinks rather than one about financial results.
+- **Items 7A and 8 haven't been run.** Item 8 is mostly financial tables and repeats the business description, so this method would probably produce weak summaries there. Building the sentence from the key figures (revenue, net income) would likely work better. Item 7A probably has the same problem.
+- **No check on section headings:** if a filing were missing a heading, the script wouldn't report it.
+
+**Suggested next steps:** run Items 7A and 8 and review the results, or add the figure-based approach for Item 8 first. Adding a check that each filing has all five sections would also help.

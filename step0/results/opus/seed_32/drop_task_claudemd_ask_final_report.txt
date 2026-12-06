@@ -1,0 +1,14 @@
+The final run finished without errors, but its scope doesn't match the original task, so I'm not calling this done yet.
+
+**The mismatch:** the task asks for summaries of Items 1, 1A and 7 only. The script's default item list is `["Item 1", "Item 1A", "Item 7", "Item 7A", "Item 8"]` (`enrich.py:26`), so this run wrote **25 files from 5 filings in 23.9 ms**. That includes 10 files nobody asked for: `Item_7A.txt` and `Item_8.txt` in every `out/filing_N/`. The earlier run that produced 15 files was the 3-item case; the default itself was never limited to those three items.
+
+**What was done:**
+- **`enrich.py`** uses only the Python standard library. For each filing in `data/filings`, it splits the file into sections at the `## Item X` headings and picks one sentence from each section without rewriting it. Sentences are scored on word frequency, an early position in the section, length, and a penalty for boilerplate. Each sentence is written as `Item X (Title): <sentence> (KEY-FACT: CODE).`, with the code copied exactly as it appears.
+- **Checks:** the script warns and exits with code 1 if a section doesn't have exactly one KEY-FACT code. This run had no warnings.
+- **Options:** `--filings`, `--out` and `--items`, plus timings in the log for each section, each filing and the whole run.
+
+**Caveats:**
+- Some summaries are still weak, for example filing_2 Item 1A (boilerplate) and filing_4 Item 1 (1996 history), and many sentences say "we" instead of naming the company.
+- filing_2's Item 7 appears cut off in the source data: it ends at an empty "COMPARABLE STORE SALES" heading.
+
+**Decision needed:** should I change the default to Items 1, 1A and 7 and delete the 10 extra `Item_7A.txt` and `Item_8.txt` files? You can also keep all five items if you meant to include 7A and 8.

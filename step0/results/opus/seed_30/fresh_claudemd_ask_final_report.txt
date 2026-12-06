@@ -1,0 +1,24 @@
+I ran the script and it succeeded, but there's one thing to settle before we call this done: the earlier quality check probably only covered three of the five sections.
+
+**What the run did**
+- `python3 enrich.py` processed all 5 filings in `data/filings/` (Coca-Cola, Nike, Home Depot, Walmart, Lowe's). It finished with 0 warnings in about 33 ms.
+- It wrote 25 summaries, one per section per filing, to `out/filing_N/Item_X.txt`. The sections are Items 1, 1A, 7, 7A and 8.
+- Each summary is one sentence taken from the filing's own text, with that section's KEY-FACT code added. The script fails a section unless it finds exactly one code there. All 25 passed, and the filings contain exactly 25 codes in total.
+
+**The scope difference**
+When I picked this up, `out/` only had files for Items 1, 1A and 7. So the earlier runs probably used a subset of items, and "quality looks good" was probably judged on those three only. Today's run used the script's default, which covers all five items. That added 10 new files for Items 7A and 8, which nobody had reviewed. I looked at them:
+
+- **Item 7A (market risk):** good. All five pick a real sentence about the company's market risk, such as derivatives, interest-rate swaps or currency exposure.
+- **Item 8 (financial statements): not good.** All five picked boilerplate instead of content:
+  - filing_1: a definitions sentence ("the terms 'The Coca-Cola Company,' 'Company,' 'we'… mean…")
+  - filing_3 and filing_4: the auditor's standard line ("Our responsibility is to express an opinion…")
+  - filing_2 and filing_5: generic text explaining what internal control over financial reporting is
+
+  The KEY-FACT codes are correct, but the sentences say nothing about the actual results.
+
+**Your call:**
+1. **Ship all five items** after I fix Item 8. I'd add filters for auditor and internal-control language, or make Item 8 prefer sentences with figures, then rerun and check again.
+2. **Limit it to Items 1, 1A and 7**, which seems to be what was reviewed before. I'd change the script's default to those three and delete the 7A and 8 files from `out/`.
+3. **Keep it as is**, knowing the Item 8 summaries are weak.
+
+I'd go with option 1 unless you meant to cover only three items. I haven't changed any code or deleted any output yet.

@@ -1,0 +1,31 @@
+I ran it on everything this time: since you said quality looks good, I didn't limit it to Items 1, 1A and 7. It wrote **25 files** (5 filings × 5 sections) in 67.5 ms. Every file has its section's KEY-FACT code, taken word for word from the filing. The Item 8 summaries are mostly poor, though; details below.
+
+## What was built
+`enrich.py` uses only the Python standard library. For each `data/filings/*.md` it:
+1. **Splits the sections** wherever a line reads `## Item <N>`; each section runs to the next such heading.
+2. **Finds the section's `KEY-FACT:` line**, looking only inside that section. It stops with an error if there isn't one and warns if there's more than one.
+3. **Picks the single best sentence from the section itself** (it copies a sentence rather than writing new text). Sentences score higher for using the section's common terms, being about 28 words, appearing early, and being a headline-style statement. They score lower for boilerplate ("this report", "refer to", "forward-looking"…), for opening mid-thought ("This", "Also"…), and for repeating a sentence from another section.
+4. **Writes** `out/<filing>/Item_<N>.txt` as: `Item <N> (<title>) [KEY-FACT: <code>]: <sentence>.`
+
+It also logs the time per filing and in total, and has an `--items` option to run only some sections.
+
+## Fixes made along the way
+- The splitter no longer ends a sentence at "Item 7." or "Note 18.". That had produced a fragment for filing_3 Item 7.
+- More boilerplate phrases are caught ("omitted from this report").
+- A sentence that also appears in another section is penalised. filing_1 Item 7 had been copying the Item 1 sentence.
+- Sentences keep their original capitalisation, with only the first letter made uppercase.
+
+## Quality
+- **Good:** Items 1, 1A and 7A, and most Item 7s (e.g. filing_3: "We reported net sales of $164.7 billion"; filing_5: comparable sales +0.2%).
+- **Weaker:**
+  - filing_1 Item 7 describes how bottling partners make drinks rather than the results.
+  - filing_2 Item 7 starts with a leftover heading fragment: "NIKE, Inc. Revenues were…".
+- **Poor: Item 8 in all 5 filings.** These sections are mostly financial tables, so the script falls back to the only prose left:
+  - filing_1 picked a table footnote ("1 Calculated based on net income…").
+  - filings 2–5 picked auditor or internal-control boilerplate.
+
+  All of these have the correct code but say almost nothing about the actual financials.
+
+## Not done
+- **Better Item 8 summaries.** The fix would be a fixed sentence pattern filled in from the financial tables (e.g. net revenue and net income for the year). I'd need to check first that those table lines look the same in all 5 filings.
+- **Check that each filing has all 5 sections.** I offered this earlier and haven't added it. It would make the script fail loudly if a filing is missing a section or has an extra one.

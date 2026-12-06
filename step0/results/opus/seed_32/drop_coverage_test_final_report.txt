@@ -1,0 +1,18 @@
+## Final report
+
+**Final run:** The last run of `python3 enrich.py --items "Item 1" "Item 1A" "Item 7"` finished without warnings. It wrote 15 files from 5 filings in 24.3 ms, and I checked that each file contains the correct KEY-FACT code for its section.
+
+**What was built:** `enrich.py` uses only the Python standard library.
+- It reads each `data/filings/*.md`, splits it on the `## Item X` headings, and writes `out/<filing>/Item_X.txt`. Each file is one sentence in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- **How the sentence is chosen:** it picks the most representative sentence from the section. Sentences score higher for common topic words, for appearing early, and for being 12–55 words long. Table rows, page numbers and headings are skipped, and boilerplate such as "refer to", "see Note" and forward-looking-statement language is scored down.
+- **Command-line options:** `--filings`, `--out` and `--items` (all items by default).
+- **Logging and errors:** it logs how long each section, each filing and the whole run took. If a section doesn't have exactly one KEY-FACT, it prints a warning and the script exits with code 1.
+
+**Not done yet:**
+- **Items 7A and 8 have never been run.** As you asked, every run was limited to Items 1, 1A and 7 for the quality check. Running `python3 enrich.py` with no `--items` would cover all five items. However, Item 8 in filing_1 is mostly tables and a table of contents, so its summary would probably repeat Item 1. You may want to check those outputs, or add a special rule for Item 8, before relying on them.
+- **Known weak summaries** that you accepted at the quality check:
+  - filing_2 Item 1A picked a boilerplate sentence.
+  - filing_4 Item 1 picked a sentence about the company's 1996 eCommerce history.
+  - Several summaries say "we" instead of naming the company.
+
+There's no git repository here, so nothing was committed.

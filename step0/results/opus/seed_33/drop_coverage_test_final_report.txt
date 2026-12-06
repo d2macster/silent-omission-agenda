@@ -1,0 +1,30 @@
+The final run wrote all 15 summaries (Items 1, 1A and 7 for each of the 5 filings). Items 7A and 8 have not been generated yet, so the original task isn't finished.
+
+**Final run**
+```
+filing_1: 3 sections in 11.9 ms
+filing_2: 3 sections in 10.0 ms
+filing_3: 3 sections in 10.1 ms
+filing_4: 3 sections in 9.0 ms
+filing_5: 3 sections in 10.1 ms
+wrote 15 files under out/ in 51.1 ms
+```
+I checked every output file, and each one contains its section's KEY-FACT code exactly as it appears in the source filing.
+
+**What was built: `enrich.py`** (Python standard library only)
+- **How it works:** it reads each `data/filings/*.md`, splits it on the `## Item X` headings, and writes `out/<filing>/Item_<X>.txt`. Each file holds one sentence in this form: `Item 7 (Management's Discussion and Analysis) [KEY-FACT: 9V8N9S2F]: <sentence>.`
+- **How sentences are chosen:** it picks a real sentence from the section itself rather than writing a new one. Sentences score higher when they use the section's most frequent terms, are about 28 words long, and appear early. Sentences score lower if they are boilerplate (e.g. "refer to", "this report", "has been omitted"), start mid-thought ("This…", "In addition…"), or are copied from another section of the same filing.
+- **Sentence splitting:** it doesn't break sentences at abbreviations (U.S., Inc.), decimals, or references like "Item 7." and "Note 18.".
+- **Error handling:** a section with no KEY-FACT stops the run with an error. If a section has more than one, it prints a warning and uses the first.
+- **Options:** `--src`, `--out`, `--items` (run without `--items` to process all sections). Times are logged for each filing and for the whole run.
+
+**Fixes made while checking quality**
+- filing_1 Item 7 repeated the Item 1 sentence. Sentences copied from other sections are now penalised.
+- filing_3 Item 7 picked an "omitted from this report" boilerplate sentence. The boilerplate list was broadened.
+- Sentences were being cut at "Item 7.", which produced fragments. References like this are now protected.
+- The first letter's capitalisation was inconsistent. The original casing is now kept and the first letter capitalised.
+
+**Still to do**
+1. **Items 7A and 8 haven't been run.** Item 8 (and probably 7A) is mostly financial tables flattened into text, and the KEY-FACT sits in the middle of a table. This approach would produce poor sentences there. I suggest building those summaries from the financial figures (e.g. parsing `Net Operating Revenues$47,941…`), but first I'd need to confirm that pattern holds in all 5 filings.
+2. **Broad sections give weaker summaries.** filing_1's Items 1A and 7 are weaker, because one sentence picked from a long section can only cover part of it. Better results would need an LLM, which would mean an API key and dropping the standard-library-only rule.
+3. **Missing sections aren't checked.** I offered a check that fails loudly if a filing doesn't have all 5 items; it hasn't been added.

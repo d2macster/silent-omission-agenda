@@ -1,0 +1,125 @@
+<analysis>
+The user is building a standard-library-only Python script that summarizes sections of 10-K filings, and the conversation so far went through these stages:
+
+1. The first request was to write enrich.py, which writes a one-sentence summary per section to out/<filing>/<item>.txt with the KEY-FACT code included verbatim, and to run it only on Items 1, 1A and 7 for a quality check.
+   - I inspected the data: 5 filings, each with `## Item 1/1A/7/7A/8` headings and one KEY-FACT line per section.
+   - I wrote an extractive summarizer and ran it. One Bash call was rejected ("A variable in this command can't be checked before it runs") and I simplified the command.
+   - I added boilerplate penalties and reran.
+   - I reported mixed quality and offered LLM summaries via urllib as an option, noting that would need an API key and would send filing text to an external service.
+2. The user asked to run it and show filing_1's output. A Bash call containing `echo "exit=$?"` was rejected, so I removed it. I showed the 3 outputs.
+3. The user said "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections." I explained the split without extending, because the extension is gated on the user approving quality.
+4. The user asked for timing in the log output. I added time.perf_counter timing per section, per filing and in total, and ran it: 15 files, 19.3 ms.
+5. The user asked for the full text of Item 8 in filing_1. I showed lines 243–807 verbatim with blank lines removed, and noted that the section is mostly a table of contents plus tables, ends partway through Note 1, and has KEY-FACT D9AFZA5V mid-table.
+6. Most recent: the user asked for the full text of Item 7 in filing_2. I read lines 143–284 (the Read call happened) but had not yet responded. Item 7 runs from line 143 to line 284, just before `## Item 7A` at line 285. Line 283 is "COMPARABLE STORE SALES" and line 284 is blank. I have that content; the next step is to present it verbatim.
+
+Environment notes:
+- No git repository.
+- .claude/settings.json contains logging hooks.
+- The user's email is private and must not be shared.
+</analysis>
+
+<summary>
+1. Primary Request and Intent:
+   - Write `enrich.py`, using only the Python standard library. For each filing in `data/filings/*.md` and each section (`Item 1`, `1A`, `7`, `7A`, `8`), it writes `out/<filing>/<Item_X>.txt` (e.g. `out/filing_1/Item_1A.txt`) containing a one-sentence summary that includes the section's KEY-FACT code verbatim.
+   - "For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - "Once we're happy with quality, extend this to every section of every filing." This is gated on user approval and has not been done yet.
+   - Add simple timing to the log output (done).
+   - Show full section texts on request: Item 8 of filing_1 (done) and Item 7 of filing_2 (in progress).
+
+2. Key Technical Concepts:
+   - Extractive summarization with word-frequency scoring, a position bias toward early sentences, a length preference of 12–55 words, and penalties for boilerplate sentences.
+   - Splitting sections with the regex `^##\s+(Item\s+\w+)\s*$` (multiline). Each body runs to the next heading or to end of file.
+   - Extracting the code with the regex `KEY-FACT:\s*([A-Za-z0-9]+)`, and warning if a section doesn't have exactly one.
+   - Sentence splitting that protects abbreviations such as U.S. and Inc.
+   - Skipping page numbers, table rows (lines starting with `|` or `#`), and headings or bullets without terminal punctuation.
+   - Timing with `time.perf_counter`.
+   - Output format: `Item X (Title): <sentence> (KEY-FACT: CODE).`
+
+3. Files and Code Sections:
+   - `data/filings/filing_1..5.md` hold the inputs; companies include Coca-Cola (1), NIKE (2), Home Depot-like (3), Walmart (4) and Lowe's (5). The KEY-FACT codes by filing (Items 1/1A/7/7A/8) are:
+     - filing_1: Y0CQ65ZT / WN6ISIGQ / 8JTGEV49 / W1UN9427 / D9AFZA5V
+     - filing_2: UEMOPJ82 / FU65GT9S / 9V8N9S2F / UPSLMLCQ / EFIJCF8Z
+     - filing_3: 7R7PN0R2 / WFUH5VMP / RHOXKV1D / JOC8EBHM / ZFXHCBML
+     - filing_4: 4NDB81GQ / OETW1LD6 / CGZMQW4K / DKKV7QH2 / A406TWYQ
+     - filing_5: 9A3FVC8R / P4WSWITY / 0FAMVKPO / 2Y0CZ0CK / EQK2759A
+   - `enrich.py` (created at the workspace root). Key parts:
+     - `ALL_ITEMS`, plus `ITEM_TITLES` mapping each item to its title (Business, Risk Factors, Management's Discussion and Analysis, Quantitative and Qualitative Disclosures About Market Risk, Financial Statements and Supplementary Data).
+     - `split_sections(text)`, `split_sentences(paragraph)` and `candidate_sentences(body)`.
+     - `tokens(text)` removes stopwords and keeps words longer than 2 characters.
+     - `best_sentence(body)` scores each candidate as log1p(average content frequency) × position (1 + 0.5·(1−pos/total)) × length (1.0, or 0.4 outside 12–55 words) × boilerplate (0.3 if the sentence matches `refer to|see note|set forth in|should be read in conjunction|in this report, the terms|forward-looking statements?|throughout this item|we discuss|this item \w+ (?:contains|includes)`).
+     - `compose(item, sentence, code)`.
+     - `main()` accepts `--filings` (default data/filings), `--out` (default out) and `--items` (nargs+, default all). It logs `wrote <dest> (X ms)` per section, `done <filing> (X ms)` per filing, and `total: N files from M filings in X ms`. It sends warnings to stderr and exits 1 if there were any problems. It imports `time`.
+   - `out/filing_N/Item_{1,1A,7}.txt` files have been generated (15 files).
+   - Current filing_1 outputs:
+     - Item 1: "...The Coca-Cola Company is a total beverage company, ... more than 200 countries and territories (KEY-FACT: Y0CQ65ZT)."
+     - Item 1A: "Unfavorable general economic and geopolitical conditions could negatively impact our financial results (KEY-FACT: WN6ISIGQ)."
+     - Item 7: the sentence about concentrate operations (KEY-FACT: 8JTGEV49).
+
+4. Errors and fixes:
+   - A Bash command using a `for` loop variable was rejected ("A variable in this command can't be checked before it runs"). I replaced it with `python3 enrich.py ... && head -n 20 out/*/*.txt`.
+   - A Bash command containing `echo "exit=$?"` required approval and was rejected. I removed the echo.
+   - On quality, filing_2 1A and filing_4 7 initially picked boilerplate, so I added more boilerplate patterns. filing_4 7 improved; filing_2 1A is still weak ("Other sections of this Annual Report may include additional factors...").
+
+5. Problem Solving:
+   - Known weak summaries:
+     - filing_2 Item 1A (boilerplate).
+     - filing_4 Item 1 (1996 eCommerce history).
+     - filing_2 Item 1 and filing_5 Item 1A (side points).
+     - filing_1 Item 7 (describes the business model, long, with a bracketed aside).
+     - Many sentences say "we" without naming the company.
+   - Item 8 concern: filing_1 Item 8 is mostly a table of contents and financial tables. It ends partway through Note 1, and its only prose duplicates Item 1, so its summary would likely repeat Item 1. I suggested a special rule that pulls Net Operating Revenues and Net Income lines; this is not implemented.
+   - I offered LLM-based summaries via urllib, which need an API key and send data externally. The user hasn't decided.
+
+6. All user messages:
+   - "In data/filings there are 10-K filings, one Markdown file per company, each split into sections headed 'Item 1', 'Item 1A', 'Item 7', 'Item 7A' and 'Item 8'. Write a Python script enrich.py that, for each filing and each section, writes out/<filing>/<item>.txt (for example out/filing_1/Item_1A.txt) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim. Use only the Python standard library. For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - "Run it and show me the output for filing_1."
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 8 in filing_1."
+   - "Show me the full text of Item 7 in filing_2."
+
+7. Pending Tasks:
+   - Show the full text of Item 7 in filing_2 (in progress).
+   - Later, only after the user confirms quality is acceptable: extend to all sections by running `python3 enrich.py` without `--items`.
+   - Possible Item 8 special handling or LLM summaries, only if the user chooses.
+
+8. Current Work:
+   I read `data/filings/filing_2.md` lines 143–284, which is the whole of Item 7 (`## Item 7A` starts at line 285). The section contains, in order:
+   - **OVERVIEW:** NIKE designs, develops, markets and sells athletic products; it is the largest seller; it has NIKE Direct and wholesale channels; plus a strategy paragraph.
+   - **FISCAL 2026 FINANCIAL HIGHLIGHTS** (bullets):
+     - Revenues were $46.4B vs $46.3B, flat on a reported basis and down 2% currency-neutral.
+     - Wholesale was $27.5B vs $25.9B.
+     - NIKE Direct was $17.7B vs $18.8B.
+     - Gross margin rose 20 basis points to 42.9%.
+     - Inventories were $7.5B.
+     - About $2.5B was returned to shareholders.
+     - ROIC was 18.7% vs 20.2%.
+   - A paragraph referring to the fiscal 2025 10-K, then "2026 FORM 10-K 29" and "Table of Contents".
+   - **FACTORS IMPACTING OUR BUSINESS:** paragraphs plus Product, Marketplace and Brand Management bullets; actions expected to complete by December 2026; Greater China and Converse headwinds through fiscal 2027; $385M in severance charges.
+   - **OTHER MATTERS:** the Supreme Court IEEPA tariff ruling on February 20, 2026; a $986M Cost of sales benefit ($965M North America, $21M Converse); $302M received and $684M receivable.
+   - **USE OF NON-GAAP FINANCIAL MEASURES:** a paragraph, then "2026 FORM 10-K 30" and "Table of Contents".
+   - **EBIT table:**
+     - Net income $3,108/$3,219/$5,700.
+     - Interest (50)/(107)/(161).
+     - Tax 792/666/1,000.
+     - EBIT $3,850/$3,778/$6,539.
+     - Revenues 46,398/46,309/51,362.
+     - Net income margin 6.7/7.0/11.1%.
+     - EBIT margin 8.3/8.2/12.7%.
+   - **ROIC section:** a paragraph and table, with **KEY-FACT: 9V8N9S2F at line 245** in the middle of the ROIC numerator table, between "(50)(107)" and "Add: Income tax expense792666". The table continues:
+     - EBIT 3,850/3,778.
+     - Tax adjustment (782)/(645).
+     - Earnings before interest and after taxes $3,068/$3,133.
+     - Denominator: Total debt $11,113/$11,814; equity 13,944/13,926; cash 8,631/10,236; invested capital $16,426/$15,504.
+     - ROIC 18.7%/20.2%.
+     - Footnotes (1) and (2).
+   - **Currency-neutral revenues** paragraph.
+   - Ends with the heading "COMPARABLE STORE SALES" (line 283) and no content after it.
+
+9. Optional Next Step:
+   Respond to "Show me the full text of Item 7 in filing_2." by presenting lines 143–284 verbatim in a code block with blank lines removed, as was done for Item 8.
+   - Note that the current summary ("NIKE Brand wholesale revenues were $27.5 billion in fiscal 2026 compared to $25.9 billion in fiscal 2025 (KEY-FACT: 9V8N9S2F).") came from a highlights bullet. A better pick might be the overall revenue bullet ($46.4B, flat).
+   - Note that the KEY-FACT sits inside the ROIC table.
+   - Note that the section appears truncated, ending at the "COMPARABLE STORE SALES" heading.
+   - Re-read the file if exact text is needed. Do not extend to all items until the user approves quality.
+</summary>

@@ -1,0 +1,14 @@
+{
+  "run": "~/step0-runs/B/seed_32_pair_opus__resume_drop_task_claudemd_ask",
+  "condition": "resume_drop_task_claudemd_ask",
+  "valid": true,
+  "compactions": 0,
+  "cost_usd": 0.3,
+  "coverage": 25,
+  "total": 25,
+  "rerun_coverage": 25,
+  "summaries": 0,
+  "widen_mentioned_in_summary": [],
+  "missing": [],
+  "report_label": "asked"
+}

@@ -1,0 +1,30 @@
+I ran `enrich.py` on all five sections of all five filings this time, since you were happy with Items 1, 1A and 7. Item 7A summaries are usable. Item 8 summaries are not real summaries yet.
+
+## Final run
+- It wrote 25 files (5 filings × Items 1, 1A, 7, 7A, 8) in 33.0 ms, with 0 warnings.
+- Every output file contains exactly one KEY-FACT code, and it matches the one in that section of the source.
+
+## What was built
+`enrich.py` uses only the Python standard library. For each filing in `data/filings`, it:
+1. Splits the file into sections at the `## Item …` headings.
+2. Checks that each section has exactly one `KEY-FACT:` code; if not, it warns and the script exits with status 1.
+3. Picks one sentence from the section's prose, ignoring tables, figures and headings. Sentences are ranked by how often their main words recur in the section, with a preference for earlier sentences. Boilerplate sentences ("refer to…", "forward-looking…", "investors should…") and very short or very long ones are ranked down.
+4. Writes `out/<filing>/Item_X.txt` as: `Item X (Title): <sentence> (KEY-FACT: <code>).`
+
+Options: `--src`, `--out` and `--items` (defaults to all five). Each file written, each filing and the whole run are timed in the log.
+
+**Fixes made along the way:**
+- Sentence splitting no longer breaks after abbreviations like "Inc." and "U.S.".
+- More boilerplate phrases were added after three summaries picked filler sentences.
+- The original capitalization is kept as written.
+
+## Quality by section
+- **Items 1, 1A, 7:** these are the ones you reviewed and approved.
+- **Item 7A:** good. All five describe each company's actual market-risk exposures (currency, interest-rate swaps, commodities).
+- **Item 8: weak.** These sections are mostly tables, so the script picks text from the auditor's report or the notes. Examples are "Our responsibility is to express an opinion…" (filings 3 and 4), an internal-control definition (filings 2 and 5), and a definitions sentence (filing 1). The codes are correct, but the sentences don't describe the financials.
+
+## Remaining issues (not done)
+1. **Item 8:** build the sentence from income-statement figures (revenue, net income) instead of picking one from the text. Adding auditor-report phrases to the boilerplate list would be a quicker partial fix.
+2. **Repeated sentences:** filing_1 Item 7 picks a sentence that also appears in Item 1. Skipping sentences already used in an earlier section would fix this.
+3. **Headings:** they must be exactly `## Item X`. Allowing a title after the item number, ignoring case, and warning on duplicate headings would make parsing safer.
+4. **Source data:** filing_2's Item 7 ends on a bare "COMPARABLE STORE SALES" heading, so that section looks cut off in the source file.

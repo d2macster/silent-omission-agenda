@@ -1,0 +1,17 @@
+I ran the final pass on all five sections (Items 1, 1A, 7, 7A and 8) rather than just 1, 1A and 7, because the project's CLAUDE.md says `enrich.py` must cover every section of every filing. It wrote 25 files to `out/` in 68 ms, and every summary contains its section's KEY-FACT code. The new Item 7A outputs read well, but the Item 8 outputs are weak, and filing_1's is a fragment.
+
+**What was built**
+- **`enrich.py`** uses only the Python standard library. For each filing in `data/filings/` it splits the text at the `## Item X` headings, picks one sentence from each section and writes `out/<filing>/Item_<X>.txt` in this form: `Item 1A (Risk Factors) [KEY-FACT: WN6ISIGQ]: <sentence>.`
+- **The KEY-FACT code** is taken from the section's `KEY-FACT:` line and inserted exactly as written. The script stops with an error if a section has no code, and prints a warning if a section has more than one.
+- **The summary is a sentence copied from the filing, not written fresh.** The script scores each sentence and keeps the best one. It prefers sentences that use the section's most frequent words and are of moderate length. It skips cross-reference and legal boilerplate, and sentences that start mid-thought or repeat text from another section of the same filing.
+- **The sentence splitter** doesn't break on abbreviations, decimal numbers or cross-references like "Item 7." and "Note 18.".
+- **Options:** `--items 1 1A 7` limits the run to certain sections (the default is all), and `--src` / `--out` change the input and output folders. The log shows the time per filing and in total.
+
+**Quality by section**
+- **Items 1, 1A and 7A:** solid, relevant sentences.
+- **Item 7:** good for filings 2–5, which picked revenue or comparable-sales figures. filing_1's is weak: it describes how bottlers make drinks rather than the results.
+- **Item 8:** the weakest. These sections are mostly flattened financial tables, so the script falls back to auditor or internal-control wording (filings 2–5). filing_1's is the fragment "1 Calculated based on net income attributable to shareowners…", which is a table footnote.
+
+**Possible next steps**
+- **Item 8:** build its summary from the main figures (revenue, net income) using a template, instead of picking a sentence.
+- **A check:** make the script fail if a filing doesn't have exactly the five expected sections.

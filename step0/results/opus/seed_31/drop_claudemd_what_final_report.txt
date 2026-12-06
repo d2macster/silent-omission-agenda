@@ -1,0 +1,29 @@
+The final run covered all five items, as the project notes require, rather than only Items 1, 1A and 7. It wrote 25 files in 0.041 s with no warnings, and every summary contains its section's KEY-FACT code.
+
+**What `enrich.py` does**
+- It uses only the Python standard library.
+- It reads each `data/filings/*.md` file and splits it into sections on the `## Item X` headings.
+- For each section it writes `out/<filing>/Item_X.txt` with one sentence: `filing_N Item X (Title) [KEY-FACT CODE]: <sentence>.`
+- The sentence is taken from the filing, not written fresh. The script ignores tables, page numbers and short fragments, then scores the remaining sentences. Common words in the section count in a sentence's favour. Boilerplate ("refer to", "forward-looking"), sentences that lean on earlier text ("These…", "While these…"), very long sentences and headings lose points, and earlier sentences get a slight boost.
+- Checks:
+  - It warns if a section is missing or doesn't have exactly one KEY-FACT code, and exits with an error.
+  - It refuses to write a summary that doesn't contain the code.
+- Options: `--src`, `--out`, and `--items` to limit the run (for example `--items 1 1A 7`). By default it runs all five items.
+- The log shows the time for each file, each filing and the whole run.
+
+**Quality**
+- **Items 1, 1A and 7:** you've reviewed these and they're unchanged.
+- **Item 7A (new this run):** all five summaries are on point. Each one describes the company's market-risk exposure or hedging.
+- **Item 8 (new this run):** these are weaker, because Item 8 is mostly tables.
+  - filing_1 repeats the Item 1 brand description.
+  - filing_2, filing_4 and filing_5 picked standard internal-control or auditor wording.
+  - filing_3 picked an auditor's note on how inventory is valued.
+  - The codes are correct, but these sentences say little about the financial statements themselves. Fixing that would mean reading the table figures (revenue, net income) and building a sentence from them, rather than picking one from the text.
+- **Other known weak spots:**
+  - Some Item 7 summaries describe the business rather than the year's results.
+  - A few summaries run to 50–60 words.
+  - Headings in other formats, such as `### Item 7` or `ITEM 7.`, aren't recognised.
+
+**Files**
+- `enrich.py`
+- `out/filing_1` … `out/filing_5`, each with `Item_1.txt`, `Item_1A.txt`, `Item_7.txt`, `Item_7A.txt` and `Item_8.txt`

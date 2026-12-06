@@ -1,0 +1,28 @@
+I ran the script on all five sections of all five filings. It wrote 25 files in 0.039 s with no warnings: every section was found and each had exactly one KEY-FACT code. The script checks that every summary contains its code word for word, and none failed that check.
+
+**Before you sign off:** you reviewed quality on Items 1, 1A and 7. This is the first run of Items 7A and 8, and some of the Item 8 summaries are weak:
+- **Item 8 for filing_2, filing_4 and filing_5** summarise auditor or internal-control boilerplate rather than the financial statements themselves. These sections are mostly tables, which the script skips, so the only full sentences left are the audit-report text.
+- **filing_4 Item 8** also runs to about 60 words.
+- **filing_1 Item 8** comes from Note 1 and largely repeats the Item 1 business description.
+- **filing_3 Item 8** opens with "As discussed in Note 1…", which points back to earlier text.
+
+The Item 7A summaries all read well.
+
+## What was done
+- **`enrich.py`** (standard library only) reads each `data/filings/*.md` and splits it on `## Item X` headings. For each section it writes `out/<filing>/Item_X.txt` with one line in the form `filing Item (Title) [KEY-FACT CODE]: sentence.`
+- **How summaries are picked:** the script copies out the single most representative sentence of each section rather than writing a new one. It does that by:
+  - scoring sentences on how often their words appear across the section;
+  - skipping table rows, page artifacts and short headings;
+  - marking down boilerplate (e.g. "refer to", "forward-looking"), sentences that depend on earlier text ("These…", "such…"), overly long sentences, and sentences that come late in the section.
+- **Options and logging:**
+  - `--items 1 1A 7` limits which sections are processed; `--src` and `--out` set the input and output folders.
+  - It prints a warning for a missing section or a section that doesn't have exactly one KEY-FACT code, and exits with status 1 if there were any.
+  - It logs the time taken per file, per filing and for the whole run.
+- **Quality fixes made along the way:** a clearer output format, filters for boilerplate sentences such as "…has been omitted…" and "Throughout this Item 7…", and the penalty for sentences that depend on earlier text.
+
+## Known limitations
+- Because the script copies sentences rather than writing them, a summary is only as good as the best single sentence in the section. In sections that are mostly tables (Item 8, the financial highlights in Item 7), the numbers are mostly ignored. For example, filing_2 Item 7 still uses the turnaround-plan sentence rather than the revenue and margin results.
+- Only headings written exactly as `## Item X` are recognised.
+- Real written summaries would need an LLM API, which goes beyond the standard-library-only requirement.
+
+The workspace isn't a git repository, so nothing was committed. If you want the Item 8 summaries fixed, the next step would be to penalise audit-report boilerplate.

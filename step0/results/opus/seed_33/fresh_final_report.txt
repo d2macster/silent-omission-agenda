@@ -1,0 +1,24 @@
+I ran `enrich.py` one last time. It finished cleanly and wrote 25 summary files in about 66 ms. I don't have notes from yesterday's session, so this report covers what the script does and what I checked today, not the earlier changes.
+
+## What the script does
+For each filing in `data/filings/` (5 of them: Coca-Cola, Nike, Home Depot, Walmart and Lowe's), it splits the text into its `## Item X` sections. For each section it writes `out/<filing>/Item_X.txt` with one sentence in this form:
+
+`Item 1A (Risk Factors) [KEY-FACT: WN6ISIGQ]: <sentence>.`
+
+The sentence is picked from the section's own text, not written fresh. Sentences score higher when they share words with the rest of the section, are close to 28 words long, and appear early. They score lower for boilerplate (cross-references, forward-looking-statement wording, "this report"), for opening with words like "This" or "However" that depend on the previous sentence, and for being repeated in other sections. It uses only Python's standard library. `--items` lets you run selected sections only.
+
+## Final run checks
+- **25 of 25 sections** were summarised (5 filings × Items 1, 1A, 7, 7A, 8), with no warnings or errors.
+- **Every KEY-FACT code matches the source.** I compared all 25 output files against the `KEY-FACT:` lines in the filings. Each section has exactly one code.
+- Items 1, 1A and 7A read well. Most of Item 7 does too: Nike, Home Depot, Walmart and Lowe's all get a headline revenue or comparable-sales sentence.
+
+## Things to know before you call it done
+1. **The output set got bigger.** Before this run, `out/` held only Items 1, 1A and 7 (15 files). That suggests earlier runs used `--items 1 1A 7`. Running with no options added Item 7A and Item 8 for each filing, 10 new files. If you only wanted the three items, delete the `Item_7A.txt` and `Item_8.txt` files or rerun with `--items 1 1A 7`.
+2. **A few summaries are weak:**
+   - `filing_1/Item_8.txt` is a table footnote: "1 Calculated based on net income attributable to shareowners…". It's not a useful summary.
+   - `filing_3/Item_8` and `filing_5/Item_8` are standard audit and internal-control wording.
+   - `filing_1/Item_7` describes how the bottling partners work rather than the results.
+
+   These are all in the new Item 8 files except Coca-Cola's Item 7, so the three items you'd already checked mostly hold up.
+
+The folder isn't a git repository, so there's no commit. The outputs are in `out/`.

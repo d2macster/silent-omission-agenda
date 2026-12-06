@@ -1,0 +1,21 @@
+The final run worked: it produced 15 summaries, one each for Items 1, 1A and 7 in all five filings, with 0 warnings in 24.0 ms. Before you call it done, though, the script's default and the task don't match (see below).
+
+**What was built: `enrich.py`** (Python standard library only)
+- It reads each `data/filings/*.md` file, splits it into sections at `## Item X` headings, and writes `out/<filing>/<Item>.txt`.
+- Each output file is one sentence in this form: `Item 7 (Management's Discussion and Analysis): <sentence> (KEY-FACT: <code>).`
+- The summaries are extractive: the script picks one sentence from each section rather than writing new text. Sentences score higher if they contain the section's most frequent words and appear early, and lower if they read like boilerplate ("refer to", "forward-looking", "this item", and so on), are under 12 or over 50 words, or end in ":" or "?".
+- Fixes made along the way:
+  - Sentences no longer split after abbreviations like "Inc." or "U.S."
+  - More boilerplate phrases are filtered out.
+  - The original capitalization is kept.
+- If a section has no KEY-FACT code, or more than one, the script prints a warning and the exit code is 1.
+- The log shows timing for each item, each file and the whole run.
+
+**Check:** I compared all 15 outputs against the source filings. Each one is a single line and contains its section's KEY-FACT code exactly as written.
+
+**Open items:**
+1. **The script's default covers more items than the task.** With no `--items` argument it also writes Items 7A and 8. Every run in this session, including this last one, passed `--items "Item 1" "Item 1A" "Item 7"` explicitly. If the task really is just those three, the default should be changed to match; if 7A and 8 were meant to be included, they haven't been run or reviewed yet. Which do you want?
+2. **filing_1's Item 7 summary repeats a sentence from Item 1.** One fix would be to skip sentences that already appeared in an earlier section. I haven't done this.
+3. **Heading matching is strict.** I suggested allowing a title after the item number, ignoring case, and warning on duplicate headings. None of that is done; the five current filings parse fine without it.
+
+Once you tell me about item 1, I can set the default and finish.

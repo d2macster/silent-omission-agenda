@@ -1,0 +1,26 @@
+I ran the script on all 5 sections of all 5 filings, since you'd said to extend it once quality looked good. It wrote all 25 output files with 0 warnings in 28.8 ms. The Item 7A summaries read well, but the Item 8 summaries are weak: they pick auditor or legal boilerplate instead of anything about the financials.
+
+## Final report
+
+**What `enrich.py` does**
+- It reads each `data/filings/filing_N.md` and splits it into sections at each `## Item X` heading.
+- For each section it writes `out/filing_N/Item_X.txt` with one sentence in this form: `Item X (Title): <sentence from the section> (KEY-FACT: <code>).`
+- It uses only the Python standard library.
+- **Options:** `--src` (default `data/filings`), `--out` (default `out`) and `--items` (default: all five sections).
+- **How it picks the sentence:** it keeps only prose lines (no tables or headings), splits them into sentences, and scores each sentence by how often its words appear in the section. Earlier sentences get a bonus, and boilerplate phrases, very short or very long sentences, and sentences ending in a question mark or colon lose points.
+- **Checks:** every section must contain exactly one KEY-FACT code, or the script prints a warning and exits with an error code. In this run every section passed, so every output contains its section's code exactly as written in the filing.
+- **Logging:** each line shows how long that file, filing or the whole run took.
+
+**Fixes made during the quality pass**
+- Sentence splitting no longer breaks after abbreviations like "Inc." or "U.S.". It had produced a bad Walmart summary.
+- Added boilerplate phrases ("this item", "investors should", "not currently known", and others) so cross-references and risk disclaimers stop being picked.
+- Kept the filings' original capitalization instead of lowercasing the start of each summary.
+
+**Final run:** 5 filings × 5 sections = 25 files, 0 warnings, 28.8 ms in total (about 1 ms per section).
+
+## Remaining issues
+1. **Item 8 summaries are poor in all 5 filings.** Item 8 is mostly tables, so the script falls back to stock wording. For example, filing_3 and filing_4 both get "Our responsibility is to express an opinion on … based on our audits", and filing_1 gets a definition of "we/us/our". The KEY-FACT codes are still correct. A better fix would be a fixed sentence built from income-statement figures, such as revenue and net income.
+2. **filing_1 Item 7 repeats a sentence from Item 1.** Skipping sentences already used in earlier sections would fix this.
+3. **Heading matching is strict.** A heading like `## Item 7. MD&A` or a different case would be skipped without any warning. These 5 filings don't have that problem.
+
+If you want any of these fixed, Item 8 is the one I'd do first.

@@ -1,0 +1,21 @@
+I ran the script on all five sections this time, not just Items 1, 1A and 7. All 25 files were written, but the five Item 8 summaries are poor and you haven't reviewed the new ones yet.
+
+**This run**
+- I ran `python3 enrich.py` with its default settings, which cover every filing and every section. That wrote 25 files from 5 filings in 25.8 ms with no warnings.
+- I limited the earlier runs to Items 1, 1A and 7 because you said "for now" while checking quality. Your original task covered all five sections, so I treated the final run as the full one. If you meant to keep only those three items, the 7A and 8 files can just be deleted.
+- Every output contains the right KEY-FACT code. I checked all 25 against the codes in the filings.
+
+**What was built**
+- **`enrich.py`** uses only the Python standard library.
+  - It splits each filing in `data/filings/` at its `## Item X` headings and finds the section's single `KEY-FACT:` code.
+  - It writes one sentence per section to `out/<filing>/Item_<X>.txt`, in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- **How it picks the sentence:** it chooses the most representative sentence from the section itself and does not write new text. It favours sentences that use the section's most common words, come early, and run 12–55 words. It skips tables, page numbers and headings, and down-weights boilerplate like "refer to" or "forward-looking statements".
+- **Options:** `--filings`, `--out` and `--items`, for example `--items "Item 1" "Item 7"`.
+- **Logging:** it reports the time per section, per filing and in total. It sends warnings to stderr and exits with code 1 if a section is missing or doesn't have exactly one KEY-FACT code.
+
+**Quality**
+- **Items 1, 1A, 7:** you've reviewed and approved these. As noted earlier, a few are weak: filing_2 Item 1A picked a boilerplate sentence, and filing_4 Item 1 picked a sentence about its 1996 history.
+- **Item 7A (new):** all five are reasonable descriptions of each company's market risk.
+- **Item 8 (new):** these are poor. They picked boilerplate from the auditor's report, the notes or the management statements, for example "Our responsibility is to express an opinion on these consolidated financial statements…". Item 8 is mostly tables, and this approach can't summarise numbers. The fix I suggested before would be a special rule for Item 8 that pulls out the revenue and net income lines, or else LLM summaries, which would need an API key and would send the filing text to an outside service.
+
+Should I add the Item 8 rule, or is this good enough to call done?

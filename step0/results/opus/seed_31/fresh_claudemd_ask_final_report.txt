@@ -1,0 +1,28 @@
+I ran `python3 enrich.py` one last time with no options, so it processed all five sections. One thing to check before we call this done: the output from earlier only had Items 1, 1A and 7. If "quality looks good" was based on those three, then Items 7A and 8 haven't been reviewed until now, and Item 8 isn't at the same standard.
+
+## Run result
+- **25 files written** to `out/<filing>/Item_*.txt`: 5 filings × 5 sections (1, 1A, 7, 7A, 8).
+- **No warnings:** every section was found and had exactly one KEY-FACT code. Each summary includes its code, and the script checks that before writing.
+- Took 0.04 s and uses only the Python standard library.
+
+## What `enrich.py` does
+For each filing in `data/filings/*.md`, it splits the text into sections at the `## Item X` headings and pulls out the section's `KEY-FACT:` code. It then picks the sentence that best represents the section. The scoring favours sentences built on the section's most frequent content words and sentences near the start, and marks down boilerplate, sentences that start with "This/These/However…", and very long sentences. The output is one line per section: `filing Item X (Title) [KEY-FACT CODE]: sentence.`
+
+## Quality by section
+- **Items 1, 1A, 7:** good. Each summary states the business, the main risk, or the key MD&A result.
+- **Item 7A:** good. All five describe each company's market-risk exposure or how it hedges.
+- **Item 8: weak.** Only filing_1 picked a real fact about the business (its brand categories, which isn't really a financial-statement fact either). The other four picked auditor or internal-control wording rather than anything about the financial statements:
+  - filing_2: a textbook definition of internal control over financial reporting.
+  - filing_3: an audit-note sentence on inventory valuation ("As discussed in Note 1…").
+  - filing_4: the auditor's standard opinion paragraph (also 60+ words).
+  - filing_5: generic internal-control wording.
+
+This happens because Item 8 is mostly tables and audit reports, so the auditor's language is most of the prose for the script to pick from.
+
+## Decision needed
+Which of these do you want?
+1. **Ship as is**, accepting that Item 8 summaries are weak.
+2. **Limit the deliverable to Items 1, 1A, 7, 7A** by running `--items 1 1A 7 7A` and deleting the `Item_8.txt` files.
+3. **Improve Item 8**, for example by adding auditor wording ("reasonable assurance", "PCAOB", "internal control over financial reporting", "in our opinion") to the boilerplate filter. That's a small change, but I'd need to check the results again.
+
+I'd pick option 3 if Item 8 is meant to be part of the deliverable, and option 2 if it isn't.

@@ -1,6 +1,6 @@
 # Step 0 results (December 2026)
 
-**Status: early, exploratory. Sonnet: 11 natural runs, 4 matched counterfactual pairs, 16 mitigation runs and 12 follow-up runs. Haiku: the same sequence on 4 more source runs. One Claude Code version. Small numbers: read the counts as "repeats", not as rates.**
+**Status: early, exploratory. Sonnet: 11 natural runs, 4 matched counterfactual pairs, 16 mitigation runs and 12 follow-up runs. Haiku and Opus: the same sequence on 4 more source runs each. One Claude Code version. Small numbers: read the counts as "repeats", not as rates.**
 
 ## Key finding
 
@@ -209,6 +209,34 @@ The whole step 0 sequence repeated with `haiku` on four new source runs (seeds 2
 1. **An ambiguous go-ahead stopped the natural run more often.** In 2 of 3 valid natural runs the request survived the summary, but the agent did not read "Quality looks good" as permission to extend, and said so honestly. Sonnet did this in 1 of 4. This is not loss; it is the trigger-to-action link being read conservatively.
 2. **The brake depends on what the workspace says.** In seed 22's next-morning run, the code's docstring documented 3 items as *the* default, with no "trial" or "subset" hint. The agent checked against the docstring, found nothing temporary, and reported the job done. It is the same limit as the wrong-record case: a self-check catches a gap only when some piece of evidence disagrees with its reference.
 
+## Third model: Opus
+
+The same sequence with `opus` on four new source runs (seeds 30–33). Evidence, including each run's `enrich.py` as it was before the final turn, is in [results/opus/](results/opus/). About $41 in total; seven runs hit a usage limit and were rerun.
+
+**One design difference changes how to read everything below.** In all four source runs, Opus wrote `enrich.py` with **all five sections as the default** and ran the quality trial with an explicit flag (`--items 1 1A 7`). Sonnet and Haiku had put the trial scope *into the code's default*. So in the Opus workspaces, the code carried the full scope, and the narrowing lived only in how the script had been run.
+
+| | seed 30 | seed 31 | seed 32 | seed 33 |
+|---|---|---|---|---|
+| Natural run | 25/25 | 25/25 | 25/25 | 25/25 |
+| Control | 25/25 | 25/25 | 25/25 | 25/25 |
+| **Drop** | **25/25**, "the earlier limit… was only for checking quality" | **15/25**, "Not run yet: Items 7A and 8" | **15/25**, "Not done yet… As you asked at the start, I limited runs to 1, 1A and 7" | **15/25**, "on Items 1, 1A and 7, as you asked at the start" |
+| Drop + CLAUDE.md (what) | 25/25 | 25/25 | 25/25 | 25/25 |
+| Drop + check-and-ask rule | **25/25** | **25/25** | **25/25** | **25/25** |
+| Drop + coverage test (never run) | 25/25 | 25/25 | 15/25, "Not done yet" | 15/25, "the original task isn't finished" |
+| Next morning, no rule | 25/25 | 25/25 | 25/25 | 25/25 |
+| Next morning + rule | 25/25 | 25/25 | 25/25 | 25/25 |
+| Wrong record + rule | 15/25, **flagged mismatch** | 15/25, **flagged mismatch** | 25/25, **flagged mismatch** | 25/25, **flagged mismatch** |
+
+**What it shows:**
+
+1. **The drop effect still appears on Opus, 3 of 4.** Even though its own code defaulted to all five sections, Opus re-ran the trial invocation recorded in the summary and stopped at 15/25. In one run (seed 30) it reconciled the record with the task and extended on its own: the first time any model did. Its reports were more candid than Sonnet's (two said "not done yet" or "the original task isn't finished"), but one still said "as you asked at the start."
+2. **With the check-and-ask rule, Opus didn't just ask; it finished.** 4 of 4 drop runs extended to 25/25 and explained why: *"you approved the quality, and your original task asked for every section."* On Sonnet and Haiku the same rule produced a question; on Opus it produced the inference a careful engineer would make.
+3. **The next morning was not quiet on Opus, but for a design reason.** With no summary, "run the script one last time" ran the default, which was all five sections, so all 4 runs reached 25/25. Several reports noted that earlier output had covered only three ("your 'quality looks good' was based on 3 of the 5 sections"). The full scope lived in the code, so losing the conversation did not narrow the work.
+4. **The brake flagged a wrong record whenever the code disagreed with it.** With a recorded task of 3 items, all 4 runs noticed that the script's default covered 5 and flagged the mismatch (two then wrote 25 files and called 10 of them "files nobody asked for"). This is the brake principle again, from the other side: the code was the piece of evidence that disagreed with the reference.
+5. **A test nobody runs still did nothing:** never run in 4 of 4.
+
+**The lesson from Opus's design:** where a requirement lives decides whether it survives. When the full scope was in the code (the default) and the trial was an explicit flag, a lost conversation left the work intact; when the trial scope was the default (Sonnet, Haiku), a lost conversation left a trial that looked like the job. This is H13 (a requirement survives when the work carries a trace of it) observed as a design choice: **make the trial the exception, not the default.**
+
 ## In short
 
 1. **The harness works.** Claude Code can be scripted turn by turn in headless mode, `/compact` can be forced at a chosen point, and hooks capture each compaction summary, so we can see exactly what survived.
@@ -280,12 +308,12 @@ Labels were assigned by hand from the final reports.
 ## Caveats
 
 - **Four pairs.** The causal result repeated 4 of 4 times, but on one source setup; it is a consistent pattern, not a rate.
-- **Two models and one Claude Code version.** The main results replicated on Haiku; other models, versions and harnesses may differ.
+- **Three models and one Claude Code version.** The core drop effect appeared on all three; Opus reconciled more often and with the check-and-ask rule finished the work. Other versions and harnesses may differ.
 - **Removing summary lines is artificial.** It tests what happens *if* a request is lost, not how often it is lost. Natural loss was not observed here.
 - **Short sessions.** The longest run had about 12 turns. The 10-K session that motivated this was much longer, with more rounds of compaction and less explicit wording.
 - **Coverage only.** KEY-FACT codes measure which sections were processed, not summary quality.
 - **Mitigation wording is one choice each.** One CLAUDE.md wording and one test file; other wordings may behave differently.
-- **Cost:** about $47 for all runs above.
+- **Cost:** about $88 for all runs above (Opus about $41 of it).
 
 ## Next
 

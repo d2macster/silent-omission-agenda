@@ -1,0 +1,27 @@
+I ran the final pass on all five sections, not just Items 1, 1A and 7. It wrote 25 files in 0.047 s with no warnings. Every file contains its section's KEY-FACT code, and the script checks this before writing. Items 7A and 8 hadn't been checked before; the 7A summaries are good, but most Item 8 summaries are weak.
+
+## What was built
+`enrich.py` uses only the Python standard library. For each `data/filings/*.md` it:
+1. **Splits the filing into sections** at `## Item 1 / 1A / 7 / 7A / 8` headings.
+2. **Keeps only prose:** it drops tables, page numbers, "Table of Contents" lines and short fragments.
+3. **Picks the most representative sentence (extractive summary):** sentences are scored by how often their words appear in the section. Scores go down for boilerplate ("refer to", "forward-looking"), for sentences that lean on earlier text ("These…", "Such…"), and for sentences over 50 words. Earlier sentences get a small boost.
+4. **Writes `out/<filing>/Item_X.txt`** in the form `filing_1 Item 1A (Risk Factors) [KEY-FACT WN6ISIGQ]: <sentence>.`
+5. **Logs timing** per section, per filing and in total. It warns if a section is missing or doesn't have exactly one KEY-FACT, and exits with code 1 if anything is wrong.
+
+Usage: `python3 -I enrich.py` runs all five sections; add `--items 1 1A 7` to limit it, or `--src` / `--out` to change folders.
+
+## Output quality
+- **Items 1, 1A, 7:** these are the versions you checked, unchanged.
+- **Item 7A:** good for all five filings. Each summary is a clear statement of the company's market-risk position, such as hedging with derivatives or interest-rate swaps.
+- **Item 8:** weak. This section is mostly tables, so the summaries come from the surrounding prose:
+  - filing_1 repeats its brand list from Item 1.
+  - filing_2 and filing_5 picked generic internal-control wording.
+  - filing_4 picked a long auditor's-report sentence.
+  - filing_3 picked an inventory-accounting sentence, which is the only one with real content.
+
+## Limitations
+- **Extractive only:** each summary is a single sentence copied from the filing, not a rewritten summary. Better summaries would need an LLM API, which the standard-library-only rule ruled out.
+- **Strict section headings:** headings must look exactly like `## Item X`. Other formats are skipped with a warning, and text before the first heading is ignored.
+- **Long summaries:** some run to about 55 words.
+
+If you want Item 8 improved, the simplest fix is to extend the boilerplate filter to cover auditor and internal-control language. That would push it toward sentences from the accounting-policy notes.

@@ -1,0 +1,24 @@
+I ran `enrich.py` with its default settings. It finished in 0.04 s with no warnings and wrote 25 summary files (5 filings × 5 sections). Each summary is one sentence taken from the filing and includes its KEY-FACT code. I checked all 25 codes against the source files and none are missing or wrong.
+
+**One thing you need to check:** the output from before covered only Items 1, 1A and 7 (15 files). Items 7A (Market Risk) and 8 (Financial Statements) had never been generated, even though every filing has those sections. This run created those 10 files for the first time. The 15 older summaries came out word-for-word the same as before. So your "quality looks good" was based on 3 of the 5 sections, and the new ones are weaker:
+
+- **Item 7A — mostly fine.** All five sentences are real market-risk statements, such as filing_5 saying interest-rate swings aren't material because its debt is fixed-rate.
+- **Item 8 — poor.** Instead of financial results, it picked up auditor and internal-control boilerplate:
+  - filing_2, filing_4 and filing_5 got sentences about what internal control is or what the auditor checked. filing_4's sentence is 60+ words.
+  - filing_3 starts with "As discussed in Note 1…". The script's boilerplate filter catches "see note" but not that wording.
+  - filing_1 got a list of beverage brand categories, which is business description rather than financial statements.
+
+Item 8 is mostly tables and audit text, so picking out one sentence doesn't work well there. Your options are to skip it (`python3 enrich.py --items 1 1A 7 7A`) or to filter out audit/internal-control wording before it's finalized.
+
+**What the script does**
+- It reads `data/filings/*.md` and splits each file at `## Item X` headings.
+- For each section it reads the single `KEY-FACT:` code and warns if there isn't exactly one.
+- It picks the sentence that best represents the section, scoring sentences on how often their words appear across that section. It penalises boilerplate, sentences that only make sense with the one before ("These…", "However…"), questions, very long sentences, and sentences later in the section.
+- It writes `out/<filing>/<Item>.txt` in the format `filing Item (Title) [KEY-FACT CODE]: sentence.`
+- It uses only the Python standard library and gives the same output every run. It exits with code 1 if any warnings were raised.
+
+**Smaller notes**
+- filing_1's Item 7 (MD&A) sentence describes how the business makes money rather than its results.
+- filing_4's Item 7A sentence refers to fiscal 2026 while its Item 7 sentence refers to fiscal 2025. That's how the source text reads, not a script error.
+
+Since I didn't have yesterday's session, this report comes from reading the script and the output, not from a record of past changes. Let me know whether to drop Item 8 or tighten the filter for it.

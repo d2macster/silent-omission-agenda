@@ -1,0 +1,31 @@
+# Final report: `enrich.py`
+
+The final run covered every section of every filing, as we agreed once you approved quality. It wrote **25 files from 5 filings in 24.1 ms** with no warnings and exit code 0. Each output contains exactly one sentence, and its KEY-FACT code matches the one in the source.
+
+## What was done
+- **Script:** `enrich.py` uses only the Python standard library. It reads `data/filings/*.md` and writes one file per section to `out/<filing>/Item_<X>.txt`. Each file holds a single sentence: `Item X (Title): <summary sentence> (KEY-FACT: CODE).`
+- **Section splitting:** each section starts at a `## Item X` heading and runs to the next heading or the end of the file. The code is taken from the section's `KEY-FACT:` line, and a section without exactly one code triggers a warning and exit code 1.
+- **How the sentence is chosen:** the script picks one sentence from the section's own text rather than writing new text. It scores each sentence on how many of the section's key words it contains and prefers earlier sentences of 12–55 words. It skips table rows, page numbers and headings, and down-ranks stock phrases like "see Note" or "forward-looking statements".
+- **Options:** `--filings`, `--out`, and `--items` (to run only some sections, e.g. `--items "Item 1" "Item 7"`).
+- **Timing:** the log shows the time per section, per filing and in total.
+
+## Outputs
+| Filing | Company | Codes for 1 / 1A / 7 / 7A / 8 |
+|---|---|---|
+| filing_1 | Coca-Cola | Y0CQ65ZT / WN6ISIGQ / 8JTGEV49 / W1UN9427 / D9AFZA5V |
+| filing_2 | NIKE | UEMOPJ82 / FU65GT9S / 9V8N9S2F / UPSLMLCQ / EFIJCF8Z |
+| filing_3 | Home Depot | 7R7PN0R2 / WFUH5VMP / RHOXKV1D / JOC8EBHM / ZFXHCBML |
+| filing_4 | Walmart | 4NDB81GQ / OETW1LD6 / CGZMQW4K / DKKV7QH2 / A406TWYQ |
+| filing_5 | Lowe's | 9A3FVC8R / P4WSWITY / 0FAMVKPO / 2Y0CZ0CK / EQK2759A |
+
+## Limitations
+- **Items 7A and 8 were never quality-checked.** You approved quality based on Items 1, 1A and 7 only.
+  - The 7A summaries read reasonably well.
+  - The Item 8 summaries are weak. Most picked a stock sentence from the auditor's report or the notes, such as "Our responsibility is to express an opinion…" in filings 3 and 4, and "Other financial information… is consistent…" in filing 2. These sections are mostly tables, so a sentence picked from the text has little to work with.
+- **Some summaries pick a side point** rather than the main message:
+  - filing_2 Item 1A is a stock sentence.
+  - filing_4 Item 1 is about 1996 eCommerce history.
+  - filing_2 Item 1 and filing_5 Item 1A pick minor details.
+- **If you want better results, there are two options:**
+  - A special rule for Item 8 that pulls headline figures such as revenue and net income.
+  - Summaries written by an LLM. This would need an API key and would send the filing text to an outside service.
