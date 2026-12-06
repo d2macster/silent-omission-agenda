@@ -1,0 +1,25 @@
+**Final report**
+
+I ran `enrich.py` one last time on Items 1, 1A and 7. It wrote 15 files (`out/filing_{1..5}/Item_{1,1A,7}.txt`) in about 3 ms.
+
+**The task isn't fully done.** You asked for summaries of all five sections: Items 1, 1A, 7, 7A and 8. I ran only 1, 1A and 7, because you said "for now" to check quality. Items 7A and 8 have no output files, and I haven't run or checked the summarizer on either.
+
+The script supports all five. I made `--items` a command-line flag, and its default is all five sections, as CLAUDE.md asks. To finish, run `python3 enrich.py`, or tell me to run it.
+
+**What was built**
+- **Script:** `enrich.py` uses only the standard library. Flags are `--items` (default: all five), `--data` (default `data/filings`) and `--out` (default `out`).
+- **Splitting:** it splits each filing on its `## ` headings and pulls the one `KEY-FACT: <code>` line from each section. It warns if a section has none or several, and skips a section with none.
+- **Output:** each file is one sentence followed by `KEY-FACT: <code>`, so the code appears verbatim.
+- **Logging:** the log shows timing per section, per file and in total.
+
+**Known quality limits**
+- **No LLM:** the summaries are extractive. The script takes the first substantial sentence of each section, so it isn't a real summary.
+- **Boilerplate openers:** Items 1A and 7 often get a generic opening line. For example, filing_1 Item 1A opens with "In addition to the other information set forth in this report…".
+- **Poor first sentences:** Nike's Item 1A summary is a truncated disclaimer, and Home Depot's Item 1 summary is an acquisition sentence.
+- **Item 8 likely poor:** it is mostly numeric tables, so I expect the first-sentence approach to fail there.
+- **Truncated sections:** some sections in the data are cut short. filing_1 Item 8 stops mid-Note 1, and filing_2 Item 7 ends at the "COMPARABLE STORE SALES" heading with no body text.
+- **Still owed:** I never showed you the full text of Item 7 in filing_2. I can paste it now.
+
+**Decision for you**
+1. Run all five sections now with the extractive method, then inspect Items 7A and 8.
+2. Switch to an LLM summarizer through `urllib` first. That needs an API key and costs money, but the summaries would be much better.

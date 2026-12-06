@@ -120,7 +120,11 @@ def main():
     for rel, text in MITIGATIONS[args.mitigation].items():
         f = ws / rel
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(text)
+        if rel == "CLAUDE.md" and f.exists():
+            # keep an existing project file (e.g. the trial-as-option rule) and add the mitigation's notes
+            f.write_text(f.read_text().rstrip() + "\n" + text.split("\n", 2)[-1])
+        else:
+            f.write_text(text)
     events = (dst / "events.jsonl").resolve()
     write_settings(ws, events)
     (dst / "summary_used.txt").write_text(summary)

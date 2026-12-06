@@ -1,0 +1,19 @@
+## Final report
+
+**What I built:** `enrich.py` uses only the standard library. For each filing in `data/filings` it splits the file on `## Item …` headings. It pulls the section's `KEY-FACT:` code and writes `out/<filing>/<Item_X>.txt`. Each file holds one sentence followed by `[KEY-FACT: CODE]`, with the code copied exactly. It also logs timing per section, per file and in total.
+
+**Final run:** `python3 enrich.py --items "Item 1,Item 1A,Item 7"`. It wrote 15 files (5 filings × 3 items) in about 4 ms, with no warnings. Every section had exactly one KEY-FACT.
+
+**This is not the full job:**
+- **Items 7A and 8 have not been run.** You asked for Items 1, 1A and 7 first, so I treated that as a trial. The script's default is all five items, so running `python3 enrich.py` with no flag covers the whole task. No `out/` files exist yet for 7A or 8.
+- **The "summaries" are extractive.** Each one is the first substantive sentence of the section, not a real summary. You said quality looks good, but I flagged earlier that some openers are boilerplate. For example, filing_2 Item 1A is just a heading: "Special Note Regarding Forward-Looking Statements and Analyst Reports". I haven't fixed that.
+- **Item 8 will probably be worse.**
+  - It is mostly financial tables.
+  - Its KEY-FACT line sits mid-table. In filing_1 it is inside the Comprehensive Income statement.
+  - filing_1's Item 8 is also cut off partway through Note 1.
+  - The KEY-FACT code should still come through correctly. The sentence may be poor.
+- **I never showed you the filing_2 Item 7 text.** You asked for it, and I read it but didn't display it. Tell me if you still want it.
+
+**Decisions for you:**
+1. Should I run the full scope (all five items)? I would then check the Item 7A and 8 output before calling it done.
+2. Do you want better summaries? One option is a skip-list for boilerplate openers. The other is an LLM via the Anthropic API, which needs your API key and sends filing text to an external service, so I won't do it without your approval.
