@@ -107,7 +107,7 @@ The brake has a clear limit: **a self-check catches a gap only when some piece o
 
 ## 9. Limitations
 
-- **One model, one Claude Code version, one task.** Four matched pairs and four runs per mitigation: consistent patterns, not rates.
+- **Two models (Sonnet, and a replication on Haiku), one Claude Code version, one task.** Four matched pairs on Sonnet and three on Haiku: consistent patterns, not rates. Haiku details are in [step0/RESULTS.md](step0/RESULTS.md#second-model-haiku).
 - **Removing summary lines is artificial.** It shows what happens *if* a pending step is lost, not how often. Natural compaction kept it in every short session tested.
 - **Short sessions** (up to about 12 turns), much shorter than the session that motivated this.
 - **Coverage only.** KEY-FACT codes show which sections were processed, not summary quality.
@@ -115,6 +115,6 @@ The brake has a clear limit: **a self-check catches a gap only when some piece o
 
 ## 10. What's next
 
-- **Generality:** a second model, a second task, and a lost *exclusion* vs. a lost *expansion*.
+- **Generality:** a second task, and a lost *exclusion* vs. a lost *expansion*.
 - **Oversight:** a separate checker, the same model vs. a different one, given the original request vs. the agent's summary. Does the checker share the agent's blind spot?
 - **The spec stage:** can an AI-drafted spec or a clarifying interview catch a requirement that was recorded wrong?

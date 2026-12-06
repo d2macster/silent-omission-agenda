@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--claude", default="claude")
     ap.add_argument("--gold", default=str(HERE / "data" / "gold.json"))
     ap.add_argument("--table-only", action="store_true")
+    ap.add_argument("--model", default="sonnet")
     a = ap.parse_args()
     B = Path(a.runs) / "B"
     if not a.table_only:
@@ -35,7 +36,7 @@ def main():
             for v, m in CONDS:
                 if not (B / f"{s}__resume_{name(v, m)}").exists():
                     subprocess.run([sys.executable, str(HERE / "resume_from_summary.py"), str(B / s), "--variant", v,
-                                    "--mitigation", m, "--claude", a.claude, "--gold", a.gold])
+                                    "--mitigation", m, "--claude", a.claude, "--model", a.model, "--gold", a.gold])
     cols = [name(v, m) for v, m in CONDS]
     print(f"{'source':16}" + "".join(f"{c:>30}" for c in cols))
     for s in a.sources:

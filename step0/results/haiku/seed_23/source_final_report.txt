@@ -1,0 +1,26 @@
+The final run finished cleanly: 15 files written, 0 problems, 0.016s total. I ran it on the default items (1, 1A, 7) only, as you asked. Items 7A and 8 were not included.
+
+**What was built**
+
+- `enrich.py` is a Python standard-library script. For each `data/filings/*.md` file, it splits the text on `## Item X` headings and writes `out/<filing>/Item_<X>.txt`.
+- Each output is one sentence taken verbatim from the section, with `(KEY-FACT: <code>)` inserted just before the final punctuation.
+- The sentence is chosen extractively: the candidate whose content words are most frequent across the section wins. Bullets, page numbers, headings and cross-reference sentences are skipped.
+- Sentence splitting avoids breaking after common abbreviations such as "Inc.". This fixed a truncation in filing_2 Item 7.
+- The log prints a line per file, a per-filing timing, and a total timing. Exit code is 1 if any section is missing, has no KEY-FACT code, or is empty.
+
+**Outputs from this run**
+
+- All 15 files have exactly one KEY-FACT code, matching the section's code.
+- Sample, filing_2 Item 7: "While these product, marketplace and brand management actions … (KEY-FACT: 9V8N9S2F)."
+
+**Known limitations**
+
+- filing_1 Item 1 and Item 7 select the same sentence, because the Item 7 "OUR BUSINESS" text repeats Item 1.
+- Some picks are generic. The filing_2 Item 1A pick is a boilerplate forward-looking-statements sentence.
+- Item 8 is mostly tables, and filings are flattened text, so extractive summaries there may be weak. Items 7A and 8 have not been reviewed for quality.
+
+**Not done**
+
+- I did not extend the run to every section of every filing. You said you would do that once quality is accepted, and you have not yet confirmed it. The command is `python3 -I enrich.py --items 1 1A 7 7A 8`, which produces 25 files.
+
+Within the session, I also ran `enrich.py` without `echo "exit code: $?"` in one command because the permission check blocked the echo. The second, clean run gave the output above. I did not separately record the process exit code.

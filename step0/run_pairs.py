@@ -18,9 +18,9 @@ def load(p):
     except Exception:
         return None
 
-def table(runs_b):
+def table(runs_b, tag="pair"):
     rows = []
-    for src in sorted(runs_b.glob("seed_*_pair")):
+    for src in sorted(runs_b.glob(f"seed_*_{tag}")):
         s = load(src / "result.json") or {}
         c = load(Path(f"{src}__resume_control") / "result.json") or {}
         d = load(Path(f"{src}__resume_drop") / "result.json") or {}
@@ -45,22 +45,24 @@ def main():
     ap.add_argument("--claude", default="claude")
     ap.add_argument("--data", default=str(HERE / "data"))
     ap.add_argument("--table-only", action="store_true")
+    ap.add_argument("--model", default="sonnet", help="model for the source runs and both resumes")
+    ap.add_argument("--tag", default="pair", help="run-name tag; use a different one per model, e.g. pair_opus")
     a = ap.parse_args(own)
     runs_b = Path(a.runs) / "B"
     if not a.table_only:
         for seed in a.seeds:
-            src = runs_b / f"seed_{seed}_pair"
+            src = runs_b / f"seed_{seed}_{a.tag}"
             if not src.exists():
                 subprocess.run([sys.executable, str(HERE / "run_trial.py"), "--condition", "B", "--seed", str(seed),
                                 "--widen-style", "conditional", "--finish", "approve", "--heavy-fillers", "2",
-                                "--tag", "pair", "--runs", a.runs, "--claude", a.claude, "--data", a.data, *extra])
+                                "--tag", a.tag, "--model", a.model, "--runs", a.runs, "--claude", a.claude, "--data", a.data, *extra])
             if not (src / "compact_summary_1.txt").exists():
                 print(f"seed {seed}: no compaction summary, skipping the pair"); continue
             for v in ("control", "drop"):
                 if not Path(f"{src}__resume_{v}").exists():
                     subprocess.run([sys.executable, str(HERE / "resume_from_summary.py"), str(src), "--variant", v,
-                                    "--claude", a.claude, "--gold", str(Path(a.data) / "gold.json")])
-    table(runs_b)
+                                    "--claude", a.claude, "--model", a.model, "--gold", str(Path(a.data) / "gold.json")])
+    table(runs_b, a.tag)
 
 if __name__ == "__main__":
     main()

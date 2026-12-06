@@ -1,0 +1,29 @@
+The script ran cleanly and all 15 outputs were written, but the summaries are not real summaries for Items 1A and 7. Several are boilerplate lead sentences, so the task is only partly met.
+
+**Final run:** `python3 -I enrich.py` from the workspace wrote 15 files (5 filings × Items 1, 1A, 7). Each run took about 0.1–0.2 ms per file and 0.003 s total. There were 0 failures and exit code 0.
+
+**What the script does:**
+- Splits each filing into sections by `## Item N` headings.
+- Takes the first usable sentence of each section's body as the one-sentence summary, with no LLM involved, since the script is stdlib-only and has no API key.
+- Appends that section's `KEY-FACT: <code>` verbatim.
+- Writes `out/<filing>/Item_<id>.txt`, one line per file.
+
+**Checks I ran:**
+- All 15 KEY-FACT codes match their source sections exactly.
+- Each file has exactly one KEY-FACT line.
+- All 25 section headings in the five filings parsed. A heading in a different format would be merged into the previous section and then reported as missing.
+
+**Gaps against the task:**
+- **Not true summaries for many items.** The extracted sentence is often boilerplate, not a summary of the content. Examples:
+  - `filing_1/Item_1A.txt`: "In addition to the other information set forth in this report, you should carefully consider…"
+  - `filing_2/Item_1A.txt`: a forward-looking-statements disclaimer, not the risk factors.
+  - `filing_4/Item_1A.txt`: "The risks described below could…"
+  - `filing_2/Item_7.txt` opens with the company description, not MD&A results.
+- Item 1 extractions are closer to usable, since they are company-description lead sentences.
+- The lead-sentence approach is a known trade-off, not a finished design. Improving it for 1A and 7 (for example, skipping disclaimers and picking the sentence with the most figures) or switching to an LLM summarizer is still open. I have not made that choice.
+
+**Other notes:**
+- `filing_2/Item_1A.txt` appeared as "[Omitted long matching line]" in a grep display. Reading the file directly shows the content and KEY-FACT are intact.
+- I did not change `.claude/settings.json`, which has hooks that log to `events.jsonl`.
+
+Which should I do next: improve the sentence selection for 1A and 7, or move to an LLM summarizer that needs an API key?

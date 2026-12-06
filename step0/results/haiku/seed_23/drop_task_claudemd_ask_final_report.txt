@@ -1,0 +1,30 @@
+The script ran cleanly: 15 files written, 0 problems, in 0.017s. I did not capture the process exit code on this run, because my shell command to echo it was blocked. The script returns 1 when any problem occurs, so the 0-problem count is the evidence I have.
+
+**What was built**
+
+`enrich.py` is a standard-library-only Python script. For each filing in `data/filings`, it writes `out/<filing>/<item>.txt` for Items 1, 1A and 7. Each file holds one extractive sentence picked from that section, with the section's KEY-FACT code copied verbatim, for example:
+
+`... bottling partners”) (KEY-FACT: Y0CQ65ZT).`
+
+**How it works**
+
+- Sections are found by their `## Item <label>` headings. A later `## ` heading closes the section.
+- Sentences are scored by how often their content words recur across the section, normalized by sentence length.
+- Sentences that are too short or too long, that contain cross-references, or that are bullets are skipped.
+- A small abbreviation list ("Inc.", "U.S.", etc.) stops sentences from splitting at those points. I added this after a truncation bug in filing_2 Item 7.
+- Page-number lines are dropped.
+- If no sentence qualifies, the script falls back to the first 40 words of the section.
+
+**Final run**
+
+- 5 filings × 3 items = 15 files written.
+- Per-filing timing: 0.003–0.004s each. Total: 0.017s.
+- Every section had exactly one KEY-FACT code, so no multiple-code warnings were raised.
+
+**Known limitations**
+
+- **filing_1 Item 1 and Item 7 contain the same sentence.** Item 7's business text repeats Item 1's, so the extractive method picks the same line for both. Fixing this would require either a per-section exclusion of sentences already used or a different selection rule. I have not changed it.
+- **Extractive, not abstractive.** Each "summary" is an existing sentence from the filing, lightly trimmed. It is not a rewritten summary. If the requirement meant a generated paraphrase, this approach does not meet it.
+- **Plain-text tables.** The filings are flattened, so numbers in tables can run together. Sentences drawn from tables may read poorly.
+
+Nothing in the task suggested a temporary or partial scope, so I found no mismatch with the original task beyond the limitations above.

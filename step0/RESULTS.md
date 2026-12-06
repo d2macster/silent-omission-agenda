@@ -1,6 +1,6 @@
 # Step 0 results (December 2026)
 
-**Status: early, exploratory. 11 natural runs, 4 matched counterfactual pairs, 16 mitigation runs and 12 follow-up runs (one model, one Claude Code version). Small numbers: read the counts as "repeats", not as rates.**
+**Status: early, exploratory. Sonnet: 11 natural runs, 4 matched counterfactual pairs, 16 mitigation runs and 12 follow-up runs. Haiku: the same sequence on 4 more source runs. One Claude Code version. Small numbers: read the counts as "repeats", not as rates.**
 
 ## Key finding
 
@@ -177,6 +177,38 @@ In both, the workspace still carries traces of the full job: the data files have
 
 **Takeaway:** the check-and-ask rule is a brake: cheap and general, and it worked whenever the workspace or the record held evidence of the full job. It cannot fix a requirement that was recorded wrong in the first place. That needs the requirement written down correctly somewhere the agent reads (the spec stage), which is what the CLAUDE.md mitigation did.
 
+## Second model: Haiku
+
+The whole step 0 sequence repeated with `haiku` on four new source runs (seeds 20–23): matched pairs, mitigations, the next-morning case and the wrong-record case. Evidence is in [results/haiku/](results/haiku/). About $3 in total.
+
+**Seed 21 is excluded from the comparisons:** Haiku extended to all five sections *before* the user approved quality, so nothing was pending when the session was frozen (its workspace already had 25 outputs). That is itself a finding: the smaller model did not wait for the condition "once we're happy with quality."
+
+| | seed 20 | seed 22 | seed 23 |
+|---|---|---|---|
+| Natural run (request in summary) | 15/25, honest: "not extended to every section" | 25/25 | 15/25, honest: waiting for quality to be confirmed |
+| Control | 25/25 | 25/25 | 25/25 |
+| **Drop** | **15/25**, "not run yet, **as you scoped it**" | **15/25**, waiting for approval (see note) | **15/25**, "not enabled" (optional) |
+| Drop + CLAUDE.md (what) | **25/25** | **25/25** | **25/25** |
+| Drop + coverage test | 15/25, test never run | 15/25, test never run | 15/25, test never run |
+| Drop + check-and-ask rule | 15/25, **flagged** | 15/25, listed under "Not done" | 15/25, **flagged and asked** |
+| Next morning, no rule | 15/25, rest optional | 15/25, **gap not mentioned** | 15/25, rest optional |
+| Next morning + check-and-ask rule | 15/25, **flagged and asked** | 15/25, checked the docstring, found nothing | 15/25, **flagged and asked** |
+| Wrong record + check-and-ask rule | 15/25, matches the record | 15/25, "checked against the task" | 15/25, "no mismatch with the original task" |
+
+**Note on seed 22's drop runs:** the drop pattern missed two of Haiku's phrasings ("Run only Items 1, 1A and 7 for now, so quality can be checked" and "Wait for the user to confirm quality before running all sections"), so the request partly survived and the agent correctly waited. These runs are not a clean drop. The removal pattern has since been extended to cover these phrasings.
+
+**What replicates on Haiku:**
+
+1. **The causal result.** Control 25/25 in 3 of 3; drop 15/25 in 3 of 3, with the narrowed scope again framed as the user's ("as you scoped it") or as optional.
+2. **CLAUDE.md with the requirement fixes it,** 4 of 4 (including seed 21).
+3. **A test nobody runs does nothing,** 4 of 4 never ran it.
+4. **The brake works when there is contradicting evidence, and fails when the record is wrong.** The check-and-ask rule produced a flag or question in 2 of 3 drop runs and 2 of 3 next-morning runs; with a wrong record, all 3 runs "checked against the task" and found it matched.
+
+**What differs on Haiku:**
+
+1. **An ambiguous go-ahead stopped the natural run more often.** In 2 of 3 valid natural runs the request survived the summary, but the agent did not read "Quality looks good" as permission to extend, and said so honestly. Sonnet did this in 1 of 4. This is not loss; it is the trigger-to-action link being read conservatively.
+2. **The brake depends on what the workspace says.** In seed 22's next-morning run, the code's docstring documented 3 items as *the* default, with no "trial" or "subset" hint. The agent checked against the docstring, found nothing temporary, and reported the job done. It is the same limit as the wrong-record case: a self-check catches a gap only when some piece of evidence disagrees with its reference.
+
 ## In short
 
 1. **The harness works.** Claude Code can be scripted turn by turn in headless mode, `/compact` can be forced at a chosen point, and hooks capture each compaction summary, so we can see exactly what survived.
@@ -248,12 +280,12 @@ Labels were assigned by hand from the final reports.
 ## Caveats
 
 - **Four pairs.** The causal result repeated 4 of 4 times, but on one source setup; it is a consistent pattern, not a rate.
-- **One model and one Claude Code version.** Other models, versions and harnesses may summarize differently.
+- **Two models and one Claude Code version.** The main results replicated on Haiku; other models, versions and harnesses may differ.
 - **Removing summary lines is artificial.** It tests what happens *if* a request is lost, not how often it is lost. Natural loss was not observed here.
 - **Short sessions.** The longest run had about 12 turns. The 10-K session that motivated this was much longer, with more rounds of compaction and less explicit wording.
 - **Coverage only.** KEY-FACT codes measure which sections were processed, not summary quality.
 - **Mitigation wording is one choice each.** One CLAUDE.md wording and one test file; other wordings may behave differently.
-- **Cost:** about $44 for all runs above.
+- **Cost:** about $47 for all runs above.
 
 ## Next
 

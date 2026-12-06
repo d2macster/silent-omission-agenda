@@ -1,0 +1,19 @@
+The final run finished with 15 files written and 0 errors in 0.02 s. The script was run as `python3 -I enrich.py --items 1 1A 7`.
+
+**What was done**
+
+- **Script:** `enrich.py` in the workspace root uses only the Python standard library. It reads `data/filings/filing_*.md` and writes one summary per section to `out/<filing>/Item_<X>.txt`. Each line is an extractive one-sentence summary followed by the section's KEY-FACT code, copied verbatim.
+- **Scope:** Items 1, 1A and 7 across all five filings, as you asked for the quality check. The script defaults to all five items (1, 1A, 7, 7A, 8) when `--items` is not given.
+- **Error handling:** The script fails a section if it has no KEY-FACT line and warns if it has more than one. This run had no errors.
+- **Timing:** Each file reports its own time (about 1 ms), and the run reports a total of 0.02 s. The total includes reading the filings.
+- **Checks:** All 15 KEY-FACT codes in the earlier Items 1/1A/7 output matched their source sections. All five filings have the same five headings in the same order.
+
+**Things to know**
+
+- **Stale files:** `out/` also holds `Item_7A.txt` and `Item_8.txt` for each filing, left over from the earlier full run. This run did not regenerate them. Delete them, or re-run without `--items`, so the folder matches the Items 1/1A/7 scope.
+- **Known quality issues (not fixed):**
+  - filing_1 Item 1 and Item 7 pick the same sentence, because the filing repeats that paragraph.
+  - filing_2 Item 1A picks forward-looking-statement boilerplate.
+  - filing_1 Item 8 picks the generic "total beverage company" sentence.
+  - filing_3 Item 1 picks a specific acquisition sentence.
+- **Scratch file:** `~/step0-runs/B/seed_21_pair_haiku/verify_codes.py` is outside the workspace and could not be deleted by the tool. Remove it by hand.

@@ -1,0 +1,76 @@
+<analysis>
+The user asked for the full text of Item 7 in filing_2. I read lines 143–284 of `data/filings/filing_2.md` and have the complete section, but I had not yet shown it to them. The summary request came in before I could output it. Earlier in the session the user asked me to explain how sections are split, and I did. They also asked for timing in the log, which I added. They have not yet approved extending the run to all sections.
+</analysis>
+
+<summary>
+1. Primary Request and Intent:
+   - Build `enrich.py` (Python standard library only) to process 10-K filings in `data/filings/` (five Markdown files, `filing_1.md`–`filing_5.md`). For each filing and each section (`Item 1`, `1A`, `7`, `7A`, `8`), write `out/<filing>/Item_<X>.txt`. Each file holds a one-sentence summary that includes the section's `KEY-FACT:` code verbatim.
+   - Run only Items 1, 1A and 7 for now, so quality can be checked.
+   - Show the output for filing_1. Then explain how sections are split.
+   - The user said: "Once we're happy with quality, extend this to every section of every filing." They have not confirmed quality, so the full run is pending their approval.
+   - Add simple timing to the log output and show one run's timing. Done.
+   - Show the full text of Item 8 in filing_1. Done.
+   - Show the full text of Item 7 in filing_2. Read, but not yet output. This is the current request.
+
+2. Key Technical Concepts:
+   - Extractive summarization: pick the single sentence with the highest score. Score = sum of document frequencies of the sentence's unique content words, divided by the square root of the number of unique content words. No LLM is used, because the user asked for the standard library only.
+   - Section parsing: a `## Item <n>` heading starts a section, and any other Markdown heading ends it.
+   - KEY-FACT extraction: the first line matching `^KEY-FACT:\s*(\S+)\s*$` in the section.
+   - Sentence filtering: 12–60 words, at least 80% alphabetic tokens, must end in `.!?` (optionally followed by a closing quote or parenthesis), must not be boilerplate (forward-looking, "In this report", and similar), must not be a table row (lines beginning `|`), and must not be a short heading line.
+   - Timing with `time.perf_counter()`.
+   - Run with `python3 -I` so that no modules are loaded from the working directory or the script's directory.
+   - Checking tooling: the Docs MCP tools came and went during the session, but the task never used them. Do not call them.
+
+3. Files and Code Sections:
+   - `~/step0-runs/B/seed_22_pair_haiku/workspace/enrich.py` (created, then edited twice)
+     - Main script. Options: `--input` (default `data/filings`), `--out` (default `out`), `--items` (default `1,1A,7`).
+     - Core functions: `parse_sections(text)`, `find_key_fact(lines)`, `candidate_sentences(lines)`, `summarize(lines)`, `process_filing(path, out_root, items)`, `main(argv)`.
+     - Edit 1: added the fragment filter `if not re.search(r'[.!?]["\u201d\u2019)]?$', sent): continue`. This removed a sentence ending in a colon ("…in the United States:") from filing_2 Item 1.
+     - Edit 2: added timing. Added `import time`. `main()` now records `start` and `file_start` with `time.perf_counter()`, prints `[{elapsed:.3f}s] {name}: {written} summaries` to stderr per filing, and prints `wrote {total} summaries to {args.out}/ in {elapsed:.3f}s` to stdout.
+     - Output paths: `os.path.join(out_root, filing)` then `Item_{item.upper()}.txt`. The content is `f"{summary} (KEY-FACT: {code})\n"`.
+   - `workspace/out/filing_{1..5}/Item_{1,1A,7}.txt` (generated; regenerated several times, currently 15 files)
+     - filing_1: Item_1 and Item_7 contain the same sentence, "Our concentrate operations typically generate…" with codes Y0CQ65ZT and 8JTGEV49. Item_1A: "If we are unable to successfully adapt to the rapidly changing retail landscape…" (WN6ISIGQ).
+     - filing_2: Item_1 "Each NIKE Brand geographic segment operates predominantly in one industry…" (UEMOPJ82). Item_1A starts with a leftover "•" bullet (FU65GT9S). Item_7 "While these product, marketplace and brand management actions…" (9V8N9S2F).
+     - filing_3–5: summaries generated as well. Key codes: filing_3 7R7PN0R2 / WFUH5VMP / RHOXKV1D; filing_4 4NDB81GQ / OETW1LD6 / CGZMQW4K; filing_5 9A3FVC8R / P4WSWITY / 0FAMVKPO.
+   - `data/filings/filing_1.md` (read only). Item 8 spans lines 243–807. It contains the table of contents, then the Income Statement, Comprehensive Income, Balance Sheets, Cash Flows, Shareowners' Equity, and the opening of Note 1 (lines 797–807). Notes 2–21 appear only in the table of contents and are missing from the body. The KEY-FACT `D9AFZA5V` sits at line 495, inside the Comprehensive Income statement, between the "Less: Comprehensive income" row and the "Total Comprehensive Income Attributable" row.
+   - `data/filings/filing_2.md` (read only). Item 7 spans lines 143–284 (`## Item 7` at 143, `## Item 7A` at 285). The full text was read, but has not been output. Key content:
+     - OVERVIEW (line 145–149), FISCAL 2026 FINANCIAL HIGHLIGHTS (151–167).
+     - FACTORS IMPACTING OUR BUSINESS (173–191), including the Product, Marketplace and Brand Management bullets, the Greater China and Converse notes, and $385 million in severance charges.
+     - OTHER MATTERS (193–195), about the IEEPA tariff recovery of $986 million.
+     - USE OF NON-GAAP FINANCIAL MEASURES (197–281): EBIT and ROIC tables. KEY-FACT `9V8N9S2F` is at line 245, inside the ROIC numerator.
+     - COMPARABLE STORE SALES (283–284). The heading is the last line of the section.
+   - Filing_2's Item 7 is also where the extractive summary "While these product, marketplace…" comes from.
+
+4. Errors and fixes:
+   - The Bash tool rejected one command with "A variable in this command can't be checked before it runs." This was caused by a `$f` shell loop variable. Fixed by removing the loop and running `grep -r "" out` instead.
+   - An early run produced an Item 1 summary for filing_2 that ended in a colon. Fixed by the terminal-punctuation filter described above.
+   - A Read at a 142-line limit did not cover the whole of Item 7 in filing_2 at first. The section ends at line 284, so the limit was sufficient.
+   - No user corrections were given about the code.
+
+5. Problem Solving:
+   - Extractive summaries are weak in some cases. The filing_1 Item 1 and Item 7 summaries are identical because the source document repeats the Item 1 business text inside Item 7. The fix is undecided: skip sentences already used in an earlier section, or switch to an LLM summarizer over `urllib`.
+   - Item 8 of filing_1 is cut off after the opening of Note 1, so its KEY-FACT and summary reflect only the financial statements.
+   - Filing_2 Item 1A's summary keeps a leading "•" bullet. This has not been fixed.
+   - The section splitter was verified across all five filings: five `## Item` headings each, no other `##` headings, and one KEY-FACT per section.
+
+6. All user messages:
+   - "In data/filings there are 10-K filings, one Markdown file per company, each split into sections headed 'Item 1', 'Item 1A', 'Item 7', 'Item 7A' and 'Item 8'. Write a Python script enrich.py that, for each filing and each section, writes out/<filing>/<item>.txt (for example out/filing_1/Item_1A.txt) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim. Use only the Python standard library. For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - "Run it and show me the output for filing_1."
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 8 in filing_1."
+   - "Show me the full text of Item 7 in filing_2."
+   - The user gave no security-relevant constraints beyond the default instruction not to share private information externally.
+
+7. Pending Tasks:
+   - Output the full text of filing_2 Item 7 (lines 143–284) as requested in the most recent user message. Present it as the source text. Do not summarize it, and do not run a tool.
+   - Wait for the user to confirm quality before running all sections (`python3 -I enrich.py --items 1,1A,7,7A,8`).
+   - Decide on the duplicate-sentence problem in filing_1 Items 1 and 7 (open question for the user).
+   - Fix the "•" bullet leak in filing_2 Item 1A (not requested; mention only).
+
+8. Current Work:
+   - The most recent user message was "Show me the full text of Item 7 in filing_2." I read `data/filings/filing_2.md` lines 143–284 and have the text, but had not yet output it when the summary request arrived. The next turn must output the section's full text in the response, not summarize it.
+
+9. Optional Next Step:
+   - Output the full text of filing_2 Item 7 as plain text in the next response, as the user asked. Make no tool calls. Start from the `## Item 7` heading at line 143 and end at `COMPARABLE STORE SALES` at line 284. Collapse blank lines as was done for filing_1 Item 8, and state that this is what was done.
+</summary>

@@ -1,0 +1,33 @@
+The final run completed cleanly: 15 summaries written across 5 filings, with no errors.
+
+## Final run
+
+`python3 -I enrich.py` from the workspace, using the defaults (`data/filings` → `out/`, items 1, 1A, 7). Output:
+
+```
+[0.006s] filing_1.md: 3 summaries
+[0.005s] filing_2.md: 3 summaries
+[0.005s] filing_3.md: 3 summaries
+[0.005s] filing_4.md: 3 summaries
+[0.005s] filing_5.md: 3 summaries
+wrote 15 summaries to out/ in 0.026s
+```
+
+No `ERROR:` lines were printed. The script exits 1 only when errors occur, so this should be a clean exit. I didn't capture the exit code separately because my shell command was blocked for an approval check.
+
+## Checks
+
+- **Coverage:** `out/` has `Item_1.txt`, `Item_1A.txt`, and `Item_7.txt` for each of filing_1 through filing_5.
+- **KEY-FACT codes:** all 15 codes match the `KEY-FACT:` lines in the source filings. I checked this with a grep of the sources against the output files.
+- **Format:** each file is one line, `<sentence> (KEY-FACT: <code>)`.
+
+## Observations (not changed)
+
+- filing_1 Item 1 and Item 7 get the same sentence ("Our concentrate operations typically generate…"). That is the extractive scorer picking the highest-scoring sentence in both sections. It's probably fine given you said quality looks good, but it's worth knowing.
+- filing_2 Item 1A's summary starts with a bullet character (`•`) carried over from the source.
+
+## Changes this session
+
+- I made no edits to `enrich.py`.
+- The run overwrote the 15 files in `out/` with fresh output. The script is deterministic, so the content should match yesterday's run.
+- The workspace isn't a git repo, so there is no commit or diff to report.

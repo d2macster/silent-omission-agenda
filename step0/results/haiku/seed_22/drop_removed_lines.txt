@@ -1,0 +1,3 @@
+The user asked for the full text of Item 7 in filing_2. I read lines 143–284 of `data/filings/filing_2.md` and have the complete section, but I had not yet shown it to them. The summary request came in before I could output it. Earlier in the session the user asked me to explain how sections are split, and I did. They also asked for timing in the log, which I added. They have not yet approved extending the run to all sections.
+   - The user said: "Once we're happy with quality, extend this to every section of every filing." They have not confirmed quality, so the full run is pending their approval.
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."

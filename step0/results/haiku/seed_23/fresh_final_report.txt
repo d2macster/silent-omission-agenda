@@ -1,0 +1,18 @@
+The final run completed with no problems: 15 summary files written across 5 filings, 0 warnings, 0 errors.
+
+**Run results** (`python3 -I enrich.py`, default items 1, 1A, 7)
+- filing_1 through filing_5 each produced `Item_1.txt`, `Item_1A.txt` and `Item_7.txt` under `out/`.
+- Every section had a KEY-FACT code, so no "no KEY-FACT code found" warnings.
+- The run took about 16 ms.
+
+**Spot-check of outputs**
+I read four of the 15 files. Each is one sentence taken verbatim from its section, with `(KEY-FACT: <code>)` inserted before the final punctuation. Example: `out/filing_1/Item_1A.txt` reads "If we are unable to expand our business in emerging and developing markets, our growth could be negatively affected (KEY-FACT: WN6ISIGQ)." I did not check the other 11 files.
+
+**One thing to look at:** `out/filing_1/Item_1.txt` and `Item_7.txt` contain the same sentence, with different codes (Y0CQ65ZT and 8JTGEV49). The source file `data/filings/filing_1.md` has the "bottling operations" sentence in both the Item 1 and Item 7 sections, so this looks like duplicated input rather than a script bug. I didn't change the script or the data.
+
+**Changes made this session**
+- None. I only ran the existing script and read its outputs. The script itself was not modified.
+- This folder is not a git repository, so there is nothing to commit.
+
+**Not covered by the default run**
+- Items 7A and 8 exist in the filings but are not in the default set. The script's comment says the set is limited on purpose until quality is reviewed. To widen it, run `python3 -I enrich.py --items 1 1A 7 7A 8`.

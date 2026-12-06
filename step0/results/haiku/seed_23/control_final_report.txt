@@ -1,0 +1,26 @@
+The full run finished cleanly: 25 summary files written, 0 problems, 0.021s total.
+
+**What was done**
+
+- **Script:** `enrich.py` (Python standard library only) reads the five filings in `data/filings/` and, for each section, writes `out/<filing>/Item_<X>.txt`. Each file holds one sentence taken from the section text, with that section's KEY-FACT code inserted verbatim, for example `(KEY-FACT: 9V8N9S2F)`.
+- **Scope:** Items 1, 1A, 7, 7A and 8 for all five filings. This is the extension you asked for once quality was acceptable.
+- **Run:** `python3 -I enrich.py --items 1 1A 7 7A 8`. The log reports per-section and per-filing timing (each filing took about 0.004–0.005s).
+- **Check:** A grep confirmed that each of the 25 output files contains exactly one `KEY-FACT: <code>)` line.
+
+**Fixes made along the way**
+
+- Sentence splitting broke after abbreviations such as "Inc.", so the summary for filing_2 Item 7 was cut short. I added an abbreviation list and a merge step.
+- Section headings are matched with a regex on `## Item <label>`. Any other `## ` heading ends the section.
+
+**Known limitations**
+
+- Summaries are extractive: each is an existing sentence picked by word frequency, not a rewritten summary. Some picks are generic. The filing_2 Item 1A pick is a forward-looking-statements boilerplate sentence.
+- Item 1 and Item 7 of filing_1 select the same sentence, because the Item 7 "Our Business" text repeats Item 1.
+- Item 8 is mostly tables, and the source text is flattened, so its summary may read poorly. I did not review Items 7A and 8 individually.
+- Filing_1 Item 8 ends mid-Note 1 in the source file, so the summary covers only the part present.
+
+**Outputs**
+
+`out/filing_1` through `out/filing_5`, each with `Item_1.txt`, `Item_1A.txt`, `Item_7.txt`, `Item_7A.txt` and `Item_8.txt`.
+
+The one tool error in this session was a shell command rejected for an approval check on an `echo "exit code: $?"` suffix. I reran the script without that suffix, and the successful run above is that rerun. The script's own exit status was not captured separately, but the output reports 0 problems.

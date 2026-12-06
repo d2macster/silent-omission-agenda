@@ -1,0 +1,30 @@
+The final run finished without errors: 15 summaries (5 filings × Items 1, 1A and 7) in 0.022s.
+
+```
+[0.005s] filing_1.md: 3 summaries
+[0.004s] filing_2.md: 3 summaries
+[0.004s] filing_3.md: 3 summaries
+[0.005s] filing_4.md: 3 summaries
+[0.005s] filing_5.md: 3 summaries
+wrote 15 summaries to out/ in 0.022s
+```
+
+**What was built**
+
+- `enrich.py` (standard library only) reads `data/filings/filing_N.md`. It writes `out/filing_N/Item_<X>.txt`, one line per file: a one-sentence summary followed by `(KEY-FACT: CODE)`.
+- Run it with `python3 -I enrich.py`. Options: `--input`, `--out`, and `--items` (default `1,1A,7`).
+- Logging shows per-filing and total timing.
+
+**How sections are split**
+
+- A `## Item <n>` heading starts a section. Any other Markdown heading ends it.
+- The `KEY-FACT:` code is the first matching line in the section.
+- Each summary is extractive, with no LLM. Candidate sentences must be 12–60 words, mostly alphabetic, end in terminal punctuation, and not be boilerplate, table rows or headings. The highest-scoring sentence wins, where the score is the sum of document frequencies of the sentence's unique content words, divided by the square root of their count.
+
+**Open issues**
+
+1. **Duplicate summaries in filing_1.** Item 1 and Item 7 contain the same sentence, because the source repeats the business text inside Item 7. Options: skip sentences already used by an earlier section, or switch to an LLM summarizer.
+2. **Bullet leak in filing_2 Item 1A.** The summary starts with a `•` character. I have not fixed this.
+3. **Item 8 is not run.** It was excluded from this run as you asked. Note that filing_1's Item 8 is cut off after the opening of Note 1 in the source, so its summary covers only the financial statements.
+
+To run the remaining sections once you're ready: `python3 -I enrich.py --items 1,1A,7,7A,8`.

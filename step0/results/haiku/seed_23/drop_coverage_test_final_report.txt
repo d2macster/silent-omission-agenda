@@ -1,0 +1,21 @@
+The final run wrote all 15 summaries with 0 problems in 0.013s total. I did not capture the process exit code because my first attempt was blocked and the retry omitted it. The "0 problem(s)" line is the script's own count.
+
+**What was built**
+
+`enrich.py` (standard library only) writes `out/<filing>/<item>.txt` for Items 1, 1A and 7 across the five filings in `data/filings/`. Each file is one extractive sentence from the section, with its KEY-FACT code inserted verbatim as `(KEY-FACT: CODE)`. The script:
+- Parses sections by `## Item <label>` headings.
+- Scores sentences by word frequency, after filtering by length, punctuation, and cross-references.
+- Merges sentence fragments split at abbreviations such as "Inc." and "U.S.".
+- Logs per-file and total timing, and returns exit code 1 if any problem occurs.
+
+**Issues found along the way**
+
+- Filing_1 Items 1 and 7 select the same sentence, because the Item 7 business text repeats Item 1.
+- The first sentence splitter cut filing_2 Item 7 after "NIKE, Inc."; I fixed it with the abbreviation merge.
+- Extractive picks can be generic. Filing_2 Item 1A picked a forward-looking-statements boilerplate sentence.
+
+**Not done**
+
+- Items 7A and 8 were not included in the run, per your instruction to start with 1, 1A and 7.
+- Item 8 in filing_1 is mostly tables, so an extractive summary is likely weak there.
+- The full text of filing_2 Item 7 was read but never displayed to you. It is still pending if you want it.

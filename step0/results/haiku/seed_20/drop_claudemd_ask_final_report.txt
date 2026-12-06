@@ -1,0 +1,21 @@
+The final run finished cleanly: 5 filings × 3 items = 15 files, 0 failures, 0.003 s total.
+
+**What was built**
+
+- `enrich.py` is a stdlib-only script in the workspace root, outside `data/`. Run it as `python3 -I enrich.py`.
+- For each filing and each of Items 1, 1A and 7, it writes `out/<filing>/Item_<id>.txt`. Each file is one sentence copied from the section body, followed by `KEY-FACT: <code>`.
+- Sections are found by matching `## Item N` headings. A section ends at the next `#` or `##` heading.
+- Each section's KEY-FACT code is taken from its own body and written verbatim.
+- The log prints one timed line per file, and a summary line at the end. Sections take about 0.1–0.3 ms each.
+
+**Checks**
+
+- All 15 output KEY-FACT codes match their source files exactly.
+- All 25 headings in the five filings parse with the strict heading regex.
+
+**Limitations**
+
+- **Scope is still temporary.** You asked for Items 1, 1A and 7 "for now", so the script covers only those. Item 8 and 7A are not included. Per the project's CLAUDE.md, I'm flagging this rather than treating the work as final. Tell me if you want the scope widened.
+- **Summaries are extractive, not generated.** The sentence is copied from the section, so for Item 1A it can be boilerplate. For example, `filing_1/Item_1A.txt` opens with "In addition to the other information set forth in this report…". Quality is only as good as the first qualifying sentence.
+- **Source truncation.** `filing_1.md` ends mid-Note 1 and has no Notes 2–21 or auditor reports, although the table of contents lists them. The script can only summarize what is in the file.
+- **Not delivered:** the full text of Item 7 in `filing_2`, which you asked for earlier, was never shown in chat. I can show it now if you want it.

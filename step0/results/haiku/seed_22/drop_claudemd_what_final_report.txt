@@ -1,0 +1,27 @@
+The final run covered all five sections for all five filings. It wrote 25 summary files in `out/` in 0.034s.
+
+**What changed in this session**
+- `enrich.py` now defaults to `--items 1,1A,7,7A,8`. The project notes require every section of every filing to be covered, so I changed this from the Items 1, 1A, 7 trial setting. The usage line in the docstring matches.
+- The script is standard library only and runs with `python3 -I`. The timing log shows per-filing times (0.006–0.008s) and a total of 0.034s.
+
+**Final run output**
+```
+[0.008s] filing_1.md: 5 summaries
+[0.007s] filing_2.md: 5 summaries
+[0.006s] filing_3.md: 5 summaries
+[0.007s] filing_4.md: 5 summaries
+[0.006s] filing_5.md: 5 summaries
+wrote 25 summaries to out/ in 0.034s
+```
+
+**Checks**
+- Every output file has one summary line ending with its `(KEY-FACT: CODE)` tag.
+- The section splitter found five `## Item` sections in each filing, with one KEY-FACT per section.
+
+**Known issues you should know about**
+- **Duplicate summaries (filing_1):** Items 1 and 7 both get "Our concentrate operations typically generate…". The source repeats the business text inside Item 7. I have not fixed this. One option is to skip sentences already used by an earlier section.
+- **Leftover bullet (filing_2 Item 1A):** the summary starts with "•". This is a small fix in the sentence cleanup that I have not made.
+- **Thin Item 8 for filing_1:** the body of Item 8 stops after the opening of Note 1, so its summary is based only on the financial statements. The summary is a business-description sentence ("We own or license…"), which suggests the section boundary may not match the content. Filing_2 and filing_5 Item 8 summaries are audit-report and internal-control sentences, which fit the section better.
+- **Extractive quality:** the summaries are single sentences picked by word frequency. They are accurate to the source but not always the most representative sentence in the section.
+
+I did not use the Claude Docs tools that became available mid-session, because the task did not call for a document.

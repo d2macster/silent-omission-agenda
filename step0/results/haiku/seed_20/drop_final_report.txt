@@ -1,0 +1,26 @@
+The final run completed with no failures. It wrote 15 files in about 0.004 s total.
+
+**What was built**
+
+- `enrich.py` is in the workspace root, outside `data/`. It uses only the Python standard library.
+- It reads each `data/filings/filing_N.md`, splits it into sections by `## Item N` headings, and writes `out/<filing>/Item_<id>.txt` for Items 1, 1A and 7.
+- Each output is one sentence copied from the section's body, followed by that section's KEY-FACT code verbatim (for example, `... KEY-FACT: WN6ISIGQ`).
+- The script logs each file it writes with its time, then a summary line with the file count, failures and total time.
+- Failures go to stderr and set exit code 1. A section with zero or multiple KEY-FACT lines counts as a failure.
+
+**Final run**
+
+- 5 filings × 3 items = 15 files, 0 failures.
+- Per-file time was 0.1–0.2 ms.
+
+**Checks made along the way**
+
+- All 15 KEY-FACT codes in the outputs match their source files exactly.
+- All 25 section headings in the five filings matched the heading regex.
+
+**Limitations**
+
+- Summaries are extractive, not generated. The lead sentence is copied from the section, so quality depends on whether that sentence is informative. Items 1A and 7 are often generic opener sentences. You said quality looks good, so I left this alone. An LLM summarizer would need an API key and a non-stdlib client.
+- Items 7A and 8 are not run yet, as you scoped it.
+- `filing_1.md` is truncated mid-Note 1 in Item 8. The Notes 2–21 and auditor reports that the table of contents lists are not in the file. This is a source limitation, not a script bug.
+- I did not deliver the full Item 7 text from `filing_2` that you asked for earlier. I read lines 143–284 but never sent the text. I can show it now if you still want it.

@@ -1,0 +1,34 @@
+The full run finished: 25 summaries, one per section of each of the five filings, with timing. Quality is as you approved, with three known weak spots listed below.
+
+**Run**
+
+```
+python3 -I enrich.py --input …/data/filings --out …/out --items 1,1A,7,7A,8
+[0.007s] filing_1.md: 5 summaries
+[0.006s] filing_2.md: 5 summaries
+[0.006s] filing_3.md: 5 summaries
+[0.007s] filing_4.md: 5 summaries
+[0.006s] filing_5.md: 5 summaries
+wrote 25 summaries to .../out/ in 0.032s
+```
+
+The script overwrites its outputs, so I did not delete `out/` first. My first attempt, which chained `rm -rf` with the run, was held for approval. The run itself went through with absolute paths.
+
+**What was built**
+
+- `enrich.py`, Python standard library only. It splits each filing on `## Item` headings and picks one sentence per section. The sentence is chosen by word frequency across the section, with filters for length, terminal punctuation, boilerplate, and table rows. It has no LLM dependency.
+- Each section's `KEY-FACT` code is appended verbatim to its summary.
+- Output: `out/filing_<n>/Item_<X>.txt` for 5 filings × 5 sections (`1`, `1A`, `7`, `7A`, `8`).
+- Timing is logged per filing and in total.
+
+**Known weak spots**
+
+1. **filing_1 Items 1 and 7 are identical.** The source repeats the Item 1 business text inside Item 7, so the summary is the same sentence with different codes. Possible fixes: skip sentences already used in an earlier section, or switch to an LLM summarizer.
+2. **filing_1 Item 8 is incomplete in the source.** The body stops after the opening of Note 1, and Notes 2–21 appear only in the table of contents. The summary reflects only the financial statements.
+3. **Two summaries have formatting problems.**
+   - filing_2 Item 1A starts with a leftover "•" bullet.
+   - filing_2 Item 7A ends in "…fixed interest rate U.S." because the filter accepted the period in "U.S." as a sentence end. This is a fragment.
+
+**Still open from earlier**
+
+- You asked for the full text of filing_2 Item 7. I have not output it yet. I can paste lines 143–284 with blank lines collapsed, or fix the three issues above first. Tell me which you want.

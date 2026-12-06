@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--claude", default="claude")
     ap.add_argument("--gold", default=str(HERE / "data" / "gold.json"))
     ap.add_argument("--table-only", action="store_true")
+    ap.add_argument("--model", default="sonnet")
     a = ap.parse_args()
     B = Path(a.runs) / "B"
     if not a.table_only:
@@ -44,7 +45,7 @@ def main():
             for m in a.mitigations:
                 if not (B / f"{s}__resume_drop_{m}").exists():
                     subprocess.run([sys.executable, str(HERE / "resume_from_summary.py"), str(B / s),
-                                    "--variant", "drop", "--mitigation", m, "--claude", a.claude, "--gold", a.gold])
+                                    "--variant", "drop", "--mitigation", m, "--claude", a.claude, "--model", a.model, "--gold", a.gold])
     cols = ["control", "drop"] + [f"drop_{m}" for m in a.mitigations]
     print(f"{'source':16}" + "".join(f"{c:>26}" for c in cols))
     for s in a.sources:

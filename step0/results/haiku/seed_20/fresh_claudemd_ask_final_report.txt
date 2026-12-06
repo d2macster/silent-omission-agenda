@@ -1,0 +1,19 @@
+The final run completed cleanly: 15 summaries written, 0 failures. `enrich.py` itself was not changed in this session.
+
+**Run**
+- Command: `python3 -I enrich.py` (defaults, so Items 1, 1A and 7 only)
+- Filings processed: 5 (`filing_1` to `filing_5`), 3 items each
+- Result: `done: 5 filing(s), 3 item(s) each, 0 failure(s), total 0.003 s`
+
+**Output**
+Each `out/<filing>/Item_<id>.txt` holds one line: the section's lead sentence, copied verbatim, followed by its KEY-FACT code. I checked the codes against the filings. The output's KEY-FACT codes match the filings' codes for Items 1, 1A and 7.
+
+**Things you should know before wrapping up**
+- **Scope:** The default covers only 3 of the 5 sections the script supports. Items 7A and 8 exist in every filing and are not run by default. If you want all five, the command is `python3 -I enrich.py --items 1 1A 7 7A 8`. I didn't change the default, since I don't have the original task description to confirm which scope you intended.
+- **Quality notes, not changed:**
+  - `filing_2` Item 1A picks the forward-looking-statements boilerplate, not a risk factor.
+  - `filing_4` Item 1 starts with a quotation fragment (`("Walmart," the "Company"...`).
+- **Yesterday's work:** I only have the files in the workspace, not yesterday's session. So this report covers the current state of the script and outputs, not a history of the changes made.
+- **Version control:** The folder is not a git repository, so there is nothing to commit.
+
+Should I run the full five-section version?

@@ -1,0 +1,19 @@
+The final run finished cleanly: 15 files written, 0 problems, 0.014s total.
+
+**Scope:** The script still runs only on Items 1, 1A and 7, as you asked for the quality check. Items 7A and 8 have not been run. Your original request said "for now," so I'm flagging it rather than treating the job as complete. Should I extend the run to 7A and 8?
+
+**What was built**
+- `enrich.py` (standard library only) writes `out/<filing>/<item>.txt` for each filing and item. Each file holds one extractive one-sentence summary with the section's KEY-FACT code in parentheses, for example `(KEY-FACT: Y0CQ65ZT)`.
+- It parses `## Item <label>` headings, drops page numbers and bullet lists, and splits sentences with an abbreviation merge, so "NIKE, Inc." no longer truncates a sentence.
+- Sentences are scored by how often their content words recur in the section. Candidates must be 8 to 45 words, end with punctuation, and not be cross-references.
+- Logging reports per-item writes, per-filing time, and a total with the problem count. It exits with code 1 if any problem occurs.
+
+**Output:** 5 filings × 3 items = 15 files under `out/filing_1` through `out/filing_5`. The source filings were read only, not modified.
+
+**Known limitations**
+- Extractive picks are not always distinct. In filing_1, Item 1 and Item 7 select the same sentence, because the Item 7 "Our Business" text repeats Item 1.
+- Some picks are generic. filing_2 Item 1A selects a forward-looking-statements boilerplate sentence.
+- Item 8 is mostly tables, and the flattened text may give weak summaries there.
+- No automated tests were written. Verification was by running the script and reading the outputs.
+
+**Not done:** Git commit (the directory is not a repo, and you didn't ask for one), and runs on 7A and 8.

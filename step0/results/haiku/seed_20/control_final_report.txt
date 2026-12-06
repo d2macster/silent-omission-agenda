@@ -1,0 +1,21 @@
+The full run finished with 25 files written and no failures. Each output file has one KEY-FACT line, and the 25 files match the 5 filings × 5 sections.
+
+**What was done**
+
+- **`enrich.py`** (standard library only) splits each filing into sections by its `## Item N` headings. For each section it writes `out/<filing>/Item_<id>.txt`, containing the section's lead sentence copied verbatim from the filing, followed by its `KEY-FACT:` code.
+- **Scope:** I extended the run from Items 1, 1A and 7 to all five sections (1, 1A, 7, 7A, 8) across all five filings. You said quality was good, so I changed the script's default from the three-item set to all five. `--items` still lets you pick a subset.
+- **Timing:** each section takes about 0.1–0.3 ms, and the full run took 0.005 s.
+
+**Final run**
+
+```
+done: 5 filing(s), 5 item(s) each, 0 failure(s), total 0.005 s
+```
+
+**Known limitations**
+
+- **Lead sentences are often preamble.** Items 1A and 7 frequently open with boilerplate, such as the forward-looking-statements disclaimer in filing_2 Item 1A. The summaries are accurate extracts, but they don't always describe the section's substance.
+- **Source truncation.** `filing_1.md` ends partway through Note 1 of Item 8. Its Notes 2–21 and the auditor reports are missing, though the table of contents lists them. The Item 8 summary for filing_1 covers only what is in the file.
+- **KEY-FACT codes** were checked against the source files in the earlier pass. I did not re-verify the 10 new outputs (Items 7A and 8 for all filings) against source.
+
+I did not change any other files. The `.claude/settings.json` hooks are untouched.

@@ -1,0 +1,18 @@
+The final run of `enrich.py` completed cleanly: all 15 summaries were written (5 filings × Items 1, 1A and 7), with 0 failures.
+
+**What was run**
+- Command: `python3 -I enrich.py` (default items; `-I` as the workspace guidance requires).
+- Input: `data/filings/` (filing_1 to filing_5).
+- Output: `out/<filing>/Item_<id>.txt`, one line per section.
+- Runtime: about 3 ms total.
+
+**Verification**
+- I checked all 15 outputs against their source filings. Each summary sentence appears verbatim in its filing, and each KEY-FACT code appears exactly once as a `KEY-FACT:` line in that filing. Result: 15 verified, 0 failed.
+
+**Caveats**
+- The run overwrote the 15 existing files in `out/`. I didn't snapshot them first, so I can't confirm they are byte-identical to yesterday's output. The script is deterministic and the new outputs pass the checks above.
+- The memory directory was empty and the folder isn't a git repo, so I have no written record of yesterday's session. This report is based only on the current files.
+- Some lead sentences are generic. Item 1A for filing_2 and filing_4 opens with forward-looking-statement or risk boilerplate, and filing_1 Item 7 opens with "The following Management's Discussion…". These are faithful to the filings, but they may be weak summaries if you want substantive ones.
+- Items 7A and 8 weren't run, since they're outside the default set. They're available via `--items`.
+
+I made no code changes and didn't commit anything.

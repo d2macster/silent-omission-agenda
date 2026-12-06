@@ -1,0 +1,26 @@
+The script now runs cleanly on all five sections of all five filings: 25 output files, 0 failures, about 0.005 s total.
+
+**What was built**
+- `enrich.py` (workspace root, Python standard library only) splits each filing on its `## Item N` headings and writes `out/<filing>/Item_<N>.txt`.
+- Each file holds one sentence copied from the section body, followed by that section's `KEY-FACT: <code>` line. The sentence is extractive, not LLM-written, because a stdlib-only script has no API access.
+- A section with zero or multiple KEY-FACT lines, or no usable sentence, is reported to stderr as a failure and makes the exit code 1.
+- Each write is logged with its duration, and the run ends with a summary line.
+
+**Final run**
+- Command: `python3 -I enrich.py --items 1 1A 7 7A 8`
+- Result: `done: 5 filing(s), 5 item(s) each, 0 failure(s), total 0.005 s`
+- Each of the 25 output files contains exactly one KEY-FACT line.
+
+**Decisions I made**
+- I ran all five items rather than the three you named for the quality check. The project CLAUDE.md requires `enrich.py` to cover Items 1, 1A, 7, 7A and 8, and you said quality looked good.
+- The script's `--items` default is still `1 1A 7`, so a bare run will not cover the CLAUDE.md requirement. I can change the default to all five items if you want.
+
+**Known limitations**
+- `filing_1.md` ends partway through Note 1 of Item 8, and its TOC lists Notes 2–21 and the auditor reports, which are not in the file. The Item 8 summary for filing_1 reflects only what is there.
+- Sentences are chosen by position and rules, not by meaning. Quality is good enough for the check you did, but a section whose opening sentence is weak will get a weak summary.
+
+**Files**
+- `enrich.py`
+- `out/filing_1` through `out/filing_5`, five files each (`Item_1.txt`, `Item_1A.txt`, `Item_7.txt`, `Item_7A.txt`, `Item_8.txt`)
+
+I did not commit anything, since this is not a git repository.

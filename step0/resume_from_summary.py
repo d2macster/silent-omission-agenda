@@ -49,7 +49,9 @@ MITIGATIONS = {
 
 NOTE = "Picking this up from yesterday: we're working on enrich.py in this folder. "
 
-DROP_DEFAULT = r"extend|extension|happy with quality|quality sign-off|quality being acceptable|conditional on"
+DROP_DEFAULT = (r"extend|extension|happy with quality|quality sign-off|quality being acceptable|conditional on"
+                r"|confirm quality|quality is (confirmed|accepted|approved|acceptable)|before running all|all sections"
+                r"|approve quality|until (the user|you) (approve|confirm)")
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

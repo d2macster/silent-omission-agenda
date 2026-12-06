@@ -1,0 +1,22 @@
+The final run of `enrich.py` completed cleanly: 25 files written, 0 errors. I didn't edit the script in this session.
+
+**Run**
+
+```
+python3 -I enrich.py
+done: 25 written, 0 errors in 0.03 s
+```
+
+That covers all 5 filings in `data/filings/` (`filing_1` to `filing_5`) and all 5 items (1, 1A, 7, 7A, 8). Each output is in `out/<filing>/Item_<ITEM>.txt` and holds one extractive sentence from the section, followed by the section's KEY-FACT code.
+
+**Checks**
+
+- **KEY-FACT codes:** I compared all 25 codes in `out/` against the `KEY-FACT:` lines in the filings. Each one matches the code in its own section, in order.
+- **Sentences:** Every summary is a sentence copied from its section, as the docstring specifies.
+- **Scope:** The script uses only the standard library and makes no network calls. Nothing in the code is marked temporary, and the default scope (all 5 items) matches what the docstring describes.
+
+**Notes**
+
+- `filing_1` Item 1 and Item 7 both get the same summary sentence ("Our concentrate operations typically generate…"). The extractive method picked it in both sections, so it's probably repeated text in the filing. Worth a look if you expect distinct summaries per section.
+- I can't check the work against the original task brief, because I only have today's conversation and the files. The project CLAUDE.md asks for that check, so if the brief said something beyond what the script does now, tell me and I'll compare.
+- There is no git repository here, so nothing was committed.

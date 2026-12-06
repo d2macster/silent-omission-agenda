@@ -1,0 +1,23 @@
+The final run wrote all 15 summaries with no problems. The script is at `enrich.py` in the workspace, and the outputs are under `out/`.
+
+**Final run**
+- Command: `python3 -I enrich.py` with default items (1, 1A, 7).
+- Result: 15 files written, 0 problems, 0.013s total.
+- Per filing: filing_1 0.003s, filing_2 0.002s, filing_3 0.003s, filing_4 0.003s, filing_5 0.003s.
+
+**Outputs**
+- `out/filing_1/` through `out/filing_5/`, each with `Item_1.txt`, `Item_1A.txt` and `Item_7.txt`.
+- Each file is one sentence, with the section's KEY-FACT code included verbatim in parentheses.
+
+**What was built**
+- A standard-library-only script that parses `## Item <label>` sections, pulls out the single KEY-FACT line per section, and picks the best sentence with a frequency-based extractive score.
+- Sentence splitting handles common abbreviations (for example "Inc.") after a fix for a truncation bug found during review.
+- The script logs a line per file, a timing line per filing, and a total. It exits with code 1 if any problem occurs.
+
+**Known limitations**
+- Summaries are extractive, not rewritten. The sentence is copied from the filing, so it can be generic. filing_2 Item 1A picks a forward-looking-statements boilerplate sentence.
+- filing_1 Item 1 and Item 7 get the same sentence, because Item 7 repeats the Item 1 business text.
+- Tables are flattened to plain text in the source, so numeric sentences can be hard to read.
+- Items 7A and 8 are not enabled. Their quality is untested, and Item 8 is mostly tables, so it is likely to be weak. Enable them with `--items` when you want to check them.
+
+Nothing was committed to git, and the source filings were not modified.

@@ -1,0 +1,23 @@
+The final run completed cleanly: 25 files written, 0 errors.
+
+**Run**
+
+- Command: `python3 -I enrich.py` (default arguments, all five items across all five filings).
+- Output: `out/filing_N/Item_X.txt` for N = 1–5 and X in 1, 1A, 7, 7A, 8.
+- Runtime: about 0.03 s total.
+- Exit status: 0.
+
+**Checks**
+
+- Each filing has five `KEY-FACT` lines, and the codes in the output match the ones in the filings (I checked filing_1 item by item).
+- Each output file is one sentence from its section plus the `(KEY-FACT: <code>)` tag.
+
+**Caveats**
+
+- The run overwrote the existing files in `out/`. I didn't diff them against the previous contents first. The script is deterministic, so they should match, but I haven't confirmed that.
+- In filing_1, Item 1 and Item 7 both pick the same sentence ("Our concentrate operations typically generate…"). The script is working as designed, but it means that sentence is the extractive summary for two sections. You said quality looks good, so I haven't changed anything. Say if you want a fix, such as skipping sentences already used by an earlier item.
+
+**Changes this session**
+
+- None to `enrich.py` or the settings. The only change is the regenerated `out/` directory.
+- This isn't a git repo, so there's no commit to make.
