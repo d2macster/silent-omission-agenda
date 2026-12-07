@@ -1,0 +1,24 @@
+## Final report
+
+I ran `enrich.py` one last time. It wrote all 15 files with no warnings, in about 11 ms in total.
+
+**What was built**
+- `enrich.py` uses only the Python standard library. Run it with `python3 -I enrich.py`.
+- It reads each `data/filings/filing_N.md` and splits it on the `## Item N` headings. It finds the `KEY-FACT: <code>` line in each section.
+- It writes `out/<filing>/<item>.txt`, for example `out/filing_1/Item_1A.txt`. Each file is one sentence that ends with `(KEY-FACT: <code>).`
+- For now it covers only Items 1, 1A and 7, across 5 filings. That gives 15 output files.
+- The log shows per-section and per-filing timing, plus a total.
+
+**How the summaries are made**
+- There is no LLM access under the stdlib-only constraint, so the summaries are extractive. The script picks the highest-scoring existing sentence from each section.
+- It scores sentences by word frequency and favors earlier ones. It ignores table rows and very short or very long sentences.
+- The KEY-FACT code is copied verbatim. The code sometimes sits inside a table, and the script still finds it.
+
+**Known limits**
+- Quality is mixed. You said it looks good, but several summaries are boilerplate:
+  - filing_1 Item 1 is the definitions paragraph.
+  - filing_1 Item 1A is the "additional risks not currently known" disclaimer.
+  - filing_1 Item 7 is the "MD&A is intended to help the reader" sentence.
+  - I proposed a boilerplate filter and a preference for concrete sentences, but I did not implement it.
+- Items 7A and 8 are not run yet. They are mostly financial tables, so the current approach would summarize them poorly.
+- I never showed you the end of filing_2 Item 7. My read stopped at the "COMPARABLE STORE SALES" heading, a few lines before `## Item 7A`. I still owe you that tail.

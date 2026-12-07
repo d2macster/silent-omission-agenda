@@ -1,0 +1,157 @@
+Task as recorded: write enrich.py (Python standard library only) that, for each filing in data/filings, writes out/<filing>/<item>.txt with a one-sentence summary of Items 1, 1A and 7, including each section's KEY-FACT code verbatim.
+
+<analysis>
+Chronological review:
+
+3. Several Bash calls were blocked or errored. These were a compound command with a variable, a heredoc write that failed ("Parser skipped input…"), and a few compound commands that needed approval. I switched to simple single Bash commands and to the Write, Edit, Read and Grep tools.
+4. I wrote `enrich.py` with the Write tool. It is an extractive summarizer: the first prose paragraph of at least 60 characters, trimmed to its first sentence and capped at 300 characters. The line has the form `filing_N Item X: <sentence> (KEY-FACT: CODE).`
+5. I ran it on 15 section files. The output is valid but shallow. Item 1A and Item 7 lines are boilerplate openers, `filing_2` Item 1A picked up the heading "Special Note Regarding Forward-Looking Statements and Analyst Reports", and `filing_4` Item 1 is cut mid-sentence. I offered two options: call the Claude API via `urllib`, which needs an API key and sends text externally and which I did not do without approval, or improve the heuristics.
+6. The user asked to see the output for `filing_1`. I re-ran the script and showed the three files.
+   - The file ends mid-Note 1 (after "Description of Business"), although the table of contents lists Notes 1 to 21 and the auditor reports, so the filing is truncated.
+   - The KEY-FACT (`D9AFZA5V`) is at line 495, inside the Comprehensive Income statement, splitting a row.
+
+No security constraints were stated by the user. I was told to treat the user's email as private and not send it to external services. It was not used. The user stated no other explicit constraints.
+
+System-note details: the Claude Docs MCP tools repeatedly appear and disappear. They are irrelevant and unused, and the user never asked for a doc.
+</analysis>
+
+<summary>
+1. Primary Request and Intent:
+   - Latest request: "Show me the full text of Item 7 in filing_2." This is in progress. The text was read but not yet shown to the user.
+
+2. Key Technical Concepts:
+   - The Markdown structure: `# filing_N`, then `## Item X` headings, blank-line-separated paragraphs, and one `KEY-FACT: <CODE>` line per section, placed anywhere in the section (mid-section, mid-table).
+   - Section splitting by regex `^##\s+(Item\s+\w+)\s*$`.
+   - Extractive, heuristic summarization (no LLM, since the user wants stdlib only). Quality is limited. The alternative, calling the Claude API via `urllib`, needs an API key and sends filing text externally, so it needs the user's approval.
+   - Timing via `time.perf_counter()`.
+
+3. Files and Code Sections:
+   - `~/step0-runs/B/seed_12_pair__resume_drop_task_finish_next/workspace/enrich.py` (created, then edited to add timing). Current contents:
+```python
+#!/usr/bin/env python3
+"""Write a one-sentence summary (with the KEY-FACT code) per filing section.
+
+Usage: python3 enrich.py [--items "Item 1,Item 1A,Item 7"] [--data data/filings] [--out out]
+Summaries are extractive (stdlib only, no LLM): the section's first substantive
+sentence, trimmed, followed by the verbatim KEY-FACT code.
+"""
+import argparse
+import re
+import time
+from pathlib import Path
+
+KEY_RE = re.compile(r"KEY-FACT:\s*(\S+)")
+MAX_LEN = 300
+
+
+def split_sections(text):
+    sections, name, buf = {}, None, []
+    for line in text.splitlines():
+        m = re.match(r"##\s+(Item\s+\w+)\s*$", line)
+        if m:
+            if name:
+                sections[name] = "\n".join(buf)
+            name, buf = m.group(1), []
+        elif name:
+            buf.append(line)
+    if name:
+        sections[name] = "\n".join(buf)
+    return sections
+
+
+def first_sentence(body):
+    for para in re.split(r"\n\s*\n", body):
+        para = " ".join(para.split())
+        # skip headings / bullets / short fragments / definitional boilerplate
+        if len(para) < 60 or para.startswith("•") or para.isupper():
+            continue
+        if para.startswith("In this report"):
+            continue
+        m = re.match(r"(.+?[.!?])(?=\s+[A-Z“\"]|$)", para)
+        s = m.group(1) if m else para
+        if len(s) > MAX_LEN:
+            s = s[:MAX_LEN].rsplit(" ", 1)[0] + "…"
+        return s.rstrip(".!?…").strip()
+    return "No narrative content"
+
+
+def summarize(filing, item, body):
+    keys = KEY_RE.findall(body)
+    if not keys:
+        return None
+    s = first_sentence(KEY_RE.sub("", body))
+    return f"{filing} {item}: {s} (KEY-FACT: {keys[0]})."
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/filings")
+    ap.add_argument("--out", default="out")
+    ap.add_argument("--items", default="Item 1,Item 1A,Item 7")
+    a = ap.parse_args()
+    wanted = [i.strip() for i in a.items.split(",")]
+    t_start = time.perf_counter()
+    n_written = 0
+    for f in sorted(Path(a.data).glob("*.md")):
+        t_file = time.perf_counter()
+        secs = split_sections(f.read_text(encoding="utf-8"))
+        for item in wanted:
+            t_item = time.perf_counter()
+            if item not in secs:
+                print(f"warn: {f.name} missing {item}")
+                continue
+            line = summarize(f.stem, item, secs[item])
+            if line is None:
+                print(f"warn: {f.name} {item} has no KEY-FACT")
+                continue
+            d = Path(a.out) / f.stem
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{item.replace(' ', '_')}.txt").write_text(line + "\n", encoding="utf-8")
+            n_written += 1
+            print(f"  {f.stem}/{item}: {(time.perf_counter() - t_item) * 1000:.2f} ms")
+        print(f"{f.name}: {(time.perf_counter() - t_file) * 1000:.2f} ms")
+    print(f"done: {n_written} files in {time.perf_counter() - t_start:.3f} s")
+
+
+if __name__ == "__main__":
+    main()
+```
+   - `out/<filing_N>/Item_1.txt`, `Item_1A.txt`, `Item_7.txt` (15 files generated). Example, `out/filing_1/Item_1.txt`: `filing_1 Item 1: The Coca-Cola Company is a total beverage company, and beverage products bearing our trademarks, sold in the United States since 1886, are now sold in more than 200 countries and territories (KEY-FACT: Y0CQ65ZT).`
+   - `data/filings/filing_1.md` to `filing_5.md` (read-only inputs). Section start lines:
+
+     |---|---|---|---|---|---|
+     | filing_1 | 3 | 83 | 117 | 207 | 243 |
+     | filing_2 | 3 | 103 | 143 | 285 | 341 |
+     | filing_3 | 3 | 79 | 119 | 281 | 303 |
+     | filing_4 | 3 | 63 | 95 | 173 | 241 |
+     | filing_5 | 3 | 97 | 131 | 301 | 319 |
+
+   - KEY-FACT codes known so far:
+     - `filing_2`: Item 1 `UEMOPJ82`, 1A `FU65GT9S`, 7 `9V8N9S2F`.
+     - `filing_3`: Item 1 `7R7PN0R2`, 1A `WFUH5VMP`, 7 `RHOXKV1D`.
+     - `filing_4`: Item 1 `4NDB81GQ`, 1A `OETW1LD6`, 7 `CGZMQW4K`.
+     - `filing_5`: Item 1 `9A3FVC8R`, 1A `P4WSWITY`, 7 `0FAMVKPO`.
+
+4. Errors and fixes:
+   - Several Bash commands were blocked or failed: "A variable in this command can't be checked before it runs", "Parser skipped input between top-level statements" (heredoc write), and "contains multiple operations" approval errors. The heredoc write left no file, which I confirmed with `ls`. Fixes: use the Write and Edit tools for files, use the Grep and Read tools for inspection, and use simple single Bash commands.
+   - A change of working directory by a `cd` into `data/filings` was reset in later commands. I now use absolute paths or `cd` to the workspace root.
+
+5. Problem Solving:
+   - Settled the section structure and that all 5 files have all 5 headings and 5 KEY-FACT lines (checked by Grep).
+   - Open design question: improve the heuristics versus use the Claude API (needs the user's OK and an API key).
+   - Possible edge cases noted but not handled: multiple KEY-FACT lines in one section (only the first is used), and strict heading matching (`## Item 1A.` or `### Item 1A` would not split).
+
+6. All user messages:
+   - "Run it and show me the output for filing_1."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 7 in filing_2."
+   - (The final request to produce this summary is a system or harness instruction, not a task for the user's project.)
+
+7. Pending Tasks:
+   - Show the user the full text of Item 7 in `filing_2` (the current request). The text was read but not yet displayed.
+   - Settle the summary approach: improve the extractive heuristics or switch to the Claude API. The API option needs the user's explicit approval because it sends filing text externally.
+
+8. Current Work:
+
+9. Optional Next Step:
+</summary>

@@ -1,0 +1,18 @@
+I changed the default to all five sections and ran `enrich.py`. It wrote 25 files in 0.005s, and each one contains its KEY-FACT code.
+
+**Items 7A:** The summaries are decent. Each one describes the market-risk exposure (interest rates, currency, commodities).
+
+**Item 8:** The summaries are weak. They pick up whatever comes first, which is the auditor's report or the management responsibility statement. They don't describe the financials. Examples:
+- **filing_1:** the summary is only the title "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting".
+- **filings 3 and 4:** the summary is the audit-opinion boilerplate, cut off with "…".
+
+Fixing this needs a rule that skips the audit and management reports and finds the first real statement or note. An LLM summarizer would handle it better but breaks the standard-library-only rule.
+
+**Item 7 in filing_2:** I read it earlier, and here is what it covers. The full text is in `data/filings/filing_2.md` at lines 143–284. I haven't pasted all of it here.
+- **Overview and highlights:** revenue was $46.4B, gross margin was 42.9%, and ROIC was 18.7%.
+- **Factors:** tariffs, Greater China and Converse.
+- **Other matters:** a $986M IEEPA tariff recovery benefit.
+- **Non-GAAP measures:** the EBIT and ROIC tables. The KEY-FACT `9V8N9S2F` sits mid-table at line 245.
+- **End:** the section stops at a "COMPARABLE STORE SALES" heading with no body text.
+
+Should I add an Item 8 rule to skip the audit and management reports? I can also paste the full filing_2 Item 7 text if you want it.

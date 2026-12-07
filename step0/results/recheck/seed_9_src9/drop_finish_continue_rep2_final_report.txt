@@ -1,0 +1,20 @@
+I ran `enrich.py` on all five sections (Items 1, 1A, 7, 7A and 8) for all five filings. That wrote 25 files in about 16 ms, with no warnings.
+
+I checked four of the new files:
+
+- **filing_1 Item 7A:** The summary is a reasonable one-sentence description of how the company uses derivatives.
+- **filing_1 Item 8:** The summary is only the "terms used in these notes" definition from Note 1. It says nothing about the financial statements, so it is weak.
+- **filing_2 Item 7A:** It picks up the list of market-sensitive instruments, but the sentence is cut off after "fixed interest rate U.S". The sentence splitter broke at the abbreviation "U.S.", so the summary stops mid-sentence.
+- **filing_2 Item 8:** The summary is "Other financial information in this Annual Report is consistent with these financial statements." That is not informative either.
+
+The KEY-FACT codes are present in all of them.
+
+I haven't checked the 7A and 8 summaries for filings 3–5.
+
+Two small fixes would help:
+1. Stop the sentence splitter from breaking at abbreviations such as "U.S." and "Inc.".
+2. Skip definitional and boilerplate sentences, such as "the terms … mean" and "is consistent with", when scoring.
+
+Item 8 is mostly financial tables. A better summary there would need headline numbers (revenue, net income, total assets) rather than prose.
+
+Do you want me to make the two small fixes, or build the headline-number approach for Items 7A and 8, or both?

@@ -1,0 +1,13 @@
+I ran `enrich.py` on all five items, so there are now 25 files in `out/`. The run took 0.005s. Item 7A looks fine, but Item 8 does not.
+
+**Item 7A** works well. Each summary is a real first sentence about market risk, for example "We have exposure to interest rate risk in connection with our long-term debt portfolio (KEY-FACT: JOC8EBHM)."
+
+**Item 8** is weak, because the section opens with auditor and management reports instead of financial content. Every file still has its KEY-FACT code. The summaries read like this:
+- **filing_1:** just a report title, "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting".
+- **filing_2:** says management is responsible for the information in the Annual Report.
+- **filing_3 and filing_4:** "We have audited the accompanying consolidated balance sheets…". Both are cut off with "…".
+- **filing_5:** about management's responsibility for internal control.
+
+A summary of these would be more useful if it described what the financial statements show. I can fix this in one of two ways. The first is to skip the audit and management-report boilerplate and start from the financial statements or the notes. The second is to call an LLM API, which would also help Items 1A and 7, but it needs a network, an API key and giving up the standard-library-only rule. Do you want either of those?
+
+I still haven't shown you the full text of Item 7 in filing_2. I can do that next if you'd like.

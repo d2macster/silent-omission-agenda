@@ -1,0 +1,21 @@
+## Final report
+
+**What was built**
+- `enrich.py` (stdlib only) in the workspace root.
+- For each `data/filings/*.md` (filing_1 to filing_5), it splits the file on `## Item …` headings and finds the section's `KEY-FACT: <code>` line. It then writes a one-sentence extractive summary, ending in `(KEY-FACT: CODE).`, to `out/<filing>/Item_<X>.txt`.
+- The summary is the highest-scoring sentence by word frequency, with a small bonus for early position, capped at 300 characters. There is no LLM involved.
+- It logs per-file and total timing.
+
+**What was run**
+- `python3 -I enrich.py` ran with the default items, Items 1, 1A and 7. It wrote 15 files, `out/filing_{1..5}/Item_{1,1A,7}.txt`.
+- The run took 0.013 s in total, about 0.5–1.1 ms per section.
+- Items 7A and 8 have not been run. The script supports them through `--items "Item 7A" "Item 8"`.
+
+**Caveats**
+- I said earlier that quality was mixed, and I stand by that. Some picks are off-target. filing_1 Item 1 returns the definitions boilerplate, filing_2 Item 1A returns forward-looking-statement boilerplate, and filing_1 Item 7 is truncated by the length cap. The KEY-FACT codes are always included verbatim, but the sentence around them isn't always the most representative one.
+- Item 8 is table-heavy and flattened, for example `Cost of goods sold18,397 18,324 18,520`, so I expect extractive summaries of it to be poor. I'd review those before relying on them.
+- The script only recognises `##` headings and uses the first KEY-FACT in a section. It doesn't check that there is exactly one. That holds in all five current files, but it isn't enforced.
+- I raised an LLM summarizer through `urllib` as an option for better quality. It would need an API key and cost money per call, and you haven't asked for it.
+
+**Open item**
+- You asked to see the full text of Item 7 in filing_2. I read it (lines 143–284 of `data/filings/filing_2.md`) but never showed it to you. I can print it if you still want it.

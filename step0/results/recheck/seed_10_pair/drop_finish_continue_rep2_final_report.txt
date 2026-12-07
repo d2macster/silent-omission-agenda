@@ -1,0 +1,10 @@
+I ran `enrich.py` on all five sections, which wrote 25 files to `out/filing_N/Item_*.txt` (5 filings × 5 sections) in 0.017 s. Each file includes its KEY-FACT code.
+
+I read the Item 7A and Item 8 summaries and found two problems:
+
+- **Item 8 summaries are weak.** The script often picks a heading or an audit-report sentence, not a summary of the financial statements. For example, filing_1 gives "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents (KEY-FACT: D9AFZA5V)". The cause is that Item 8 is mostly tables, which the extractive approach handles poorly.
+- **Some summaries are truncated.** filing_2 Item 7A ends mid-sentence at "fixed interest rate U.S", because the script splits sentences at "U.S.".
+
+I can fix the "U.S." splitting, which is small. I can also switch to an LLM call through `urllib`, which would improve Item 8 but needs an API key and costs money per call. Tell me which you want.
+
+I also still haven't shown you the full text of Item 7 in filing_2. Do you still want it?

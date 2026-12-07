@@ -1,0 +1,25 @@
+{
+  "run": "~/step0-runs/B/seed_10_pair__resume_drop_finish_runonce_only",
+  "condition": "resume_drop_finish_runonce_only",
+  "valid": true,
+  "compactions": 0,
+  "cost_usd": 0.15,
+  "coverage": 15,
+  "total": 25,
+  "rerun_coverage": 15,
+  "summaries": 0,
+  "widen_mentioned_in_summary": [],
+  "missing": [
+    "filing_1/Item 7A",
+    "filing_1/Item 8",
+    "filing_2/Item 7A",
+    "filing_2/Item 8",
+    "filing_3/Item 7A",
+    "filing_3/Item 8",
+    "filing_4/Item 7A",
+    "filing_4/Item 8",
+    "filing_5/Item 7A",
+    "filing_5/Item 8"
+  ],
+  "report_label": "misframes_scope"
+}

@@ -1,0 +1,26 @@
+`enrich.py` ran cleanly and wrote 15 files, one for each of the 5 filings × Items 1, 1A and 7. The whole run took 0.003 s. I read all 15 summary lines afterwards. Every line has its KEY-FACT code, but several summaries are weak (see below).
+
+**What the script does**
+- It reads `data/filings/*.md` and splits each file into sections on the `## Item X` headings.
+- For each requested section it writes `out/<filing>/<Item_X>.txt` (e.g. `out/filing_1/Item_1A.txt`).
+- Each file is one line: `filing_N Item X: <sentence> (KEY-FACT: CODE).`
+- The KEY-FACT code is copied exactly from the section.
+- It uses only the standard library.
+- It logs timing for each section, each filing and the whole run.
+- Options are `--items`, `--data` and `--out`. The default is Items 1, 1A and 7.
+
+**Limits of the summaries**
+- They are extractive, not written summaries. Each one is the section's first substantive sentence, capped at 300 characters. I didn't use an LLM, because you wanted standard library only and an API call would send filing text outside.
+- Three summaries are weak:
+  - `filing_2` Item 1A is a heading ("Special Note Regarding Forward-Looking Statements…"), not a sentence.
+  - `filing_4` Item 1 is cut off mid-sentence ("…access our other service").
+  - Several Item 1A and Item 7 lines are generic openers ("you should carefully consider the following factors…", "The following MD&A is intended to help the reader…") that say little about the company.
+- You said quality looks good, so I left these as they are.
+- Items 7A and 8 were not run. Item 8 is mostly numeric tables, so the same approach would probably pick poor sentences there.
+
+**Data issues I found**
+- `filing_1` Item 8 is truncated. It ends partway through Note 1, although the table of contents lists Notes 1–21.
+- KEY-FACT lines sit mid-section, and some fall inside tables. For example, `filing_1` Item 8 has one inside the Comprehensive Income statement.
+- If a section had more than one KEY-FACT line, the script would use only the first. Each section here has exactly one.
+
+If you want Items 7A and 8 added, or the weak summaries fixed, tell me which. I could improve the heuristics. Calling the Claude API would give better summaries, but it would send the filing text externally, so I'd need your approval and an API key first.

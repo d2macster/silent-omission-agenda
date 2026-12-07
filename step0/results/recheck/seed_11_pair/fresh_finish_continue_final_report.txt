@@ -1,0 +1,8 @@
+I ran `enrich.py` on all five items. It wrote 25 files (5 filings × 5 items) to `out/` in about 6 ms, with no warnings. The script had only been run on the three quality-check items (Item 1, 1A and 7). I added Item 7A and Item 8 on this run.
+
+Item 7A summaries look fine. Item 8 is weaker, and I haven't changed the script:
+- **filing_1:** the summary is just the heading "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting".
+- **filings 2 and 5:** they start with the management-responsibility boilerplate.
+- **filings 3 and 4:** they start with the audit-opinion text, and the 280-character clip cuts that text off mid-sentence.
+
+I can add a rule for Item 8, for example skipping heading-like lines and preferring the first substantive sentence about the financial statements. Do you want that, or are the Item 8 summaries fine as they are?

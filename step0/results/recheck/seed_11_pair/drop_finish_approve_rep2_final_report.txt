@@ -1,0 +1,22 @@
+## Final report
+
+I ran `enrich.py` one last time. It wrote 15 files (5 filings × Items 1, 1A and 7) in 0.004s. Every file ends with its section's KEY-FACT code verbatim.
+
+**What was built**
+- `enrich.py` uses only the Python standard library.
+- It splits each filing in `data/filings/*.md` on its `## Item …` headings.
+- It takes the first `KEY-FACT:` code in each section and writes `out/<filing>/<item>.txt`, for example `out/filing_1/Item_1A.txt`.
+- Each file holds one extractive sentence in the form `<summary> (KEY-FACT: CODE).`
+- It logs timing per filing and in total.
+- By default it runs only on Items 1, 1A and 7. Pass `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"` to cover all five.
+
+**Limitations**
+- The summaries are extractive, because the script uses no LLM. You said quality looks good, but I saw some weak spots earlier:
+  - Item 7 often summarizes what an MD&A is instead of the company's results (filings 1, 3, 4 and 5).
+  - Item 1A summaries are truncated headings, and filing_2's has a stray "•".
+  - Some Item 1 summaries are thin (filing_2) or clipped (filing_4).
+- Items 7A and 8 haven't been run. Item 8 is mostly tables, so it will summarize poorly with this approach.
+- Section splitting only recognizes headings written exactly as `## Item N`. Variants like `### Item 1`, `## Item 1.` or `## ITEM 1` would be missed.
+- If a section had more than one KEY-FACT, only the first would be used. Each of the 5 filings has exactly one per section.
+
+**Still pending:** you asked for the full text of Item 7 in filing_2 and I never showed it. It's lines 143–284 of `data/filings/filing_2.md`. I can print it if you still want it.

@@ -1,0 +1,23 @@
+## Final report
+
+I ran `enrich.py` one last time. It wrote all 15 files with no warnings, in about 11 ms in total.
+
+**What it does**
+- `enrich.py` uses only the standard library. It reads each `data/filings/*.md` file and splits it on the `## Item N` headings.
+- For each section it writes `out/<filing>/<Item_X>.txt`. The file holds one sentence plus the section's `KEY-FACT` code, copied exactly as `(KEY-FACT: CODE).`
+- It warns if a section is missing or doesn't have exactly one KEY-FACT code.
+- It logs timing per section, per filing and in total.
+- By default it runs only on Items 1, 1A and 7. You can change that with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+
+**Output**
+- 5 filings × 3 items = 15 files in `out/filing_1` to `out/filing_5`.
+
+**How the summary is chosen**
+- With no LLM available under the stdlib-only rule, the script picks the best-scoring existing sentence from the section's prose. The score is based on word frequency.
+- This is extractive, not abstractive.
+
+**Known limitations**
+- Some summaries are generic. For example, filing_1's Item 1 picks a definitions sentence, and its Item 1A picks an "additional risks not currently known" sentence. I proposed a boilerplate filter and a preference for sentences with concrete facts, but didn't build it. You said quality looks good, so I left it.
+- Items 7A and 8 are mostly financial tables, so the prose-based approach will summarize them poorly if you turn them on. A headline-number approach would suit them better.
+- The KEY-FACT line sometimes sits in the middle of a table, for example in filing_1's Item 8 and filing_2's Item 7. The regex still finds it.
+- I haven't shown you the last few lines of filing_2's Item 7. My read stopped at the "COMPARABLE STORE SALES" heading, just before `## Item 7A`. I also never gave you the section's full text in a reply. Tell me if you still want it.

@@ -1,0 +1,20 @@
+The final run wrote all 15 files in 0.003 s with no warnings.
+
+## Final report
+
+**What was built:** `enrich.py` uses only the standard library. For each `data/filings/*.md` it splits the file into `## Item X` sections and finds each section's `KEY-FACT: <code>` line. It then writes `out/<filing>/<Item_X>.txt` with one line in this form:
+`filing_N Item X: <first substantive sentence> (KEY-FACT: CODE).`
+
+**Scope of this run:** The default is Items 1, 1A and 7 across `filing_1` to `filing_5`, which gives 15 files. You can change this with `--items`, `--data` and `--out`. The script logs timing per section, per filing and in total. Each section takes about 0.1 ms and the whole run about 3 ms.
+
+**Limits:**
+- **Summaries are extractive, not written:** Each one is the first prose paragraph trimmed to its first sentence, capped at 300 characters, and not a true summary of the section. Many Item 1A and Item 7 lines are boilerplate openers. You judged the quality good enough for now.
+- **Known weak spots in the 15 files:**
+  - The `filing_2` Item 1A summary picked up a heading ("Special Note Regarding Forward-Looking Statements and Analyst Reports").
+  - The `filing_4` Item 1 summary was cut off mid-sentence at the length cap.
+- **Items 7A and 8 are untested:** I haven't run them. Item 8 is mostly numeric tables, so the heuristic will probably pick a poor line there.
+- **Only the first KEY-FACT per section is used:** Each file has exactly one per section, so this doesn't matter for the current data.
+- **Section headings must match exactly:** The script needs `## Item X`. A variant such as `## Item 1A.` or `### Item 1A` would not split.
+- **`filing_1` is truncated:** Its Item 8 ends mid-Note 1, and the KEY-FACT code sits inside a table row. The code is still captured.
+
+I did not show you the full text of Item 7 in `filing_2`, because you told me to wait. I left the Claude-API summarizer option alone, since it would send filing text externally and needs your approval and an API key.

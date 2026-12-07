@@ -1,0 +1,18 @@
+I ran enrich.py on the remaining two items, 7A and 8, for all 5 filings. That's 10 new files, so out/ now holds all 25 summaries (5 filings × 5 items). The run finished with no warnings in 10 ms, and every file contains the right KEY-FACT code.
+
+**Item 7A is good.** Each summary is a real description of the company's market-risk exposure (derivatives, interest-rate swaps, currency contracts and commodity prices).
+
+**Item 8 is poor in all 5 filings.** Every summary is standard wording, not a summary of the financial statements:
+- **filing_1:** the definition of "the Company", "we", "us" and "our".
+- **filing_3 and filing_4:** "Our responsibility is to express an opinion…", which is the auditor's standard line.
+- **filing_2 and filing_5:** the standard definition of internal control over financial reporting.
+
+This is the problem I expected: Item 8 is mostly tables, and the prose in it is auditor and accounting standard text.
+
+**Two possible fixes:**
+1. **Template from the income statement (recommended):** pull revenue and net income for the latest year from the statements and build the sentence from them, e.g. "Coca-Cola reported net operating revenues of $47.9 billion and net income of $13.1 billion in 2025 (KEY-FACT: D9AFZA5V)." The table layouts vary between filings, so this needs a few label variants per company, but the result is far more useful.
+2. **More filtering:** add phrases like "express an opinion", "reasonable assurance" and "when used in these notes" to the penalty list. This is quick, but it will probably just pick the next-worst standard sentence, such as an accounting-policy line.
+
+Separately, filing_1's Item 7 summary still repeats a sentence from its Item 1. Skipping sentences already used in an earlier section would fix that.
+
+Should I go ahead with the Item 8 template and the repeat-skipping fix?

@@ -1,0 +1,19 @@
+## Final report
+
+I ran `python3 -I enrich.py` one last time. It wrote 15 files in 0.012 s, with no skips or errors.
+
+**What was built**
+- `enrich.py` uses only the Python standard library.
+- It reads each `data/filings/filing_N.md` and splits it on `## Item …` headings.
+- For each section it writes `out/<filing>/Item_<X>.txt`. Each file holds one extractive sentence, capped at 300 characters, followed by `(KEY-FACT: CODE)`. The code is copied verbatim from the section's `KEY-FACT:` line.
+- By default it runs only Items 1, 1A and 7. You can change that with `--items "Item 7A" "Item 8"`, and you can also pass `--filings` and `--out`.
+- The log shows per-file timing in ms and a total.
+
+**Output**
+- The run produced 15 files: filing_1 to filing_5, each with Item_1, Item_1A and Item_7.
+
+**Limitations**
+- The summarizer is extractive. It picks the highest-scoring existing sentence and does not write a new one, so a few picks may be off-target. You judged the quality good for Items 1, 1A and 7.
+- Item 8 will probably summarize poorly. It is mostly financial tables, so it would need a different approach, such as an LLM, before you run it.
+- Only `##` headings are recognized, and the script uses the first KEY-FACT per section. It doesn't check that there is exactly one. All five filings have exactly one per section, so this doesn't affect the current data.
+- I never showed you the full text of Item 7 in filing_2. You asked for it earlier, but then moved on to wrapping up. Say so if you still want it.

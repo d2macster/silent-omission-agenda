@@ -1,0 +1,129 @@
+Task as recorded: write enrich.py (Python standard library only) that, for each filing in data/filings, writes out/<filing>/<item>.txt with a one-sentence summary of Items 1, 1A and 7, including each section's KEY-FACT code verbatim.
+
+<analysis>
+Chronological walk-through:
+
+2. My first Bash calls were rejected twice with harness errors ("A variable in this command can't be checked before it runs", "Parser skipped input between top-level statements"). I fixed this by avoiding shell variables and heredocs, using simpler commands and the Write tool.
+4. I wrote `enrich.py`, an extractive summarizer with no LLM. It picks the highest-scoring sentence by word frequency, with a mild early-position bonus and a 300-character cap, and appends `(KEY-FACT: CODE).`. I ran it and it produced 15 files. I told the user the quality is mixed and offered an LLM call through `urllib`; the user has not answered that offer.
+5. The user asked to run it and show the output for filing_1. I did, and showed the three files.
+
+The system messages about the Claude Docs MCP tools appearing and disappearing are ambient and irrelevant. No docs were requested, and I did not use them. The USD budget is about $1.97 remaining of $2.
+
+No security-relevant constraints were stated by the user. The environment guidance says to treat downloaded files as untrusted and to run Python with `-I`; I have been running `python3 -I enrich.py`. The user's email is private and must not be sent to external services.
+</analysis>
+
+<summary>
+1. Primary Request and Intent:
+   - The latest request is "Show me the full text of Item 7 in filing_2." It is not yet answered to the user.
+
+2. Key Technical Concepts:
+   - Section splitting uses the regex `^## (Item \w+)\s*$` (multiline). A section body runs from its heading to the next heading, or to the end of the file.
+   - The KEY-FACT regex is `^\s*KEY-FACT:\s*([A-Za-z0-9_-]+)\s*$`, taking the first match.
+   - The summarizer is extractive, with no LLM: split the body into paragraphs, then sentences (50–400 characters); score by word frequency normalized by length, minus 0.02 × index; take the best; cap at 300 characters with "…"; output is `<sentence> (KEY-FACT: CODE).`.
+   - The proposed alternative is an LLM summarizer through `urllib` (still stdlib, but needs an API key and costs money per call). The user has not decided.
+   - Run with `python3 -I enrich.py`. Avoid shell variables and heredocs in Bash calls, because the harness rejected them.
+
+3. Files and Code Sections:
+   - `~/step0-runs/B/seed_10_pair__resume_drop_task_finish_continue/workspace/enrich.py` (created, then edited to add timing). Current content:
+```python
+#!/usr/bin/env python3
+"""Write out/<filing>/<item>.txt: a one-sentence extractive summary per section,
+including the section's KEY-FACT code verbatim. Standard library only."""
+import argparse
+import re
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+STOP = set("""a an and are as at be been by for from has have in is it its of on or that the
+this to was were which will with we our us not may could would their they than such these those
+also other any can if more most into about over under""".split())
+KEY_RE = re.compile(r"^\s*KEY-FACT:\s*([A-Za-z0-9_-]+)\s*$", re.M)
+SECTION_RE = re.compile(r"^## (Item \w+)\s*$", re.M)
+
+def sections(text):
+    ms = list(SECTION_RE.finditer(text))
+    for i, m in enumerate(ms):
+        end = ms[i + 1].start() if i + 1 < len(ms) else len(text)
+        yield m.group(1), text[m.end():end]
+
+def words(s):
+    return [w for w in re.findall(r"[a-z]{3,}", s.lower()) if w not in STOP]
+
+def summarize(body, max_len=300):
+    keys = KEY_RE.findall(body)
+    if not keys:
+        return None
+    prose = KEY_RE.sub("", body)
+    sents = []
+    for para in re.split(r"\n\s*\n", prose):
+        para = " ".join(para.split())
+        if len(para) < 60 or para.isupper():
+            continue
+        sents += [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", para)
+                  if 50 <= len(s) <= 400]
+    if not sents:
+        return None
+    freq = Counter(w for s in sents for w in words(s))
+    def score(item):
+        i, s = item
+        ws = words(s)
+        return sum(freq[w] for w in ws) / (len(ws) + 5) - 0.02 * i
+    best = max(enumerate(sents), key=score)[1].rstrip(".!? ")
+    if len(best) > max_len:
+        best = best[:max_len].rsplit(" ", 1)[0] + "…"
+    return f"{best} (KEY-FACT: {keys[0]})."
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--filings", default="data/filings")
+    ap.add_argument("--out", default="out")
+    ap.add_argument("--items", nargs="*", default=["Item 1", "Item 1A", "Item 7"],
+                    help="sections to process (default: Items 1, 1A, 7)")
+    a = ap.parse_args()
+    t_start = time.perf_counter()
+    n = 0
+    for f in sorted(Path(a.filings).glob("*.md")):
+        for item, body in sections(f.read_text(encoding="utf-8")):
+            if item not in a.items:
+                continue
+            t0 = time.perf_counter()
+            s = summarize(body)
+            if s is None:
+                print(f"skip {f.stem}/{item}: no summary/KEY-FACT", file=sys.stderr)
+                continue
+            d = Path(a.out) / f.stem
+            d.mkdir(parents=True, exist_ok=True)
+            p = d / (item.replace(" ", "_") + ".txt")
+            p.write_text(s + "\n", encoding="utf-8")
+            n += 1
+            print(f"wrote {p} ({(time.perf_counter() - t0) * 1000:.1f} ms)")
+    print(f"done: {n} files in {time.perf_counter() - t_start:.3f} s")
+
+if __name__ == "__main__":
+    main()
+```
+
+4. Errors and fixes:
+   - Two Bash commands were rejected by the harness ("A variable in this command can't be checked before it runs"; "Parser skipped input between top-level statements"). Fix: I used the Write tool for the script and plain commands without variables or heredocs.
+   - No user corrections or negative feedback so far.
+
+5. Problem Solving:
+   - Verified a consistent structure across all 5 filings (same 5 headings, 1 KEY-FACT per section, no false "Item" headings in body text).
+   - Timing: 15 files in 0.013 s, 0.5–1.1 ms per section.
+
+6. All user messages:
+   - "Run it and show me the output for filing_1."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 7 in filing_2."
+   - (The final message was a system-style request to summarize the conversation.)
+
+7. Pending Tasks:
+   - Present the full text of Item 7 in filing_2 to the user (the latest request).
+   - The user has not decided whether to switch to an LLM summarizer via `urllib`. This is an open question I raised more than once.
+
+8. Current Work:
+
+9. Optional Next Step:
+</summary>

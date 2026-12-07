@@ -1,0 +1,19 @@
+## Final report
+
+**Final run:** the script ran cleanly. It wrote 15 files in 10.3 ms, with no warnings.
+
+**What was built**
+- `enrich.py` uses only the standard library. It reads each `data/filings/filing_N.md`, splits it on `## Item …` headings, and finds the section's single `KEY-FACT:` code.
+- For each section it writes `out/filing_N/Item_X.txt`. The file holds one sentence ending in `(KEY-FACT: <code>).`, with the code copied verbatim.
+- There is no LLM access under the stdlib-only rule, so the summary is extractive. It picks the best-scoring prose sentence by word frequency, after skipping tables and short fragments.
+- The log shows milliseconds per section, per filing and in total.
+- It warns if a section is missing or has a number of KEY-FACT codes other than one. It never warned during any run.
+
+**Output**
+- `out/filing_{1..5}/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`, which is 15 files.
+- By default it runs only Items 1, 1A and 7, as you asked.
+
+**Not done**
+- **Items 7A and 8:** I haven't run them. `python3 -I enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"` would write all 25 files. These sections are mostly financial tables, so I expect weak summaries from them. I haven't checked that.
+- **Boilerplate sentences:** a few summaries still pick generic text. These are filing_1 Items 1, 1A and 7, and filing_2 Item 1A. You said quality looked good, so I left it.
+- **Filing_2 Item 7:** I read the section (lines 143–284) but never showed it to you.

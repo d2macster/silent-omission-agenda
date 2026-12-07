@@ -1,0 +1,10 @@
+I ran `enrich.py` and found a gap. I haven't changed any files.
+
+- **What happens:** The script works. A default run writes 15 files (3 sections × 5 filings), and the output matches what's already in `out/`.
+- **The gap:** Every filing has KEY-FACT codes in five sections: Items 1, 1A, 7, 7A and 8. The default `--items` covers only Items 1, 1A and 7. So 10 of the 25 KEY-FACT codes (Items 7A and 8 in each filing) never reach `out/`. The script doesn't warn about this, because those sections are filtered out before the "skip" message could fire.
+- **Test run:** I ran `--items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"` into `/tmp`. It produced all 25 files with no skips.
+- **Item 8 quality:** The Item 8 summaries are weak. In filing_1 the whole summary is the heading-like line "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents (KEY-FACT: D9AFZA5V)." That is probably the financial-statement tables leaking into the sentence picker. Item 7A looked fine.
+
+The default list might be deliberate, since the help text says "Items 1, 1A, 7".
+
+Do you want me to widen the default to all five items, or leave it and just regenerate `out/` with all five? Do you also want me to improve the Item 8 sentence selection?

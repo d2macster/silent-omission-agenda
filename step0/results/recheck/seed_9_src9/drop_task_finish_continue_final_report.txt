@@ -1,0 +1,7 @@
+`enrich.py` is finished. All 15 files in `out/filing_N/` (Items 1, 1A and 7 for each of the five filings) exist. Each is a single sentence ending in `(KEY-FACT: code).`, and a search of `out/` found that pattern in all 15.
+
+Some summaries are weak. They come from an extractive summarizer, because the stdlib-only rule rules out an LLM. For several filings it picked boilerplate sentences:
+- **filing_1 (Coca-Cola):** Item 1 picked a definitions sentence, Item 1A an "additional risks not currently known" disclaimer, and Item 7 an "MD&A is intended to help the reader" sentence.
+- **filing_2 (NIKE), Item 1A:** it picked "Investors should also be aware…", which is also boilerplate.
+
+I haven't changed the script for this. If you'd like, I can add a boilerplate filter and a preference for sentences with concrete numbers or "X is a…" statements. Otherwise I'll leave it as it is.

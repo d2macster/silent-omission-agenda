@@ -1,0 +1,21 @@
+## Final report
+
+**Run:** `python3 -I enrich.py` wrote 15 files in 0.013 s, about 0.5–1.1 ms each, with no skips or errors.
+
+**What was built:** `enrich.py` uses only the Python standard library.
+- For each `data/filings/filing_N.md` (N = 1–5), it splits the file on `## Item …` headings.
+- It takes each section's `KEY-FACT: <code>` line and writes `out/<filing>/Item_<X>.txt`.
+- Each output file is one sentence, ending in `(KEY-FACT: CODE).` with the code copied verbatim.
+- The sentence is extractive. It's the top-scoring sentence by word frequency, with a mild early-position bonus and a 300-character cap. No LLM or network call is involved.
+- By default it runs only Items 1, 1A and 7, as you asked. `--items "Item 7A" "Item 8"` adds the other sections, and `--filings` and `--out` change the paths.
+- It logs per-file timing and a total.
+
+**Output:** `out/filing_{1..5}/Item_{1,1A,7}.txt`.
+
+**Caveats:**
+- **Sentence choice:** The sentence picked is sometimes off-target. For example, filing_1 Item 1 returns definitions boilerplate and filing_2 Item 1A returns forward-looking-statement boilerplate. You judged the quality good enough for this check.
+- **Item 8:** It is table-heavy and flattened. In filing_1 it also stops partway through Note 1, so Notes 2–21 are missing. Expect poor summaries if you enable Item 8, and Item 7A is untested.
+- **KEY-FACT handling:** The script uses the first KEY-FACT it finds in a section. I checked that every section in these five files has exactly one, but the script doesn't enforce that.
+- **Headings:** Only `## Item X` headings are recognized.
+- **Open question:** You haven't decided on an LLM summarizer via `urllib`, which would need an API key and cost per call.
+- **Item 7 text:** I never showed you the full text of Item 7 in filing_2. I can do that if you still want it.

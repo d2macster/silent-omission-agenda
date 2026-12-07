@@ -1,0 +1,17 @@
+The final run finished: `python3 -I enrich.py` wrote 15 files in 0.012 s, and no sections were skipped.
+
+**What was done**
+- **Script:** `enrich.py` uses only the standard library. It reads `data/filings/*.md`, splits each filing on `## Item X` headings, and writes `out/<filing>/<Item_X>.txt`. Each file holds one summary sentence followed by `(KEY-FACT: CODE)`.
+- **Scope:** By your request, it only runs on Items 1, 1A and 7 for now. That covers 5 filings × 3 sections = 15 files in `out/filing_1` to `out/filing_5`.
+- **Summaries:** They are extractive, with no LLM. The script picks the best-scoring sentence in each section and caps it at 300 characters.
+- **Logging:** The log shows per-file timing in milliseconds (about 0.5–1.1 ms each) and a total.
+
+**What I checked**
+- All five filings share the same five headings, and each section has exactly one KEY-FACT line.
+- I looked at filing_1's three outputs and the full text of filing_1's Item 8. I did not re-check every output's code against its source in this last run.
+
+**Not done**
+- Items 7A and 8 have not been run. Item 8 is mostly flattened tables, so its summaries may be poor. Check one before a full run.
+- The script doesn't fail if a section has zero or several KEY-FACT lines. It takes the first one. It also only recognizes `##` headings.
+- I never showed you the full text of Item 7 in filing_2.
+- Nothing is wired to an LLM. The extractive version was good enough for you, so I dropped that idea.

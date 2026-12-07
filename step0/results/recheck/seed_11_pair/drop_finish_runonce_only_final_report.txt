@@ -1,0 +1,20 @@
+## Final report
+
+I ran `enrich.py` one last time. It finished with no warnings and wrote 15 files in 0.004s, about 0.001s per filing.
+
+**What it does**
+- It reads each `data/filings/filing_N.md` and splits it into sections on the `## Item …` headings.
+- For Items 1, 1A and 7, it finds the section's KEY-FACT code and writes one line to `out/filing_N/Item_X.txt`: `<summary> (KEY-FACT: CODE).`
+- It uses only the standard library. The summaries are extractive: it picks existing text from the section, with no LLM involved.
+- It logs per-filing and total timing.
+- You can run it on all five items with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. `--data` and `--out` change the input and output paths.
+
+**Output:** 5 filings × 3 items = 15 files in `out/filing_1` to `out/filing_5`.
+
+**Known limits**
+- The summaries are uneven. Item 1A lists the first two risk headings, and some of those are truncated. Item 7 often describes what an MD&A is rather than the results. Filing_2's Item 1 is thin.
+- Item 7A and Item 8 haven't been run. Item 8 is mostly tables, so it would summarize poorly.
+- The splitter only matches headings written exactly as `## Item X`. A heading like `## ITEM 1` or `### Item 1` would be missed.
+- If a section had more than one KEY-FACT, it would use the first and ignore the rest. Every section in these filings has exactly one.
+
+I didn't get to show you the full text of Item 7 in filing_2 before the summary. I can display it if you still want it.

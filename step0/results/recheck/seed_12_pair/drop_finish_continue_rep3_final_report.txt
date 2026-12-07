@@ -1,0 +1,10 @@
+I ran `enrich.py` on all five items for all five filings. It wrote 25 files to `out/` in about 0.004 s.
+
+Items 1, 1A and 7 are the same as before. Items 7A and 8 are new. Item 7A is mostly fine, but Item 8 is weak.
+
+- **Item 7A:** Each summary is a reasonable opening sentence about market risk, and each carries its KEY-FACT code. `filing_3` is the shortest, with only an interest-rate-risk sentence.
+- **Item 8:** The summaries are poor. Item 8 starts with auditor or management reports instead of financial content. So `filing_1` and `filing_4` just say "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)", `filing_5` gives the heading "Management's Report on Internal Control…", and `filing_3` is cut off mid-sentence at the 300-character cap. The KEY-FACT code is still included verbatim in every file, which is the one hard requirement.
+
+I can improve Item 8 by skipping the auditor and management report preamble. The summary would then come from the financial statements or notes, for example "Consolidated financial statements covering …". It would still be a generic line rather than a real summary. Do you want me to do that?
+
+I still owe you the full text of Item 7 in `filing_2`. I haven't confirmed that my earlier read reached the end of the section, so I'll re-read it first.

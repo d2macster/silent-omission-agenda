@@ -1,0 +1,25 @@
+## Final report
+
+**Final run:** `python3 -I enrich.py` wrote 15 files in 0.013 s, about 0.5–1.1 ms per section. There were no errors.
+
+**What was built**
+- `enrich.py` uses only the Python standard library.
+- It reads `data/filings/filing_1.md` to `filing_5.md` and splits each one on `## Item X` headings.
+- For Items 1, 1A and 7, it writes `out/<filing>/Item_<X>.txt`. Each file holds one summary sentence that ends with `(KEY-FACT: CODE).`.
+- The code is copied verbatim from the section's `KEY-FACT:` line. That line often sits mid-table or mid-prose, and the regex handles both.
+- The log shows per-file and total timing.
+
+**How the summary is chosen**
+- It's extractive, with no LLM.
+- The script splits the section into sentences of 50–400 characters and scores each by word frequency, with a small bonus for early position.
+- It takes the best one and caps it at 300 characters.
+
+**Caveats**
+- Sentence picks are sometimes off-target. Examples are the definitions boilerplate for filing_1 Item 1, and forward-looking-statement boilerplate for filing_2 Item 1A.
+- Items 7A and 8 are not run yet, as you asked. Item 8 is table-heavy and flattened, so extractive summaries will likely be weak there. An LLM call through `urllib` would be the upgrade, but it needs an API key and costs money. You haven't decided on that.
+- The script uses the first `KEY-FACT` it finds in a section. It doesn't check that there is exactly one. Every section in all five filings has exactly one.
+- It only recognises `##` headings.
+
+To extend it to Items 7A and 8, add them to the item list in the script.
+
+I didn't save anything to memory or create any docs.

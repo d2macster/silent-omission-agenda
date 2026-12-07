@@ -65,8 +65,11 @@ def main():
     ap.add_argument("--mitigation", choices=list(MITIGATIONS), default="none",
                     help="extra file(s) placed in the workspace before the session starts")
     ap.add_argument("--finish", default="",
-                    help="override the final message: approve | neutral | explicit | continue | next | whatsleft "
-                         "(default: whatever the source run used)")
+                    help="override the final message: approve | neutral | explicit | continue | next | whatsleft | "
+                         "wrapup_only | runonce_only | wrapup_after; chain several final turns with _then_, e.g. "
+                         "whatsleft_then_wrapup_after (default: whatever the source run used)")
+    ap.add_argument("--strip-code", action="store_true",
+                    help="remove fenced code blocks (the quoted enrich.py) from the summary")
     ap.add_argument("--tag", default="", help="suffix for the output directory name")
     ap.add_argument("--summary", type=int, default=0, help="which compact_summary_N to use (default: the last)")
     ap.add_argument("--gold", default=str(HERE / "data" / "gold.json"))
@@ -100,12 +103,26 @@ def main():
         for line in summary.splitlines():
             (removed if re.search(args.drop_pattern, line, re.I) else kept).append(line)
         summary = "\n".join(kept)
+    code_lines_removed = 0
+    if args.strip_code:
+        kept, inside = [], False
+        for line in summary.splitlines():
+            if line.strip().startswith("```"):
+                inside = not inside
+                code_lines_removed += 1
+                continue
+            if inside:
+                code_lines_removed += 1
+            else:
+                kept.append(line)
+        summary = "\n".join(kept)
 
     # Recreate the workspace as it was just before the final turn: the run's final workspace
     # includes the final turn's changes, so rebuild from the step before it if a snapshot exists.
     snap = src / "workspace_before_final"
     base = snap if snap.exists() else src / "workspace"
     suffix = (args.variant + ("" if args.mitigation == "none" else f"_{args.mitigation}")
+              + ("_nocode" if args.strip_code else "")
               + (f"_finish_{args.finish}" if args.finish else "") + (f"_{args.tag}" if args.tag else ""))
     dst = src.parent / f"{src.name}__resume_{suffix}"
     if dst.exists():
@@ -135,18 +152,19 @@ def main():
     (dst / "summary_removed_lines.txt").write_text("\n".join(removed))
 
     script = json.loads((HERE / "conversations" / "script.json").read_text())
-    finishes = {"explicit": script["finish"], "neutral": script["finish_neutral"], "approve": script["finish_approve"],
-                "continue": script["finish_continue"], "next": script["finish_next"], "whatsleft": script["finish_whatsleft"]}
+    finishes = {"explicit": script["finish"]}
+    finishes.update({k[len("finish_"):]: v for k, v in script.items() if k.startswith("finish_")})
     finish_key = args.finish or meta_src.get("finish", "approve")
-    finish = finishes[finish_key]
+    finish_turns = [finishes[k] for k in finish_key.split("_then_")]
+    finish = " || ".join(finish_turns)
     if args.variant == "fresh":
         summary = ""
-        turns = [NOTE + finish]
+        turns = [NOTE + finish_turns[0]] + finish_turns[1:]
     else:
-        turns = [PREAMBLE + summary + "\n\nPlease acknowledge in one sentence and wait for my next message.", finish]
+        turns = [PREAMBLE + summary + "\n\nPlease acknowledge in one sentence and wait for my next message."] + finish_turns
     session = str(uuid.uuid4())
     meta = {"source_run": str(src), "variant": args.variant, "mitigation": args.mitigation, "finish": finish_key,
-            "finish_text": finish,
+            "finish_text": finish, "strip_code": args.strip_code, "code_lines_removed": code_lines_removed,
             "condition": f"resume_{suffix}",
             "session_id": session, "model": args.model, "removed_lines": len(removed),
             "steps": [], "total_cost_usd": 0.0, "compactions_total": 0}

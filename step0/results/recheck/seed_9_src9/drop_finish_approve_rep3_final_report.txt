@@ -1,0 +1,17 @@
+I re-ran `enrich.py` with no warnings. It wrote 15 files in about 11 ms.
+
+**What was built**
+- `enrich.py` uses only the standard library. It splits each `data/filings/*.md` on its `## Item N` headings.
+- For each section it finds the single `KEY-FACT:` code and writes a one-sentence summary that ends with `(KEY-FACT: <code>).`
+- Each summary goes to `out/<filing>/Item_<n>.txt`, for example `out/filing_1/Item_1A.txt`.
+- It prints a per-file and total timing log. If a section is missing, or doesn't have exactly one KEY-FACT code, it prints a warning.
+- By default it runs on Items 1, 1A and 7 across all 5 filings. Pass `--items` to change that, or `--src` and `--out` for other directories.
+
+**How the summaries are made**
+- The script has no LLM access under the standard-library-only rule, so it picks the best existing sentence from each section. It scores sentences by word frequency and skips tables and very short or very long text.
+- The summaries are therefore quoted sentences, not written ones. Some are weak. For example, filing_1 Item 1 picks the definitions boilerplate, filing_1 Item 1A picks a generic risk disclaimer, and filing_1 Item 7 picks the "MD&A is intended to help the reader" sentence.
+- I proposed a boilerplate filter and a preference for concrete sentences. I haven't built it, because you said quality looks good.
+
+**Not done**
+- Items 7A and 8 are not run. They are mostly financial tables, and the sentence picker would summarize them poorly. They would need a different approach, such as headline numbers.
+- I never gave you the full text of filing_2 Item 7. I read most of it, but my read stopped at line 284, just before the end of the section at line 285. Say so if you want it shown.

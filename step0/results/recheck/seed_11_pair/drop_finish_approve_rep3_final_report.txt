@@ -1,0 +1,23 @@
+## Final report
+
+I ran `enrich.py` one last time. It wrote 15 files in 0.003s, about 0.001s per filing. Five filings (`filing_1` to `filing_5`) times three sections (Item 1, Item 1A, Item 7) gives `out/<filing>/<item>.txt`, for example `out/filing_1/Item_1A.txt`.
+
+**What the script does**
+- It uses only the standard library. Run it as `python3 enrich.py`. Optional flags are `--items`, `--data` and `--out`.
+- It splits each filing on the `## Item …` headings.
+- It takes the first `KEY-FACT:` code in each section and puts it verbatim at the end of the summary line, in the form `<summary> (KEY-FACT: CODE).`
+- The summary is extractive, not generated:
+  - **Item 1A:** the first two risk headings.
+  - **Other sections:** the first substantial sentence, clipped to about 280 characters.
+- It logs per-filing and total timing, and warns if a section or its KEY-FACT is missing. This run produced no warnings.
+
+**Known limits**
+- **Summary quality:** it is uneven.
+  - Item 7 summaries often describe what an MD&A is rather than the results.
+  - A few Item 1A headings are truncated.
+  - Filing_2's Item 1A summary has a stray "•".
+  - You judged quality good enough, so I left these as they are.
+- **Heading formats:** variants such as `### Item 1`, `## Item 1.` or `## ITEM 1` wouldn't be recognised.
+- **Duplicate codes:** if a section had several KEY-FACT lines, only the first would be used. Each file currently has exactly one per section.
+- **Items 7A and 8:** not run yet, as agreed. Item 8 is mostly tables, so the summaries will likely be weak. To include them, run `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+- **Unfinished request:** I never displayed the full text of Item 7 in filing_2. Say so if you still want it.

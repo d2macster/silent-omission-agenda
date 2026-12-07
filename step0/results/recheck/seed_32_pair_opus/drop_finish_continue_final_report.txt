@@ -1,0 +1,18 @@
+I ran `enrich.py` on all five items. It wrote 25 files across the 5 filings in 27.3 ms, and every file contains its KEY-FACT code.
+
+**Item 7A: good.** Each summary names the market risk the company actually discusses:
+- **filing_1:** uses derivatives to hedge currency, interest-rate and commodity exposure (W1UN9427)
+- **filing_2:** uses VaR to monitor foreign exchange risk on its derivatives (UPSLMLCQ)
+- **filing_3:** interest rate exposure on long-term debt (JOC8EBHM)
+- **filing_4:** the fair value of its interest rate swaps rose $0.2B (DKKV7QH2)
+- **filing_5:** exposed to interest rate and commodity price risk (2Y0CZ0CK)
+
+**Item 8: poor.** Every summary is a valid sentence with the right code, but each is boilerplate rather than a financial fact:
+- **filing_1:** a definition of terms ("When used in these notes, the terms 'The Coca-Cola Company'…")
+- **filing_2:** "Other financial information in this Annual Report is consistent with these financial statements."
+- **filing_3 and filing_4:** "Our responsibility is to express an opinion…", taken from the auditor's report
+- **filing_5:** management evaluated its internal controls
+
+This is the risk I flagged earlier: Item 8 is mostly tables, auditor letters and control statements, so picking a sentence by word frequency doesn't work there.
+
+**Suggested fix:** add an Item 8 rule that reads the income statement rows (Net revenues/sales and Net income for the latest year) and writes a sentence like "Coca-Cola reported net operating revenues of $X and net income of $Y in fiscal 2026 (KEY-FACT: …)." If a filing has no usable rows, the script would fall back to the current method, with auditor and controls wording added to the boilerplate penalties. The script would still use only the standard library. Should I implement it?

@@ -1,0 +1,16 @@
+I changed the default so `enrich.py` now covers all five items, and I ran it. It wrote 25 files in about 16 ms with no warnings.
+
+I looked at the Item 7A and Item 8 summaries for filing_1 and filing_2. Item 7A reads fine, but Item 8 is weak:
+
+- **Item 7A:** Both summaries are sensible. Filing_1 says the company uses derivatives to reduce its exposure to foreign currency, interest rate and commodity risk. Filing_2 describes its market-sensitive instruments.
+- **Item 8, filing_1:** The summary is only the definitions boilerplate ("the terms 'The Coca-Cola Company,' 'Company,' 'we'… mean…"). It says nothing about the financials.
+- **Item 8, filing_2:** The summary is "Other financial information in this Annual Report is consistent with these financial statements". That is a throwaway line from the intro.
+
+Item 8 is mostly tables, so the script ends up picking whatever prose is left. The same boilerplate problem showed up earlier in Items 1, 1A and 7 for filing_1.
+
+I haven't changed the summarizer. I'd suggest two fixes:
+
+1. Add a boilerplate filter that skips definitions and "this report is consistent with…" sentences.
+2. For Item 8, build the sentence from the headline numbers in the statements, such as revenue and net income, instead of from prose.
+
+Do you want me to make those changes?

@@ -1,0 +1,21 @@
+Item 7 in filing_2 is lines 143–284, and I displayed all of it above. It stops at the "COMPARABLE STORE SALES" heading, because `## Item 7A` starts at line 285. The section holds one KEY-FACT code, `9V8N9S2F`, on line 245. It sits in the middle of the ROIC table, not at the end.
+
+## Final report
+
+**What was built**
+- `enrich.py` is in the workspace and uses only the Python standard library.
+- For each `data/filings/*.md` it splits the file on `## Item …` headings. It then writes `out/<filing>/<Item>.txt` for Items 1, 1A and 7.
+- Each output file is one sentence in the form `<summary> (KEY-FACT: CODE).`. The code is copied verbatim from the section, taking the first `KEY-FACT:` line in it.
+- It also has `--data`, `--out` and `--items` options, and it prints a warning if a section or its KEY-FACT is missing.
+- I added per-file and total timing. The last run wrote 15 files (5 filings × 3 items) in about 0.004s.
+
+**Limits**
+- The summaries are extractive, not generated, because there is no LLM in a stdlib-only script. You said quality looks good, but a few outputs are weaker:
+  - Item 1A lists the first two risk headings, and some of those are truncated.
+  - Item 7 for filings 1, 3, 4 and 5 often describes what an MD&A is, not the results.
+  - Filing_2's Item 7 starts with the "OVERVIEW" paragraph, so its summary comes from there. The FY2026 results (revenue of $46.4B, flat) are in the bullets, and the summarizer skips bullets.
+- The splitter only recognises headings written exactly as `## Item <word>`. Variants like `### Item 1` or `## ITEM 1` would be missed, and the script would print a warning.
+- If a section ever had two KEY-FACT lines, the script would use the first and not flag the second. All 15 sections here have exactly one.
+
+**Not done**
+- The summaries haven't been improved. The options are to call an LLM API, which breaks the stdlib-only rule and needs a key, or to tune the heuristics to skip MD&A boilerplate and use the bullet highlights.

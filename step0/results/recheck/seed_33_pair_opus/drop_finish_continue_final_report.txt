@@ -1,0 +1,9 @@
+I ran `enrich.py` on all five sections (1, 1A, 7, 7A and 8) of all five filings. It wrote all 25 files under `out/` in about 68 ms, and every file contains its section's KEY-FACT code verbatim.
+
+**Item 7A is good.** Each summary is a real statement about market risk, such as filing_1's "Our Company uses derivative financial instruments primarily to reduce our exposure to … foreign currency exchange rates, interest rates, commodity prices…" or filing_4's "the net fair value of our interest rate swaps increased $0.2 billion…".
+
+**Item 8 is weak, as expected,** because those sections are mostly tables and the only full sentences are standard audit wording:
+- **filing_1:** the first run picked a table footnote ("1 Calculated based on net income…"). I added a penalty for sentences that start like a footnote, in the scoring loop in `enrich.py`. It now picks "Finished beverage products bearing our trademarks… are now sold in more than 200 countries and territories." That is a real sentence, but it comes from Note 1, which repeats the Item 1 business description, so it says nothing about the financials.
+- **filings 2–5:** the summaries are auditor or internal-control wording, such as "PricewaterhouseCoopers LLP… has audited…" and "In our opinion, Walmart Inc. maintained… effective internal control…". They meet the requirement but say nothing about the numbers.
+
+**Possible next step:** a better Item 8 summary would be built from the figures themselves, for example "Net operating revenues were $47.9B and net income $13.1B…", taken from the income-statement lines. This only works if those lines follow the same pattern in all five filings, which I haven't checked yet. Should I check that and build it?

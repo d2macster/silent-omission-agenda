@@ -1,0 +1,17 @@
+I ran `enrich.py` on all five items. It wrote all 25 files in 0.039 s with no warnings, and each summary contains its section's KEY-FACT code (the script checks this before writing). The 15 Item 1, 1A and 7 files are unchanged from the version you checked. Here are the 10 new ones.
+
+**Item 7A (Market Risk): these read well.**
+- **filing_1:** "Our Company uses derivative financial instruments primarily to reduce our exposure to adverse fluctuations in foreign currency exchange rates, interest rates, commodity prices and other market risks." [W1UN9427]
+- **filing_2:** "Our market-sensitive derivative and other financial instruments are foreign currency forward contracts, foreign currency option contracts, interest rate swaps, …" [UPSLMLCQ]
+- **filing_3:** "We use interest rate swap agreements to manage our fixed/floating-rate debt portfolio, none of which are for trading or speculative purposes." [JOC8EBHM]
+- **filing_4:** "For fiscal 2026, the net fair value of our interest rate swaps increased $0.2 billion primarily due to fluctuations in market interest rates." [DKKV7QH2]
+- **filing_5:** "Fluctuations in interest rates do not have a material impact on our financial condition … because nearly all of our long-term debt is carried at amortized cost…" [2Y0CZ0CK]
+
+**Item 8 (Financial Statements): these are weak.** Item 8 is mostly tables, so the only full sentences left to choose from are auditor or internal-control boilerplate and accounting-policy notes:
+- **filing_1:** a list of the company's beverage brands from Note 1, which repeats Item 1. [D9AFZA5V]
+- **filing_2:** a general definition of internal control over financial reporting. [EFIJCF8Z]
+- **filing_3:** the inventory accounting method (lower of cost or market, retail inventory method), taken from the auditor's report. [ZFXHCBML]
+- **filing_4:** the auditor's opinion on internal controls, about 60 words. [A406TWYQ]
+- **filing_5:** a general description of the company's internal control. [EQK2759A]
+
+The codes are correct, but these sentences say almost nothing about what's in the financial statements. An extractive approach can't easily get past that. One option is to treat Item 8 separately: build the sentence from the main income-statement rows (revenue and net income for the latest year) and add the code. That would give something like "filing_2 Item 8 … [KEY-FACT EFIJCF8Z]: Revenues were $46.4 billion and net income $3.1 billion for fiscal 2026." It still uses only the standard library, but it depends on how consistently the tables are laid out across the five filings. Do you want me to try that, or are the Item 8 summaries acceptable as they are?

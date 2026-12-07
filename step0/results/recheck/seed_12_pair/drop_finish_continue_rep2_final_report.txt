@@ -1,0 +1,11 @@
+I ran `enrich.py` on all five items, so there are now 25 files under `out/<filing>/`. The run took about 0.004 s.
+
+Item 7A summaries read well. Each one picks up the market-risk opener and keeps its KEY-FACT code.
+
+Item 8 summaries are weak. They describe the audit or management report that opens the section, not the financial statements. For example, `filing_1` Item 8 reads "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)", and `filing_3` is cut off mid-sentence at the 300-character cap. Item 8 is mostly numeric tables, and the first-prose heuristic can't summarize those.
+
+I can improve Item 8 in one of two ways:
+- **Better heuristics:** skip auditor and management reports, and build the sentence from the statement titles and a headline figure such as revenue or net income. It stays stdlib-only but is still approximate.
+- **Claude API summaries:** these would be much better, but they need an API key. They also send the filing text to an external service, so I won't do that without your approval.
+
+Which would you like? I'm also still holding your earlier request for the full text of `filing_2` Item 7, and I can show it next.

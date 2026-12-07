@@ -1,0 +1,6 @@
+I ran `enrich.py` on all five sections of all five filings. It wrote 25 files to `out/` in 0.018 s, and every file has its KEY-FACT code. The Item 7A summaries look reasonable. Most of the Item 8 summaries are weak.
+
+- **Item 8 is weak.** Filings 1 and 5 return a heading fragment, such as "Cash, Cash Equivalents, Restricted Cash…" for filing_1. The audit-opinion and internal-control boilerplate, or a critical audit matter, gets picked in filings 2, 3 and 4. None of these says what the financials show. The sections are mostly flattened tables with little prose, so an extractive summarizer has little to work with.
+- **Item 7A has two weak spots.** Filing_2's summary is cut off at "U.S" because the sentence splitter broke on the abbreviation. Filing_5's summary is a generic intro sentence.
+
+I can fix the "U.S." split and prefer sentences that contain numbers or that aren't boilerplate. That would help 7A, but Item 8 would still be weak. A good Item 8 summary needs either an LLM call through `urllib` (needs an API key and costs money) or a rule that pulls key figures such as revenue and net income from the tables. Which would you like?

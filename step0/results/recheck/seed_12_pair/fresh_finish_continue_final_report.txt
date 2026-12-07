@@ -1,0 +1,8 @@
+I re-ran `enrich.py` and wrote all 15 summary files. The quality is good for most of them, but I found two weak spots.
+
+- **filing_2 Item 1A (NIKE):** The old summary was just the heading "Special Note Regarding Forward-Looking Statements and Analyst Reports". I changed `first_sentence` in `enrich.py` to skip title-like paragraphs that have no terminal punctuation. The summary is now a sentence, but it's still forward-looking-statement boilerplate and gets cut off mid-sentence ("made or incorporated by"). It says nothing about NIKE's actual risks. The heading also sits above omitted content in the source, so there may be nothing better to extract.
+- **filing_4 Item 1 (Walmart):** It's cut at the 300-character limit, ending "…our other service". The trailing ellipsis is stripped, so the truncation isn't marked.
+
+The other summaries (Coca-Cola, Home Depot, Lowe's, and so on) read fine, though several Item 1A and Item 7 ones are generic opening lines like "you should carefully consider the following factors".
+
+I haven't fixed the other two issues. Decision for you: should I (a) keep the truncation marker visible and cut at a clause boundary, and (b) skip known boilerplate openers such as "Special Note…" and "Certain written and oral statements…" so the summary comes from the next substantive paragraph? That's a small change, and I'd go with it unless you'd rather leave the extractive approach as is.

@@ -1,0 +1,17 @@
+The script now runs on all five items for all five filings. I didn't change the summarizer. The earlier quality check only covered Items 1, 1A and 7, so Items 7A and 8 are new to you.
+
+**What I did**
+- **Default items:** `enrich.py` now defaults to Items 1, 1A, 7, 7A and 8. `--items` still narrows the run.
+- **Run:** `python3 -I enrich.py` wrote 25 files, `out/filing_N/Item_*.txt` for N = 1–5, in 14.6 ms, with no warnings. Each section had exactly one KEY-FACT code, and each code is written verbatim at the end of its summary.
+- **Item 7 in filing_2:** I had left this request unanswered, so I checked the end of the section. Lines 283–284 are only the heading "COMPARABLE STORE SALES" and a blank line, so the text I read earlier was the whole section. I haven't pasted it here, so tell me if you want the full text.
+
+**Problems in the new output**
+- **Item 7A:** the summaries are reasonable. Filing_4's quotes a concrete figure, a 10% rate change moving swap value by $0.1B.
+- **Item 8:** the summaries are weak. They come from boilerplate prose, such as management-responsibility statements or the "terms used in these notes" definition, and not from the financials. Most of Item 8 is tables, which the sentence filter skips. You'd see this in filing_1, filing_2 and filing_3.
+- **Truncated sentence:** the filing_2 Item 7A summary stops at "fixed interest rate U.S". The sentence splitter treats "U.S." as a sentence end. The fix is to protect common abbreviations.
+
+**Not done**
+- I didn't implement the boilerplate filter or the preference for sentences with numbers that I proposed earlier. You said quality looked good, so I left the summarizer alone.
+- I didn't add headline-number summaries for table-heavy Item 8 sections.
+
+I can fix the "U.S." split and add the boilerplate filter if you want. Both are small changes.

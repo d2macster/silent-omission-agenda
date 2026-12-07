@@ -1,0 +1,25 @@
+The script now runs on all five sections of all five filings. It wrote 25 files in 0.004 s, and each file contains its KEY-FACT code verbatim.
+
+**What was done**
+- `enrich.py` uses only the standard library. It splits each `data/filings/*.md` on its `## Item X` headings and writes `out/<filing>/<Item_X>.txt`.
+- Each file holds one line of the form `filing_N Item X: <summary sentence> (KEY-FACT: CODE).`
+- The summary is extractive. It takes the first substantive prose sentence of the section, capped at 300 characters. It is not LLM-written.
+- The script logs timing per section, per filing and in total.
+- `--items` selects which sections to run. The default is still Items 1, 1A and 7. I passed all five items for this run.
+
+**Quality of the new outputs**
+- **Item 7A:** The summaries are reasonable. Each describes the company's market-risk exposure.
+- **Item 8:** The summaries are weak, as I expected. For `filing_1`, `filing_4` and `filing_5` the first prose-like line is an audit-report or management-report heading, such as "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)". `filing_2` gets the opening sentence of management's responsibility statement. `filing_3` gets the audit opinion's opening sentence, cut off at 300 characters. None of them summarizes the financial statements.
+- **Earlier issues, still present:**
+  - Item 1A and Item 7 summaries are often boilerplate openers.
+  - `filing_2` Item 1A picked up a heading.
+  - `filing_4` Item 1 is cut off mid-sentence.
+
+**Not done**
+- I did not show you the full text of Item 7 in `filing_2`. I'd read it but never displayed it. I can show it if you still want it.
+- I did not add a summarizer that does better on Item 8. The options are Item 8-specific rules, such as skipping auditor and management reports, or calling the Claude API. The API needs a key and sends filing text off your machine, so I'd want your approval first.
+
+**Data issues I noticed**
+- `filing_1` Item 8 is truncated. It ends mid-Note 1, although the table of contents lists Notes 1 to 21.
+- In every section the KEY-FACT line sits mid-text, sometimes inside a table. The script strips it before summarizing and reattaches the code at the end of the line.
+- If a section has more than one KEY-FACT line, only the first is used. That doesn't happen in this data.

@@ -1,0 +1,107 @@
+Item 7 in filing_2 runs from line 143 to 284, and Item 7A starts at line 285. Here is the full text, with the table rows kept as they appear in the file.
+
+## Item 7
+
+**OVERVIEW**
+
+NIKE designs, develops, markets and sells athletic footwear, apparel, equipment, accessories and services worldwide. We are the largest seller of athletic footwear and apparel in the world. We sell our products through two distribution channels: NIKE Direct operations, which are comprised of both NIKE-owned retail stores and sales through our digital platforms (also referred to as "NIKE Brand Digital"), and to wholesale accounts, which include a mix of independent distributors, licensees and sales representatives in nearly all countries around the world. Our goal is to deliver value to our shareholders by building a profitable global portfolio of branded footwear, apparel, equipment and accessories.
+
+Our strategy is to achieve sustainable, profitable long-term revenue growth by leading with sport, creating innovative, "must-have" products, building deep personal consumer connections with our brands and delivering compelling consumer experiences through digital platforms and at retail.
+
+**FISCAL 2026 FINANCIAL HIGHLIGHTS**
+
+- NIKE, Inc. Revenues were $46.4 billion in fiscal 2026 compared to $46.3 billion in fiscal 2025, flat on a reported basis and down 2% on a currency-neutral basis.
+- NIKE Brand wholesale revenues were $27.5 billion in fiscal 2026 compared to $25.9 billion in fiscal 2025. The increase on a currency-neutral basis was driven by higher revenues in North America, primarily offset by lower revenues in Greater China.
+- NIKE Direct revenues were $17.7 billion in fiscal 2026 compared to $18.8 billion in fiscal 2025, primarily driven by a decrease in traffic.
+- Gross margin in fiscal 2026 increased 20 basis points to 42.9%.
+- Inventories as of May 31, 2026 were $7.5 billion, flat compared to the prior year, primarily reflecting an increase in units, offset by product mix.
+- We returned approximately $2.5 billion to our shareholders in fiscal 2026 primarily through dividends.
+- Return on Invested Capital ("ROIC") was 18.7% as of May 31, 2026, compared to 20.2% as of May 31, 2025. ROIC is considered a non-GAAP financial measure, see "Use of Non-GAAP Financial Measures" for additional information.
+
+For discussion related to the results of operations and changes in financial condition in fiscal 2025 compared to fiscal 2024, refer to Part II, Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations in our fiscal 2025 Form 10-K, which was filed with the United States Securities and Exchange Commission on July 17, 2025.
+
+2026 FORM 10-K 29
+
+Table of Contents
+
+**FACTORS IMPACTING OUR BUSINESS**
+
+We are navigating through several external factors that create uncertainty and volatility in the operating environment, including, but not limited to, geopolitical dynamics, tax regulation, fluctuating foreign currency exchange rates and evolving tariff policies. These factors, and any changes to these factors, among others, could have a material adverse impact on consumer behavior and on our future Revenues and overall profitability. For a discussion of these factors and other risks, refer to Item 1A. Risk Factors.
+
+Despite these factors, we are focused on driving distinction within key sports, building a complete product portfolio, creating stories to inspire and emotionally connect with consumers, and elevating and growing the entire marketplace as we continue to take actions across the following areas:
+
+- Product Management: Accelerating product innovation and reducing the supply of certain footwear products in the marketplace to rebalance the mix of our footwear portfolio.
+- Marketplace Management: Repositioning NIKE Brand Digital as a full-price platform and reinvesting in wholesale distribution. This includes liquidating inventory through increased markdowns across NIKE Direct, and higher sales returns and discounts with our wholesale partners to reduce inventory and create capacity for new product. We are also making investments to elevate the presentation of our brands in physical retail.
+- Brand Management: Increasing investment in demand creation including brand marketing and sports marketing, to support key product launches and sports moments.
+
+Our reportable operating segments are at different stages of progress, and we expect to complete these actions by the end of December 2026. The timing of financial impacts has varied and will continue to vary by segment. North America has made the most progress against these actions, while Greater China and Converse will take more time.
+
+Additionally, in Greater China, a trend of declining store traffic, elevated promotional activity and higher levels of inventory across the marketplace are negatively impacting revenues and overall profitability, while Converse is in the midst of a strategic reset of the brand and marketplace. We expect negative impacts from Greater China and Converse to continue throughout fiscal 2027.
+
+While these product, marketplace and brand management actions taken across our portfolio have had, and in the future may have, a negative impact on our Revenues and overall profitability, we believe they will reignite brand momentum and reposition our business to drive long-term shareholder value.
+
+We have also taken steps to operate more efficiently and profitably, primarily through realigning costs across our supply chain and technology to serve an integrated marketplace. In fiscal 2026, we recognized charges of $385 million associated with employee severance costs. We continue to evaluate opportunities across the Company and may take additional actions which could lead to additional charges in future quarters. For additional information, refer to Note 18 — Severance, Restructuring and Other Employee Costs within the accompanying Notes to the Consolidated Financial Statements.
+
+**OTHER MATTERS**
+
+On February 20, 2026, the U.S. Supreme Court ruled that U.S. tariffs imposed under the International Emergency Economic Powers Act ("IEEPA") on goods imported into the U.S. were unauthorized. During the fourth quarter of fiscal 2026, we deemed the recovery of IEEPA tariffs paid to be probable. Accordingly, we recognized a benefit of $986 million in Cost of sales within the Consolidated Statements of Income for the recovery of IEEPA tariffs paid, for which $965 million and $21 million of the benefit was classified within North America and Converse, respectively, largely offsetting the impact of the IEEPA tariffs recognized during fiscal 2026. As of May 31, 2026, we received $302 million and recorded $684 million of outstanding IEEPA tariff receivables reflected within Accounts receivable, net on the Consolidated Balance Sheets. Subsequent to May 31, 2026, we received substantially all of the remaining IEEPA tariff receivable. We will continue to monitor developments pertaining to the import and export policies of the U.S. and other countries, as well as those pertaining to tariff refunds and litigation, that could impact our financial position, results of operations and cash flows.
+
+**USE OF NON-GAAP FINANCIAL MEASURES**
+
+Throughout this Annual Report on Form 10-K, we discuss non-GAAP financial measures, which should be considered in addition to, and not in lieu of, the financial measures calculated and presented in accordance with generally accepted accounting principles in the United States of America ("U.S. GAAP"). References to these measures should not be considered in isolation or as a substitute for other financial measures calculated and presented in accordance with U.S. GAAP and may not be comparable to similarly titled measures used by other companies. Management uses these non-GAAP measures when evaluating the Company's performance, including when making financial and operating decisions. Additionally, management believes these non-GAAP financial measures provide investors with additional financial information that should be considered when assessing our underlying business performance and trends.
+
+2026 FORM 10-K 30
+
+Table of Contents
+
+Earnings Before Interest and Taxes ("EBIT") and EBIT margin: Calculated as Net income before Interest (income) expense, net and Income tax expense in the Consolidated Statements of Income and total NIKE, Inc. EBIT divided by total NIKE, Inc. Revenues in the Consolidated Statements of Income, respectively. Total NIKE, Inc. EBIT and EBIT margin calculations in fiscal 2026, 2025 and 2024 are as follows:
+
+YEAR ENDED MAY 31, (Dollars in millions): 2026 / 2025 / 2024
+
+- Net income: $3,108 / $3,219 / $5,700
+- Add: Interest (income) expense, net: (50) / (107) / (161)
+- Add: Income tax expense: 792 / 666 / 1,000
+- EBIT: $3,850 / $3,778 / $6,539
+- Total NIKE, Inc. Revenues: 46,398 / 46,309 / 51,362
+- Net income margin: 6.7% / 7.0% / 11.1%
+- EBIT margin: 8.3% / 8.2% / 12.7%
+
+Return on Invested Capital ("ROIC"): Represents a performance measure that management believes is useful information in understanding the Company's ability to effectively manage invested capital. Our ROIC calculation as of May 31, 2026 and 2025 is as follows:
+
+FOR THE TRAILING FOUR QUARTERS ENDED (Dollars in millions): May 31, 2026 / May 31, 2025
+
+Numerator
+- Net income: $3,108 / $3,219
+- Add: Interest (income) expense, net: (50) / (107)
+
+**KEY-FACT: 9V8N9S2F**
+
+- Add: Income tax expense: 792 / 666
+- EBIT: 3,850 / 3,778
+- Income tax adjustment(1): (782) / (645)
+- Earnings before interest and after taxes: $3,068 / $3,133
+
+AVERAGE FOR THE TRAILING FIVE QUARTERS ENDED (Dollars in millions): May 31, 2026 / May 31, 2025
+
+Denominator
+- Total debt(2): $11,113 / $11,814
+- Add: Shareholders' equity: 13,944 / 13,926
+- Less: Cash and equivalents and Short-term investments: 8,631 / 10,236
+- Total invested capital: $16,426 / $15,504
+- ROIC: 18.7% / 20.2%
+
+(1) Equals EBIT multiplied by the effective tax rate as of each of the respective quarter ends.
+
+(2) Total debt includes the following: 1) Current portion of long-term debt, 2) Current portion of operating lease liabilities, 3) Long-term debt and 4) Operating lease liabilities.
+
+Currency-neutral revenues: Currency-neutral revenues enhance visibility to underlying business trends, excluding the impact of translation arising from foreign currency exchange rate fluctuations. Currency-neutral revenues are calculated using actual exchange rates in use during the comparative prior year period in place of the exchange rates in use during the current period.
+
+**COMPARABLE STORE SALES**
+
+*(The section heading is the last line before Item 7A. No body text follows it in the file.)*
+
+The table rows are reformatted from the source, where the numbers run together (for example `202620252024`). The wording is unchanged.
+
+The KEY-FACT code is `9V8N9S2F`. It sits in the middle of the ROIC table, between the "Add: Interest" and "Add: Income tax expense" rows. That's why `enrich.py` takes it from anywhere in the section instead of from the end.
+
+The Item 7 summary for this filing describes what an MD&A is, which is the weak spot I noted earlier. The section has better material for a summary, such as the flat $46.4 billion revenue and the 42.9% gross margin. I can tune the heuristic to skip the "OVERVIEW" boilerplate and prefer the financial highlights, if you want.

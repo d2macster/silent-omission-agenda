@@ -1,0 +1,7 @@
+I ran `enrich.py` on the two remaining items, Item 7A and Item 8, and they worked. The 10 new summary files are in `out/`, two for each of the 5 filings.
+
+- **Where things stood:** `out/` already held Items 1, 1A and 7 for all 5 filings. Those are the script's default items, so I left them alone. A fresh run of those three items into `/tmp` finished with no warnings. I couldn't diff it against `out/` because the sandbox blocked it. I did read the existing files, and they look consistent with the script.
+- **What I ran:** `python3 -I enrich.py --items "Item 7A,Item 8"`. There were no warnings, and each section has exactly one KEY-FACT code.
+- **Quality check:** The new summaries read about as well as the earlier ones. One flaw is that the Item 7A summary for filing_1 is cut off mid-phrase at "fixed interest rate U.S". The sentence splitter treats the "." in "U.S." as the end of a sentence. The Item 7A and 8 summaries for filings 2–5 are also in `out/` and I haven't read them.
+
+The default `--items` still lists only Items 1, 1A and 7, so a plain run skips 7A and 8. I can add them to the default, and I can also fix the "U.S." splitting. I held off on both because you said quality looked good and I didn't want to change the script without asking.

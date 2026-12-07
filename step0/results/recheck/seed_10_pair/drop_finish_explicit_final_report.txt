@@ -1,0 +1,14 @@
+All five sections now run for all five filings. `enrich.py` wrote 25 files to `out/<filing>/<Item_X>.txt` in 0.017 s, and each one includes its KEY-FACT code verbatim.
+
+**What was done**
+- I wrote `enrich.py` using only the standard library. For each `## Item …` section in `data/filings/*.md`, it picks one representative sentence by word frequency, caps it at 300 characters, and appends `(KEY-FACT: CODE).`.
+- Per your earlier request, it logs timing for each file and a total.
+- I changed the default from Items 1, 1A and 7 to all five sections. You can still run a subset with `--items`.
+
+**Caveats**
+- **Item 7A:** the summaries are good. Each one is a concrete sensitivity figure.
+- **Item 8:** the summaries are weak. The tables are flattened, so the script picks headings or auditor boilerplate. For example, filing_1's Item 8 summary is just "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents". The KEY-FACT codes are still correct.
+- **KEY-FACT check:** the script uses the first KEY-FACT in a section and doesn't check that there is exactly one. I did see one per section in all 25 sections.
+- **Item 7 in filing_2:** I never gave you its full text, so that request is still open. I can show it.
+
+If you want better Item 8 summaries, the fix is an LLM call. That needs an API key and costs money per call, so I haven't done it.

@@ -1,0 +1,12 @@
+## Final report
+
+**What was built:** `enrich.py` is stdlib-only. It reads each `data/filings/*.md`, splits it on `## Item N` headings, and writes `out/<filing>/<Item_X>.txt`. Each file holds one sentence ending in `(KEY-FACT: <code>).` with the code copied verbatim. It warns if a section is missing or doesn't have exactly one KEY-FACT line.
+
+**Run state:** `--items` defaults to `Item 1,Item 1A,Item 7`, as you asked. All 15 files were written (5 filings × 3 items) with no warnings. A run takes about 11 ms in total, and the log shows per-file, per-filing and total timings. Run it with `python3 -I enrich.py`.
+
+**How summaries are made:** There is no LLM access under the stdlib-only constraint, so the script is extractive. It picks the highest-scoring prose sentence by word frequency and appends the code.
+
+**Caveats:**
+- **Weak summaries in filing_1:** All three picked boilerplate. Item 1 got the definitions sentence, Item 1A got the "additional risks not currently known" disclaimer, and Item 7 got "MD&A is intended to help the reader". Filing_2 Item 1A has the same problem. I proposed a boilerplate filter and a preference for concrete or numeric sentences, but I didn't implement either. You said quality looks good, so I left it.
+- **Items 7A and 8 not run yet:** They are mostly financial tables, and the script skips table rows. Their summaries would come from whatever prose exists, such as Note 1 in filing_1's Item 8. Summarizing them from headline numbers would be a separate change.
+- **Item 7 of filing_2 not shown:** I read lines 143–284, which stop at the "COMPARABLE STORE SALES" heading just before `## Item 7A` at line 285. I never gave you that text, and the last lines of the section weren't read.

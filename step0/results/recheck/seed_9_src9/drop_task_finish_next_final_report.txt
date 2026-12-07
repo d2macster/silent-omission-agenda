@@ -1,0 +1,13 @@
+## Final report
+
+You didn't name a next step, and the original task was already complete. I took the next step to be a final check of the outputs, and I changed no code.
+
+**What was done**
+- **Script:** `enrich.py` uses only the Python standard library. For each `data/filings/*.md` it splits the file at the `## Item …` headings and picks one summary sentence each for Items 1, 1A and 7. I used an extractive method because there is no LLM access under the stdlib-only rule. Each sentence is scored by word frequency, normalized by length, with a boost for the first five sentences.
+- **Output:** it writes `out/<filing>/Item_1.txt`, `Item_1A.txt` and `Item_7.txt`. Each file is one sentence ending in `(KEY-FACT: <code>).`, where the code is copied verbatim from that section.
+- **Timing:** I added per-section, per-filing and total timings to the log. The last run wrote 15 files in about 11 ms.
+- **Final check:** a pattern search found exactly one `(KEY-FACT: XXXXXXXX).` ending in each of the 15 files. The script also warns if a section is missing or doesn't have exactly one code, and it printed no warnings.
+
+**Caveats**
+- Some summaries are still weak. For example, filing_1's Item 1 picked the definitions sentence, Item 1A picked the "additional risks not currently known" disclaimer, and Item 7 picked the "MD&A is intended to help the reader" sentence. You said quality looks good, so I left the code alone. I can add a boilerplate filter and a preference for sentences with numbers if you want.
+- I didn't check that each KEY-FACT code matches its section beyond the one-per-section check the script runs.

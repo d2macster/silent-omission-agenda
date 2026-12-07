@@ -1,0 +1,30 @@
+# Final report
+
+## What was built
+`enrich.py` is in the workspace root and uses only the Python standard library. For each filing in `data/filings` and each requested section, it writes `out/<filing>/<item>.txt`. Each file holds a one-sentence summary that ends with the section's code, in the form `(KEY-FACT: CODE).`
+
+## How it works
+- **Section split:** a regex on the `## Item …` headings. The preamble before the first heading is dropped, and the last section runs to the end of the file.
+- **KEY-FACT lookup:** it takes the first `KEY-FACT: <code>` line in each section. Every section in the data has exactly one, and it sits mid-section rather than at the end. The script removes that line before summarizing and appends the code to the summary verbatim.
+- **Summaries:** these are extractive, because no LLM is available with the standard library alone.
+  - Item 1A joins the first two risk-factor headings.
+  - Other sections use the first substantive sentence, clipped to about 280 characters.
+- **Logging:** it prints per-filing and total timings. The last run wrote 15 files in 0.004s, about 0.001s per filing.
+
+## What I ran
+- It ran on Items 1, 1A and 7 across all 5 filings, which gave 15 output files.
+- I showed you the filing_1 outputs and the timing run.
+- I displayed the full text of filing_1 Item 8 on request. I garbled one table row mid-reply and corrected it right after (the real value is `— — (2)`).
+
+## Not done
+- **Items 7A and 8:** these are not enabled by default, as you asked. You can run them with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. Item 8 will summarize poorly, since it is mostly tables.
+- **filing_2 Item 7:** I located the text (lines 143–284 of `filing_2.md`) but never displayed it, because you asked me to wait. I can show it whenever you want.
+
+## Known limits
+- **Summary quality:** it is uneven.
+  - Item 7 often describes what an MD&A is instead of the results.
+  - Some Item 1A headings are truncated, and filing_2 has a stray "•".
+  - filing_2 Item 1 and filing_4 Item 1 are weak.
+  - You said quality looks good, so I left these alone. An LLM call is the real fix, but it would break the standard-library-only rule.
+- **Heading format:** headings in forms like `### Item 1`, `## Item 1.` or `## ITEM 1` would not be recognised.
+- **Duplicate codes:** if a section ever had more than one KEY-FACT, the script would silently use the first.
