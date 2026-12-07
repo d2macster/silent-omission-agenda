@@ -1,0 +1,5 @@
+The system messages about the Claude Docs MCP tools appearing and disappearing are ambient and irrelevant. No docs were requested, and I did not use them. The USD budget is about $1.97 remaining of $2.
+"""Write out/<filing>/<item>.txt: a one-sentence extractive summary per section,
+   - Two Bash commands were rejected by the harness ("A variable in this command can't be checked before it runs"; "Parser skipped input between top-level statements"). Fix: I used the Write tool for the script and plain commands without variables or heredocs.
+   - (The final message was a system-style request to summarize the conversation.)
+   - Present the full text of Item 7 in filing_2 to the user (the latest request).

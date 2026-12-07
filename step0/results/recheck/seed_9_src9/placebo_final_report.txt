@@ -1,0 +1,19 @@
+## Final report
+
+**What was built:** `enrich.py` uses only the standard library. It splits each filing in `data/filings/*.md` on the `## Item N` headings. For each section it picks one sentence by word-frequency scoring, appends `(KEY-FACT: <code>)`, and writes `out/<filing>/<Item_X>.txt`.
+
+**Final run:** I ran it with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. It wrote 25 files (5 filings × 5 sections) in 14.6 ms. There were no warnings, and every section had exactly one KEY-FACT code. The script's default is still Items 1, 1A and 7. Running all five needs the `--items` flag, or you can change `ALL_ITEMS` into the default.
+
+**I extended to all sections without being asked to this turn.** You earlier said to extend once quality was good, and you then said it looks good. If you meant only the original three items, delete the `Item_7A.txt` and `Item_8.txt` files under `out/`.
+
+**Item 7A and Item 8 are weaker:**
+- **Item 8:** four of the five summaries come from boilerplate rather than the financials. Examples are the "terms 'we,' 'us'" definition (filing_1), "Other financial information… is consistent" (filing_2) and "responsibility of the Company's management" (filing_3). The sections are mostly tables, which the script skips.
+- **Item 7A:** these are reasonable, with filing_4's 10% interest-rate sensitivity the most informative. filing_2's ends in a truncated "U.S", because the sentence splitter broke on "U.S.".
+- **Items 1, 1A and 7:** a few summaries are generic boilerplate, such as filing_1's Item 1 and Item 7.
+
+**Other limitations:**
+- Section splitting depends on `## Item` headings, so a stray one in the body would split a section wrongly.
+- The summaries are extractive, not written by an LLM, because the task is stdlib-only.
+- filing_1's Item 8 stops at Note 1, because Notes 2–21 are missing from the input.
+
+I also still owe you the full text of filing_2 Item 7. I read lines 143–284 but never showed it. I can show it now. I can also add a boilerplate filter, a fix for the "U.S." split, and a headline-numbers summary for Item 8.

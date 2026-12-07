@@ -1,0 +1,6 @@
+   - Several Bash calls were rejected with messages such as "A variable in this command can't be checked before it runs" and "Parser skipped input between top-level statements". The rejected calls had `$()`/`$f` variables, a heredoc, or compound `;`/`&&`/pipe commands. I worked around it with simple single commands plus the Write/Edit/Read/Grep tools.
+2. The user asked to run it and show the filing_1 output. The three summaries were weak. Item 1 picked the definitions boilerplate. Item 1A picked a "additional risks not currently known" disclaimer. Item 7 picked a "MD&A is intended to help the reader" sentence. I proposed a boilerplate filter and a preference for concrete sentences (numbers, "X is a…"). I did not implement it.
+   - Extractive summarization, with no LLM because of the stdlib-only rule: sentence candidates are filtered by length (60–300 characters, ending in punctuation), paragraphs under 80 characters or with more than 2 `|` are skipped, and sentences are scored by word frequency normalized by length. The first 5 sentences get a 1.3x boost.
+this to was we our us with which not their these those will may can could such other
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - (A system-generated summarization request followed. It asks for text only and no tool calls.)

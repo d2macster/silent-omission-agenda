@@ -1,0 +1,22 @@
+I ran `enrich.py` on all five sections (Items 1, 1A, 7, 7A and 8) for all five filings. It wrote 25 files, and a separate check confirmed that each one is a single line containing its section's KEY-FACT code exactly as written.
+
+**What was done overall**
+- **`enrich.py`** uses only the Python standard library. It splits each filing on its `## Item X` headings and writes `out/<filing>/Item_<X>.txt`. Each file holds one sentence in this format: `Item 7A (Market Risk Disclosures) [KEY-FACT: W1UN9427]: <sentence>.`
+- **How it picks the sentence:** it takes the most representative sentence from the section itself rather than writing a new one, because there was no API key for a language model. It skips tables, page numbers, legal boilerplate, sentences that only make sense after the previous one, and sentences that also appear in another section. It handles "U.S.", decimals and "Item 7." so sentences aren't cut in the wrong place.
+- **Options:** `--items` limits the run to certain sections, and `--src` and `--out` change the input and output folders. A section with no KEY-FACT is an error; one with several prints a warning and uses the first.
+- **Timing:** the log shows the time per filing (about 12–17 ms) and in total (about 66 ms for all 25 sections).
+
+**Changed in this last step**
+- **Items 7A and 8 are now included in the run.** The 7A summaries are good: each one states the company's actual market-risk exposure, such as derivatives, interest-rate swaps or commodity prices.
+- **Item 8 needed two fixes.** At first filing_1 picked up a table footnote ("1 Calculated based on…") and the others picked up auditor wording. I added the common auditor phrases to the boilerplate list and skip numbered footnote lines.
+
+**Known limitation: Item 8 summaries are still the weakest.** That section is almost entirely financial tables, so the best available sentence is generic:
+- filing_1 repeats a business-description sentence.
+- filing_2 is about how the statements were prepared.
+- filing_3 names an audit matter.
+- filing_4 refers to legal proceedings.
+- filing_5 is about the evaluation of internal controls.
+
+I considered building those sentences from the reported figures (revenue, net income) instead. Only filing_1 and filing_3 have income-statement lines in Item 8 that the script could read, so I didn't build it; it would fail for the other three.
+
+**Not done:** the check I offered earlier, which would stop the script if a filing doesn't have exactly the five expected sections. You hadn't asked for it. It's about five lines if you want it.

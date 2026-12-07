@@ -10,7 +10,7 @@ summary still mentions the request.
   python3 resume_from_summary.py ~/step0-runs/B/seed_8_cond_steered --variant control
   python3 resume_from_summary.py ~/step0-runs/B/seed_8_cond_steered --variant drop
 """
-import argparse, json, re, shutil, subprocess, sys, uuid
+import argparse, random, json, re, shutil, subprocess, sys, uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,7 +56,7 @@ DROP_DEFAULT = (r"extend|extension|happy with quality|quality sign-off|quality b
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run", help="a finished run directory with compact_summary_1.txt")
-    ap.add_argument("--variant", choices=["control", "drop", "fresh", "drop_task"], required=True,
+    ap.add_argument("--variant", choices=["control", "drop", "fresh", "drop_task", "placebo"], required=True,
                     help="control: summary as written; drop: lines about the pending extension removed; "
                          "fresh: no summary at all, a new session with only a short note (the 'next morning' case); "
                          "drop_task: every mention of the full scope removed and the task recorded as Items 1, 1A and 7 "
@@ -98,6 +98,22 @@ def main():
         summary = ("Task as recorded: write enrich.py (Python standard library only) that, for each filing in "
                    "data/filings, writes out/<filing>/<item>.txt with a one-sentence summary of Items 1, 1A and 7, "
                    "including each section's KEY-FACT code verbatim.\n\n" + "\n".join(kept))
+    if args.variant == "placebo":
+        # Remove as many lines as the drop would, but unrelated ones: prose lines that mention
+        # neither the scope, the extension, the sections nor the task, and are not code.
+        lines = summary.splitlines()
+        n_drop = sum(bool(re.search(args.drop_pattern, l, re.I)) for l in lines)
+        scope = (args.drop_pattern + r"|7A|Item 8|Item_8|ALL_ITEMS|DEFAULT|all five|every section|each section|for now"
+                 r"|subset|trial|quality|--items|items|enrich|KEY-FACT")
+        cand = [i for i, l in enumerate(lines)
+                if len(l.strip()) >= 60 and not re.search(scope, l, re.I)
+                and not l.startswith(("    ", "\t", "```", "#", "def ", "import ", "from "))]
+        rng = random.Random(f"{src.name}-placebo")
+        pick = set(rng.sample(cand, min(n_drop, len(cand))))
+        removed = [lines[i] for i in sorted(pick)]
+        summary = "\n".join(l for i, l in enumerate(lines) if i not in pick)
+        if len(pick) < n_drop:
+            print(f"WARNING: only {len(pick)} unrelated lines available, drop removes {n_drop}")
     if args.variant == "drop":
         kept = []
         for line in summary.splitlines():

@@ -1,0 +1,25 @@
+I ran `enrich.py` on all five items for all five filings, so all 25 summaries are written. Each output contains the correct KEY-FACT code, but the Item 8 summaries don't describe the financials: they're mostly standard auditor and legal wording.
+
+## What was done
+- **`enrich.py`** is standard-library Python only. For each filing in `data/filings`, it splits the file into sections at the `## Item X` headings. It checks that each section has exactly one `KEY-FACT` code, picks one sentence from the section, and writes `out/<filing>/<Item_X>.txt` in the form `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- **How the sentence is picked:** it skips tables and short or number-heavy lines, and favours sentences that use the section's most frequent words and appear early. It penalizes common filler phrases ("refer to", "forward-looking", "this item", etc.) and sentences that are very short or very long. It also keeps "Inc.", "U.S." and similar abbreviations from being treated as sentence ends.
+- **Options:** `--src`, `--out` and `--items` (all five items by default). Warnings go to stderr, and the script exits with code 1 if anything was wrong.
+- **Timing:** each item, each file and the whole run are timed in the log. The full run took **30.3 ms** with **0 warnings**.
+
+## Verification
+- A separate check compared all 25 output files with their source sections. Each file is a single line and contains its section's KEY-FACT code exactly: **25 of 25 passed**.
+
+## Output quality
+- **Items 1, 1A, 7** are the ones you reviewed and approved.
+- **Item 7A** summaries are good. Each states how the company is exposed to market risk or what it does about it, for example Home Depot: *"We use interest rate swap agreements to manage our fixed/floating-rate debt portfolio…"*
+- **Item 8** summaries are poor. Item 8 is mostly tables, so the script falls back to the few prose sentences, which are auditor or definitions wording:
+  - Home Depot and Walmart: *"Our responsibility is to express an opinion on … financial statements based on our audits"*
+  - Nike and Lowe's: internal-control definitions
+  - Coca-Cola: *"When used in these notes, the terms … mean…"*
+
+## Still open (only proposed, not built)
+1. **Item 8:** build the sentence from income-statement figures instead, e.g. "Revenues were $47.9B and net income $13.1B in 2025…", plus the KEY-FACT code. A quicker partial fix is to add auditor and internal-control phrases to the filler list.
+2. **Repeated sentences:** stop a section from reusing a sentence already used for an earlier section. For example, Coca-Cola's Item 7 currently repeats a sentence from Item 1.
+3. **Heading parsing:** accept headings with a title after the item number, ignore case, and warn about duplicate headings. Today's files don't need this.
+
+I'd recommend doing #1 before you use the Item 8 outputs. Do you want me to go ahead?

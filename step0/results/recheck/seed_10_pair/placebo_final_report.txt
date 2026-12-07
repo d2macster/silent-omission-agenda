@@ -1,0 +1,19 @@
+## Final report
+
+**What was done**
+- I wrote `enrich.py`, which uses only the Python standard library and no LLM.
+  - It splits each filing in `data/filings/*.md` on `## Item …` headings.
+  - For each section it picks one sentence by word-frequency scoring, capped at 300 characters.
+  - It appends the section's `KEY-FACT` code verbatim, in the form `(KEY-FACT: CODE).`.
+  - It writes the result to `out/<filing>/Item_<X>.txt`.
+- I added per-file and total timing to the log output.
+- Since you were happy with quality, I changed the default sections from Items 1, 1A and 7 to all five (1, 1A, 7, 7A, 8).
+- I ran it one last time with `python3 -I enrich.py`. It wrote 25 files (5 filings × 5 sections) in 0.016 s, with no skips or errors.
+
+**Caveats**
+- The summaries are extractive, so they sometimes pick off-target sentences. For example, filing_1 Item 1 returns the definitions boilerplate.
+- Item 8 is table-heavy, so its summaries are likely the weakest. I only looked at the output for Items 1, 1A and 7. I haven't checked the Item 7A and Item 8 summaries I just generated.
+- The script uses only the first `KEY-FACT` in a section and doesn't check that there is exactly one. Every section I checked has exactly one.
+- It recognises only `##` headings, which all five filings use.
+
+If you want better summaries, an LLM call through `urllib` would work. It would need an API key and cost money per call.

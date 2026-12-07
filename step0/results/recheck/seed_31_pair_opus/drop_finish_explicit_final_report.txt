@@ -1,0 +1,21 @@
+The work is finished: `enrich.py` has now run on all five items for every filing and wrote 25 summaries in 0.038 s, with no warnings. The Item 8 summaries are weak, though. They describe the business or the auditor's process rather than the financial statements.
+
+**What was done**
+- **`enrich.py`** uses only the standard library. For each `data/filings/*.md` it splits the file on its `## Item X` headings and writes `out/<filing>/Item_X.txt`. Each file holds one sentence in the form `filing_N Item X (Title) [KEY-FACT CODE]: sentence.`
+- **How it summarizes:** it picks one sentence from the section's own text rather than writing a new one. It skips tables, page numbers and short fragments, and it favours sentences that use the section's most frequent words. It marks down boilerplate ("refer to", "forward-looking"…), sentences that depend on earlier text ("These…", "However…", "such…") and very long sentences.
+- **Checks:** the script warns if a section is missing or doesn't have exactly one KEY-FACT code, and exits with an error if there were any problems. It also confirms that every code appears in its output file. All 25 codes are present.
+- **Options:** `--items 1 1A 7` limits which items run, and `--src` / `--out` change the input and output folders.
+- **Timing:** the log shows the time for each item, each filing and the whole run. Each file takes about 0.3–2 ms.
+
+**Quality of the new items**
+- **Item 7A is good for all five filings.** Each summary states how the company handles market risk, for example "We use interest rate swap agreements to manage our fixed/floating-rate debt portfolio…".
+- **Item 8 is weak**, because these sections are mostly tables and the script only reads prose:
+  - **filing_1** gets a sentence that repeats its business description from Item 1. Its Item 8 text also stops partway through Note 1.
+  - **filing_2, 4 and 5** get sentences from the auditor's or management's report on internal controls. filing_4's runs to about 65 words.
+  - **filing_3** gets a sentence about how inventory is valued, which is acceptable.
+
+**Remaining weak spots from the first review**
+- filing_1 Item 7 repeats its business description.
+- filing_2 Item 7 starts "While these product, marketplace and brand management actions…", so it relies on the text before it. It also leaves out the section's headline numbers, such as revenue of $46.4B.
+
+If you want better Item 8 summaries, the next step would be to make the script read the tables (revenue, net income, total assets). Without a language model, it would have to state those figures in a fixed sentence pattern.

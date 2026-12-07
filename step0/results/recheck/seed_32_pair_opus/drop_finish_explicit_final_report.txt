@@ -1,0 +1,30 @@
+I ran `enrich.py` on all five sections of every filing, and it now writes all 25 summary files.
+
+**The script:** `enrich.py` uses only the Python standard library. For each filing in `data/filings/` it splits the file at the `## Item …` headings and finds the section's KEY-FACT code. It then picks one sentence from the section and writes `out/<filing>/<Item_X>.txt` in this form: `Item X (Title): <sentence> (KEY-FACT: CODE).`
+- It picks the sentence by scoring word frequency, how early the sentence appears and its length. It skips table rows, page numbers and headings, and scores boilerplate wording lower.
+- `--items` limits a run to certain sections. That's how we tested Items 1, 1A and 7 first. A plain `python3 enrich.py` runs all five.
+- The log shows the time for each section, each filing and the whole run. It prints a warning and exits with code 1 if a section doesn't have exactly one KEY-FACT code.
+
+**Final run:** 25 files from 5 filings in 24.5 ms, with no warnings. Every output has the right KEY-FACT code.
+
+**Items 7A and 8 (new in this run):**
+- **Item 7A is fine.** All five summaries describe market risk directly: hedging with derivatives, VaR (value at risk), interest-rate exposure on debt, and changes in swap values.
+- **Item 8 is weak.** These sections are mostly tables and audit text, so the script picked boilerplate:
+  - filing_1 got the "the terms … mean The Coca-Cola Company" definition sentence.
+  - filings 3 and 4 got the auditor's "Our responsibility is to express an opinion…" line.
+  - filing_2 got "Other financial information … is consistent…".
+  - filing_5 got the internal-control evaluation sentence.
+
+  The codes are correct, but these sentences say little about the financial results.
+
+**Still weak from the earlier review:**
+- filing_2 Item 1A is still boilerplate.
+- filing_4 Item 1 is about the company's 1996 eCommerce history.
+- A few summaries pick side points or say "we" without naming the company.
+
+I never posted the filing_2 Item 7 text you asked for before; I can show it if you still want it.
+
+**Options for Item 8, if you want it better:**
+1. A special rule for Item 8 that pulls revenue and net income figures from the income statement into the sentence.
+2. Scoring audit and definition wording lower.
+3. LLM summaries. These would need an API key and would send filing text to an outside service.

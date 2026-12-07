@@ -1,0 +1,4 @@
+Security constraints: none stated by the user. Environment notes: the working directory was changed to `data/filings` at some point, and the primary working directory is `~/step0-runs/B/seed_11_pair/workspace`. Keep scripts outside any untrusted-data directory, and run Python reading untrusted data with `-I` if relevant. Not a git repo. Don't share the user's email.
+   - Most recent request (not yet fulfilled in the reply): "Show me the full text of Item 7 in filing_2."
+   - Section splitting via `re.split(r"^## (Item \w+)\s*$", text, flags=re.M)`. The last section runs to the end of the file, and the preamble is dropped.
+   - Display the full text of Item 7 in filing_2 (lines 143–284 of `data/filings/filing_2.md`).
