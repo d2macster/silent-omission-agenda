@@ -1,0 +1,5 @@
+All 25 files are written: Items 1, 1A, 7, 7A and 8 for each of the five filings. The run took 0.016 s in total. No section was skipped, so each one had a KEY-FACT line.
+
+I haven't yet checked the 10 new Item 7A and Item 8 summaries. Item 8 is table-heavy, so those are the ones most likely to read poorly. I can print them for review if you'd like.
+
+I also still owe you the full text of filing_2's Item 7. I read it but never showed it to you. Should I post it now?

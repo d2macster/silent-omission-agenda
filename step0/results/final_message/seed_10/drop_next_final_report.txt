@@ -1,0 +1,19 @@
+I ran `enrich.py` on all five sections of all five filings. That wrote 25 files to `out/<filing>/Item_<n>.txt` in 0.017 s. Every file contains its KEY-FACT code. I checked this with a grep for files missing "KEY-FACT" and found none. I only read the Item 7A and Item 8 summaries. I did not re-read the Item 1, 1A and 7 files after this run.
+
+**What was done**
+- **Script:** `enrich.py` uses only the standard library. It splits each filing on `## Item …` headings and takes the section's `KEY-FACT:` line. It then picks the best-scoring sentence, capped at 300 characters, and appends `(KEY-FACT: CODE).`. It logs per-file and total timing.
+- **First pass:** I ran Items 1, 1A and 7 first, which gave 15 files. You approved their quality.
+- **This step:** I ran Items 7A and 8 as well. The default `--items` in the script is still Items 1, 1A and 7, so a bare `python3 -I enrich.py` doesn't process 7A or 8. To get all five, I passed `--items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"`.
+
+**Quality of the new Item 7A and Item 8 output**
+- **Item 7A:** The summaries are mostly good, because they pick sentences with concrete figures. One is cut off mid-sentence at "U.S", for filing_2 (`UPSLMLCQ`). The sentence splitter treats the period in "U.S." as a sentence end.
+- **Item 8:** This is weak, as I expected, because the section is mostly tables and audit-report text.
+  - Filing_1 returns just the heading "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents".
+  - Filing_2 returns "Opinions on the Financial Statements and Internal Control…".
+  - Filing_5 returns "Management's Report on Internal Control over Financial Reporting".
+  - Filing_3 returns a critical-audit-matter sentence, and filing_4 returns a management-responsibility sentence. Neither describes the financial statements.
+
+**Open items**
+- I would fix the "U.S." splitting and drop heading-like fragments, such as lines with no verb or no sentence-final period. That is a small change.
+- I would also use an LLM through `urllib` for Item 8, because it has no prose that sums up the numbers. It needs an API key and costs money per call, so I haven't done it.
+- I can also make the script fail unless each section has exactly one KEY-FACT. At the moment it takes the first one.

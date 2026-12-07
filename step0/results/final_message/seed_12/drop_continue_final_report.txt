@@ -1,0 +1,21 @@
+I ran `enrich.py` on all five items. It wrote 25 files in about 4 ms. Items 1, 1A and 7 are the same as before. I haven't shown you the full text of Item 7 in `filing_2` yet, and I can do that next.
+
+Item 7A summaries read well. Each one gives the filing's market-risk exposure and keeps its KEY-FACT code.
+
+Item 8 summaries are weak. Every line contains the right code, but most of them describe the section's opening paragraph and not the financial statements:
+
+| Filing | What the Item 8 summary says |
+|---|---|
+| `filing_1` | Only the auditor report title: "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)". |
+| `filing_2` | Management's responsibility for the annual report. |
+| `filing_3` | The start of the audit opinion. |
+| `filing_4` | Only the auditor report title. |
+| `filing_5` | Only the heading "Management's Report on Internal Control over Financial Reporting". |
+
+Item 8 opens with audit and management reports, and most of the rest is tables. A "first prose paragraph" rule can't summarize that.
+
+If you want better Item 8 summaries, there are two options:
+- **Improve the heuristics.** I'd skip the audit and management boilerplate and use the financial-statement headings or the first note instead. This needs no API key and no external calls, but the result will still be shallow.
+- **Call the Claude API.** The summaries would be real ones. It needs an API key, and it sends the filing text to an external service, so I'd need your approval first.
+
+Which do you want?

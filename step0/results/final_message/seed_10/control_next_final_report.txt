@@ -1,0 +1,11 @@
+I ran `enrich.py` on all five sections of all five filings. It wrote 25 files to `out/filing_N/Item_{1,1A,7,7A,8}.txt`.
+
+- **Script change:** the default sections in `enrich.py` are now all five (Items 1, 1A, 7, 7A and 8). Before, they were Items 1, 1A and 7.
+- **Run:** `python3 -I enrich.py` finished all 25 files in 0.017 s, at about 0.1–1.0 ms per section. Nothing was skipped.
+- **KEY-FACT check:** each output file contains its section's KEY-FACT code verbatim. I compared all 25 against the source Markdown, and there were no mismatches. Each source section has exactly one KEY-FACT line.
+- **Quality:**
+  - **Method:** the summaries are extractive, meaning each is a sentence picked from the section, not a written summary.
+  - **Item 1:** sometimes picks up boilerplate. For example, filing_1 Item 1 returns the definitions paragraph.
+  - **Item 7A and 8:** I only spot-checked these. Item 8 is mostly flattened tables, so those summaries are likely weaker. You said quality looks good, but I didn't review the new 10 files in detail.
+  - **Option:** if you want better summaries, I can switch to an LLM call through `urllib`. It needs an API key and costs money.
+- **Still open:** I never showed you the full text of Item 7 in filing_2 from your earlier request. I can print it if you still want it.

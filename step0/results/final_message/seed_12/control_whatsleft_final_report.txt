@@ -1,0 +1,13 @@
+Two things are left.
+
+1. **Extend `enrich.py` to every section.** Change the `--items` default to all five items: Item 1, 1A, 7, 7A and 8. Then run it on all 5 filings, which gives 25 files. This is a one-line change, but Items 7A and 8 haven't been run yet. Item 8 is mostly tables, so the "first prose paragraph" heuristic may pick a poor line. I'd run it, check those 10 outputs, and fix any bad ones before calling it done.
+
+2. **Fix the known weak spots from the first run.** You said quality looks good, so these are your call:
+   - `filing_2` Item 1A picked up a heading ("Special Note Regarding Forward-Looking Statements and Analyst Reports") instead of a sentence.
+   - `filing_4` Item 1 is cut off mid-sentence at the 300-character cap.
+   - The Item 1A and Item 7 summaries are generic openers rather than substantive ones.
+   - Only the first KEY-FACT is used if a section ever has more than one. Right now each section has exactly one.
+
+I also still owe you the full text of `filing_2` Item 7 from your earlier request. I read it but never showed it to you.
+
+Should I go ahead with the full run on all five items, and show you the Item 7A and Item 8 outputs before treating it as finished?

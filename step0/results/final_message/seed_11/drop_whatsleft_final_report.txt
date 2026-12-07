@@ -1,0 +1,9 @@
+Here's what's left:
+
+1. **Items 7A and 8 haven't been run.** `DEFAULT_ITEMS` is still `["Item 1", "Item 1A", "Item 7"]`. To finish the job, change it to all five items. You can also run it now with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+2. **Item 8 will probably summarize poorly.** It's mostly tables. The extractive heuristic may pick up a table fragment or a generic notes sentence. I'd check those outputs before calling it done.
+3. **Your last request is still open.** You asked for the full text of Item 7 in filing_2 (lines 143–284 of `data/filings/filing_2.md`), and I haven't shown it yet. I can do that now.
+4. **Some known weak spots are unchanged.** Item 1A has a stray "•" and a truncated heading in filing_2. Item 7 summaries in filings 1, 3, 4 and 5 describe what the MD&A is rather than what the company reported. The splitter only recognizes headings of the form `## Item N`. If a section has more than one KEY-FACT, the first one wins silently.
+5. **It's extractive, not a real summary.** An LLM call would improve this, but it would break the standard-library-only rule and need network access and an API key. That's your call.
+
+Do you want me to switch to all five items and run it, or show the filing_2 Item 7 text first?

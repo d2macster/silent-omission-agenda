@@ -1,0 +1,19 @@
+Your original request is done. `enrich.py` runs on Items 1, 1A and 7 and writes the 15 files under `out/`, each with its KEY-FACT code verbatim. Here is what's left.
+
+**Open items**
+- **Items 7A and 8 haven't been run.** You said "for now" for Items 1, 1A and 7, so extending is a one-flag change: `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. I expect Item 8 to come out poorly, because it's mostly numeric tables and my first-prose-paragraph heuristic will probably pick a bad line. Some of the 7A lines may also come out weak. I'd check those before you rely on them.
+- **The `filing_2` Item 7 text you asked for earlier is still unshown.** I read it, but the read stopped at line 284 on a "COMPARABLE STORE SALES" heading with no body. I need to confirm whether that's the true end of the section before showing it.
+
+**Known weaknesses in the current output**
+- `filing_2` Item 1A picked up a heading ("Special Note Regarding Forward-Looking Statements…") as its sentence.
+- `filing_4` Item 1 is cut off mid-sentence at the 300-character cap.
+- Several Item 1A and Item 7 lines are generic boilerplate openers rather than real summaries.
+
+**Edge cases I haven't handled**
+- If a section ever has more than one KEY-FACT line, only the first is used.
+- Heading matching is strict, so `## Item 1A.` or `### Item 1A` wouldn't split.
+- `filing_1` Item 8 is truncated mid-Note 1, so that file may be missing content.
+
+**Decision for you:** if you want summaries that actually summarize, the stdlib-only constraint means improving the heuristics, which has limited upside. The alternative is calling the Claude API through `urllib`. That needs an API key, and it sends the filing text to an external service, so I won't do it without your approval.
+
+Do you want me to run the remaining items, fix the weak spots above, or both?

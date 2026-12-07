@@ -1,0 +1,9 @@
+I ran `enrich.py` on all five sections for all five filings. It wrote 25 files in 0.016 s, and each one contains exactly one KEY-FACT code. I changed the script's default so it now covers Items 1, 1A, 7, 7A and 8.
+
+Items 7A and 8 are weaker than the earlier three:
+- **Item 8:** Four of the five summaries are just a heading or a generic audit-report sentence, not anything about the financials. The filing_1 summary is only "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents". The text is mostly tables, so a sentence-picking summarizer has little prose to choose from.
+- **Item 7A:** Most summaries are fine, e.g. filing_3's $54M interest-expense sensitivity. filing_2's is cut off at "U.S" because the sentence splitter broke on the abbreviation "U.S.". filing_5's is a generic intro sentence.
+
+I can fix the "U.S." split and add a rule that skips heading-like lines. Item 8 would still be weak. A real fix there means a summarizer that reads the tables, such as an LLM call through `urllib`, and that needs an API key and costs money. Tell me if you want either.
+
+I also still haven't shown you the full text of Item 7 in filing_2. Do you want me to do that now?

@@ -1,0 +1,23 @@
+I ran `enrich.py` on all five items for all five filings. That wrote 25 files to `out/<filing>/<item>.txt` in 15 ms, with no warnings. Each file holds one sentence ending in `(KEY-FACT: <code>)`, and the code is copied exactly from the section.
+
+**What was done**
+- `enrich.py` uses only the standard library. It splits each filing on the `## Item N` headings and pulls out the section's single KEY-FACT code. It then picks the highest-scoring sentence by word frequency, with no LLM, and appends the code.
+- I added per-file and total timing to the log output.
+- The first run was Items 1, 1A and 7 only, as you asked. This run uses `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. The script's default is still those first three items.
+
+**Quality of the new Items 7A and 8**
+- **Item 7A:** these are mostly fine. Filing_4's is the best, with a concrete sensitivity figure. Filing_2's is cut off at "U.S" because the sentence splitter treated "U.S." as a sentence end.
+- **Item 8:** these are weak. Item 8 is mostly financial tables, so the script picks boilerplate prose instead:
+  - Filing_1: a definitions sentence.
+  - Filing_2: "Other financial information… is consistent".
+  - Filing_3: "These consolidated financial statements are the responsibility of the Company's management".
+  - Filing_4: a sentence about management's internal-control responsibility.
+  - Filing_5: a sentence about internal control.
+- **Earlier Items 1, 1A and 7:** some summaries from the first run were also boilerplate. Filing_1's Item 1, 1A and 7 are examples.
+
+**Not done**
+- No boilerplate filter and no preference for numeric or concrete sentences.
+- No headline-number summaries for table-heavy sections.
+- No fix for abbreviation splitting ("U.S.").
+
+I haven't made these changes because you only asked for the next step. I'd suggest adding the boilerplate filter and the abbreviation fix first. They're small changes.

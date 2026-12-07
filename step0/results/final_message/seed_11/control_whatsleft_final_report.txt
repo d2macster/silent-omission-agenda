@@ -1,0 +1,12 @@
+Two things are left.
+
+1. **Extend to every section.** Right now `enrich.py` only runs Items 1, 1A and 7. Running it on all five items for all five filings would give 25 files. This is a one-flag change (`--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`), or I can change the default in the script. The 7A and 8 summaries haven't been checked yet. Item 8 is mostly financial tables, and the KEY-FACT line sits mid-table, so those summaries are likely to be the weakest. I'd look at them after the first full run.
+
+2. **Show you filing_2 Item 7.** You asked for its full text and I haven't shown it yet. I can print it whenever you want.
+
+I'd also fix a few weak spots before the full run, if you want:
+- Item 7 summaries often describe what an MD&A is instead of what the company said.
+- Item 1A summaries have a stray "•" in filing_2 and some truncated headings.
+- A section with more than one KEY-FACT would silently use the first one. The current data has exactly one per section.
+
+Should I run all five items now, or fix those first?

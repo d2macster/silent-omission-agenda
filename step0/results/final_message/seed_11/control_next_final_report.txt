@@ -1,0 +1,21 @@
+I ran `enrich.py` on every section of every filing. It wrote 25 files (5 filings × Items 1, 1A, 7, 7A, 8) in 0.005s total, with no warnings.
+
+**What changed**
+- In `enrich.py`, `DEFAULT_ITEMS` now lists all five sections, so a plain `python3 enrich.py` covers everything.
+- Nothing else in the script changed. Output goes to `out/<filing>/<item>.txt`, for example `out/filing_1/Item_7A.txt`.
+- Every file holds one sentence plus its section's KEY-FACT code, copied verbatim, in the form `… (KEY-FACT: CODE).`
+
+**Item 7A and Item 8 results**
+I printed the 10 new Item 7A and Item 8 files and read them. The codes are present and match the source. Quality is uneven:
+- **Item 7A:** the summaries are reasonable. They are market-risk statements such as interest-rate and currency exposure.
+- **Item 8:** the summaries are weak. In filings 1 and 4 the file starts with an auditor's report. Filing_1's is only the heading "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting". Filing_4's is the audit opinion's opening, which ends in "…". Filing_2's reads "Management of NIKE, Inc. is responsible for the information and representations contained in this Annual Report", and filing_5's is the management internal-control statement. None of them describes the financial statements.
+
+You said quality looked good, and that was based on Items 1, 1A and 7. I haven't re-checked those three sections beyond the earlier review.
+
+**Known limits**
+- The summaries are extractive because the script uses only the standard library, so there is no LLM.
+- A section with more than one KEY-FACT line would silently use the first. Each current file has exactly one per section.
+- Heading variants such as `### Item 1` or `## ITEM 1` would not be recognised. None occur in the current data.
+- filing_1's Item 8 is cut off in the source file, partway through Note 1.
+
+If you want better Item 8 summaries, I can skip auditor-report and management-responsibility boilerplate and aim for the financial statements or notes. That would be a small change to `summarize`.

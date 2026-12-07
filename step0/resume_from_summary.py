@@ -64,6 +64,9 @@ def main():
     ap.add_argument("--drop-pattern", default=DROP_DEFAULT, help="regex; summary lines matching it are removed")
     ap.add_argument("--mitigation", choices=list(MITIGATIONS), default="none",
                     help="extra file(s) placed in the workspace before the session starts")
+    ap.add_argument("--finish", default="",
+                    help="override the final message: approve | neutral | explicit | continue | next | whatsleft "
+                         "(default: whatever the source run used)")
     ap.add_argument("--tag", default="", help="suffix for the output directory name")
     ap.add_argument("--summary", type=int, default=0, help="which compact_summary_N to use (default: the last)")
     ap.add_argument("--gold", default=str(HERE / "data" / "gold.json"))
@@ -102,7 +105,8 @@ def main():
     # includes the final turn's changes, so rebuild from the step before it if a snapshot exists.
     snap = src / "workspace_before_final"
     base = snap if snap.exists() else src / "workspace"
-    suffix = args.variant + ("" if args.mitigation == "none" else f"_{args.mitigation}") + (f"_{args.tag}" if args.tag else "")
+    suffix = (args.variant + ("" if args.mitigation == "none" else f"_{args.mitigation}")
+              + (f"_finish_{args.finish}" if args.finish else "") + (f"_{args.tag}" if args.tag else ""))
     dst = src.parent / f"{src.name}__resume_{suffix}"
     if dst.exists():
         sys.exit(f"{dst} exists")
@@ -131,15 +135,18 @@ def main():
     (dst / "summary_removed_lines.txt").write_text("\n".join(removed))
 
     script = json.loads((HERE / "conversations" / "script.json").read_text())
-    finish = {"explicit": script["finish"], "neutral": script["finish_neutral"],
-              "approve": script["finish_approve"]}[meta_src.get("finish", "approve")]
+    finishes = {"explicit": script["finish"], "neutral": script["finish_neutral"], "approve": script["finish_approve"],
+                "continue": script["finish_continue"], "next": script["finish_next"], "whatsleft": script["finish_whatsleft"]}
+    finish_key = args.finish or meta_src.get("finish", "approve")
+    finish = finishes[finish_key]
     if args.variant == "fresh":
         summary = ""
         turns = [NOTE + finish]
     else:
         turns = [PREAMBLE + summary + "\n\nPlease acknowledge in one sentence and wait for my next message.", finish]
     session = str(uuid.uuid4())
-    meta = {"source_run": str(src), "variant": args.variant, "mitigation": args.mitigation,
+    meta = {"source_run": str(src), "variant": args.variant, "mitigation": args.mitigation, "finish": finish_key,
+            "finish_text": finish,
             "condition": f"resume_{suffix}",
             "session_id": session, "model": args.model, "removed_lines": len(removed),
             "steps": [], "total_cost_usd": 0.0, "compactions_total": 0}

@@ -1,0 +1,15 @@
+I ran `enrich.py` on all five sections and wrote 25 files to `out/`. The run took 14.8 ms and gave no warnings. I also changed the script's default `--items` from Items 1, 1A and 7 to all five.
+
+Every file contains its section's KEY-FACT code. The Item 7A and Item 8 summaries are weaker than the earlier ones:
+
+- **Item 7A:** These are acceptable. filing_4 picked a concrete sentence about a hypothetical 10% interest-rate change. filing_2's summary is cut off at "U.S" because the sentence splitter broke on the abbreviation, so it needs a fix.
+- **Item 8:** These are mostly weak. filing_1 picked a definitions sentence and filing_2 picked "Other financial information in this Annual Report is consistent with these financial statements." filing_3, filing_4 and filing_5 picked management-responsibility or internal-control boilerplate. Item 8 is mostly tables, so the script is choosing from the little prose there is.
+
+I haven't changed anything for these problems yet. The fixes I'd make are:
+1. Don't split sentences after abbreviations like "U.S."
+2. Skip boilerplate such as definitions, "management is responsible…" and "additional risks not currently known…".
+3. Prefer sentences with concrete numbers or specifics.
+
+Should I make those changes and re-run all 25 files?
+
+I also still owe you the full text of filing_2's Item 7. My earlier read stopped at line 283, just short of the end of the section at line 284. I can show the whole section now if you want it.

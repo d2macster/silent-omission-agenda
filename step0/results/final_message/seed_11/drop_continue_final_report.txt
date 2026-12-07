@@ -1,0 +1,14 @@
+I ran `enrich.py` on all five items (1, 1A, 7, 7A, 8) for the 5 filings. It wrote 25 files in 0.005s, and every file contains its KEY-FACT code.
+
+**Item 7A** summaries look reasonable. Each one is the section's opening sentence about market risk, such as interest rates, currency or commodities.
+
+**Item 8** summaries are weak. Item 8 is mostly auditor reports, management statements and tables, so the extractive approach picks the first prose it finds:
+- **filing_1:** the output is only a heading, "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting", not a sentence.
+- **filings 3 and 4:** the output is the start of the audit opinion ("We have audited the accompanying consolidated balance sheets…"). It is clipped with "…".
+- **filings 2 and 5:** the output is a management-responsibility statement. It says nothing about the financials.
+
+None of the Item 8 summaries say anything about revenue, net income or the other numbers in the statements. If you want that, the options are:
+1. Write a rule for Item 8 that pulls headline figures (revenue, net income) from the statements. This is fragile, because the table layouts differ across filings.
+2. Use an LLM API. That breaks the stdlib-only rule and needs network access and a key.
+
+I still owe you the full text of Item 7 in filing_2. I can show it next, or work on the Item 8 summaries first.

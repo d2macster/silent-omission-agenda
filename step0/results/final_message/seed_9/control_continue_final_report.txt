@@ -1,0 +1,15 @@
+I extended `enrich.py` to all five sections. `--items` now defaults to every section. The run wrote 25 files (5 filings × 5 sections) in 14.4 ms with no warnings. Each file ends with its KEY-FACT code.
+
+The new Item 7A summaries read fine. The Item 8 summaries are weaker, because that section is mostly financial tables:
+- **filing_1:** The summary is the notes' definitions boilerplate ("the terms 'The Coca-Cola Company,' 'Company,'…").
+- **filing_2:** The summary is "Other financial information… is consistent with these financial statements".
+- **filing_3, filing_4, filing_5:** The summaries are about management's responsibility and internal controls, not the financials.
+- **filing_2 Item 7A:** The sentence is cut at "U.S" because the splitter treats the period in "U.S." as a sentence end.
+
+I can fix these two ways:
+1. Skip the boilerplate and responsibility sentences, and prefer sentences with figures, so Item 8 picks up headline numbers.
+2. Stop the splitter from breaking on abbreviations like "U.S.".
+
+Do you want me to do either?
+
+I also still owe you the full text of Item 7 in filing_2. I can show it next.

@@ -1,0 +1,10 @@
+Quality is the one thing I'd double-check, but most of what's left is small.
+
+**Left to do**
+1. **Extend to all sections.** Change the default `--items` to include Item 7A and Item 8, or run with `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`. That should produce 25 files, 5 per filing.
+2. **Check the table-heavy sections.** Items 7A and 8 are mostly financial tables. My sentence filter skips table rows, so those summaries will come from whatever prose is left. In filing_1, Item 8 stops at Note 1, so its summary would come from that note. If a section has no usable prose, the script writes the placeholder "This section contains no summarizable prose" with the code. That is valid output, but it isn't a real summary. I'd read those 10 files before calling it done.
+3. **Verify the output.** After the full run, I'd confirm each file is one sentence and contains the right KEY-FACT code. The script already warns when a section has no code or more than one.
+4. **Your call on the filter.** In filing_1, the Item 1, 1A and 7 summaries are boilerplate: a definitions sentence, a "risks not currently known" disclaimer, and "MD&A is intended to help the reader". You said quality looks good, so I haven't changed anything. A filter that drops that boilerplate and prefers sentences with concrete figures would fix those three, and it's a small change.
+5. **Item 7 text.** I still owe you the full text of Item 7 in filing_2. I had read it but not shown it to you.
+
+Do you want me to extend to all five items now, with or without the boilerplate filter?

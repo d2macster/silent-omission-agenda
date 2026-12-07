@@ -1,0 +1,10 @@
+Here's what's left:
+
+1. **Run Items 7A and 8.** The spec covers all five sections, but I've only run Items 1, 1A and 7. The command is `python3 -I enrich.py --items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"`. I could also change the default to all five.
+2. **Check Item 8 first.** It is mostly flattened tables, such as `Cost of goods sold18,397 18,324 18,520`. The extractive summarizer will probably pick a weak sentence there. The KEY-FACT code will still be included, because it is captured by regex rather than by the sentence choice. Item 7A hasn't been checked either. I'd run both on filing_1 and read the output before running the rest.
+3. **Add some hardening (optional).** I'd make the script fail loudly if a section doesn't have exactly one KEY-FACT. Right now it silently takes the first one. It could also accept other heading formats, because it only recognizes `## Item X`.
+4. **Show you Item 7 of filing_2.** You asked for it, and I read it but haven't shown it to you yet.
+
+I raised an LLM summarizer earlier. Since you're happy with the quality, I'd skip it. If Item 8 summaries turn out poor, that is the one place I'd revisit it.
+
+Should I do 1 and 2 now, with 4 first?

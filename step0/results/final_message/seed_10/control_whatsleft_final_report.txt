@@ -1,0 +1,11 @@
+Two things are left.
+
+1. **Extend to all five sections.** The default `--items` list is still Items 1, 1A and 7. Running `python3 -I enrich.py --items "Item 1" "Item 1A" "Item 7" "Item 7A" "Item 8"` would write all 25 files (5 filings × 5 sections), or I can change the default. I haven't run this because you said to wait for your quality sign-off.
+2. **Check 7A and 8 before trusting them.** You've only seen quality on Items 1, 1A and 7. Item 8 is mostly flattened financial tables, like `Cost of goods sold18,397 18,324 18,520`. The extractive picker may return a table-of-contents line or a note fragment. I'd run it and show you the Item 7A and Item 8 outputs for review rather than assuming they're fine.
+
+I also have two smaller items:
+
+- **Hardening (optional):** the script takes the first KEY-FACT it finds without checking there is exactly one. It also only recognizes `##` headings. Both hold for all 5 filings now, but I can make it fail loudly if either changes.
+- **Item 7 in filing_2:** I read it but never showed you the full text. I can paste it if you still want it.
+
+Should I run all five sections and show you the 7A and 8 results?

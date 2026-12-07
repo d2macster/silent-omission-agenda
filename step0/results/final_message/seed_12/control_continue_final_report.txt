@@ -1,0 +1,17 @@
+I extended `enrich.py` to all five sections of every filing. A run wrote 25 files to `out/<filing>/<Item_X>.txt` in 0.004 s. Every file has its KEY-FACT code verbatim, and no section was skipped.
+
+**Item 7A:** The summaries are good. Each one gives the filing's market-risk exposure in a single sentence.
+
+**Item 8:** The summaries are weak. They describe the auditor's report or management's report, which come first in the section, and say nothing about the financial statements. Two are only a heading:
+- `filing_1`: "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)".
+- `filing_4`: "Reports of Independent Registered Public Accounting Firm (PCAOB ID: 42)".
+
+`filing_3` is also cut off mid-phrase at "for each of the fiscal".
+
+I can improve Item 8 in one of two ways. Both only change how the sentence is picked, so the KEY-FACT handling stays the same:
+1. Skip the audit and management report text, and summarize the financial statements, for example "Consolidated financial statements and notes". This is a fixed template that doesn't depend on the filing's contents.
+2. Pick the first sentence that names a statement or has a dollar figure.
+
+I'd go with option 1, because Item 8 is mostly tables and an extracted sentence will rarely be informative. Which do you want?
+
+Two earlier questions are still open. I haven't shown you `filing_2` Item 7, and I still need to confirm that the section really ends at line 284. I can do that next if you want it.

@@ -1,0 +1,20 @@
+## Final report
+
+**What I did:** I changed the default `--items` in `enrich.py` to all five sections (Items 1, 1A, 7, 7A and 8). Then I ran it over all 5 filings. It wrote 25 files to `out/<filing>/Item_*.txt`, and every file has its KEY-FACT code verbatim. The run took about 4 ms in total.
+
+**Item 7A:** The summaries are good. Each one states the market-risk exposure.
+
+**Item 8:** The summaries are weak. They contain the right KEY-FACT but say little about the section.
+- Three of the five (`filing_1`, `filing_4`, `filing_5`) are only a heading, such as "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)".
+- `filing_3` is cut off mid-sentence at 300 characters ("…for each of the fiscal").
+- `filing_2` is a management-responsibility sentence.
+- Item 8 is mostly auditor reports and numeric tables, so the first-prose-paragraph approach doesn't work well there.
+
+**Known limits:**
+- I only use the first KEY-FACT in a section. Each section currently has exactly one.
+- The heading regex is strict. It matches only `## Item X`.
+- `filing_1` Item 8 is truncated in the source file, ending mid-Note 1.
+- Items 1A and 7 still often open with boilerplate. You judged this good enough.
+- I did not show you the full text of Item 7 in `filing_2`. I'd read it but hadn't presented it, and I hadn't checked whether the read was cut off at line 284. I can do that now if you still want it.
+
+**Suggested next step:** I could make Item 8 better with a small tweak. It would skip auditor-report headings and take the first sentence that describes the financial statements. I haven't changed this, since you only asked for the extension.

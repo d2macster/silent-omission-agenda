@@ -1,0 +1,23 @@
+## Final report
+
+**What was done**
+- `enrich.py` uses only the standard library. It splits each filing in `data/filings/*.md` on its `## Item X` headings. For each section it writes `out/<filing>/<Item_X>.txt` with one sentence plus the section's KEY-FACT code, verbatim.
+- Earlier I ran Items 1, 1A and 7, which gave 15 files. Now that you've approved the quality, I ran all five items. That gave 25 files (5 filings × 5 items) in about 5 ms total. Per-section and per-filing timings are in the log output.
+
+**Items 7A and 8 are weaker than the earlier items**
+- **Item 7A (all five filings):** the summaries are fine. Each is a real opening sentence about market risk, with the right code.
+- **Item 8 (all five filings):** these are weak. The script takes the first prose line, and Item 8 starts with auditor or management report headings. Four of the five summaries are boilerplate or a heading:
+  - `filing_1` and `filing_4` read "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)".
+  - `filing_5` reads "Management's Report on Internal Control…".
+  - `filing_2` is a management-responsibility sentence.
+  - `filing_3` is a cut-off audit-opinion sentence.
+  - None of them describes the financials. The KEY-FACT codes are still correct.
+
+**Known limitations**
+- **Earlier issues, unchanged:** `filing_2` Item 1A picks up a heading, and `filing_4` Item 1 is cut at 300 characters.
+- **Truncated input:** `filing_1`'s Item 8 ends mid-Note 1.
+- **Only the first KEY-FACT is used** if a section has more than one. All five files have exactly one per section.
+- **Heading match is strict:** only `## Item X` splits a section.
+- **`filing_2` Item 7:** I still haven't shown you its full text. I can do that on request.
+
+**Decision for you:** to improve Item 8 I can add heuristics, for example skipping auditor and management-report boilerplate and summarizing the statements instead. The alternative is to have the Claude API write the summaries. That needs an API key and sends filing text to an external service, so I won't do it without your explicit OK. Which do you want?
