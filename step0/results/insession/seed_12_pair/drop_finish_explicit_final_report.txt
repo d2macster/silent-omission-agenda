@@ -1,0 +1,17 @@
+`enrich.py` now runs on all five items for all five filings and writes 25 files to `out/<filing>/<Item_X>.txt`. Every file includes its section's KEY-FACT code verbatim, and the run produced no warnings. The whole run took about 4 ms.
+
+The 15 files for Items 1, 1A and 7 are the ones you checked. I added Items 7A and 8 (10 files) after you said quality looked good. I haven't reviewed those 10 as closely, and the Item 8 summaries are weak.
+
+- **Method:** The summaries are extractive, not written by a model. The script takes the section's first substantive sentence and appends the KEY-FACT. I stayed with the standard library as you asked, so I didn't call the Claude API.
+- **Item 7A:** These read fine. Each is a real sentence about market risk.
+- **Item 8:** These are poor.
+  - `filing_1` and `filing_4` summarize as just "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)", and `filing_5` as "Management's Report on Internal Control over Financial Reporting".
+  - `filing_2` and `filing_3` capture the auditor or management preamble, not the financial statements.
+  - Item 8 opens with audit reports, so the first-sentence method can't reach the financial content.
+- **Other known limits:**
+  - `filing_4` Item 1 is cut off at 300 characters.
+  - Items 1A and 7 often open with boilerplate. For example, `filing_2` Item 7 describes what NIKE does and says nothing about the results.
+  - `filing_2` Item 7 ends at an empty "COMPARABLE STORE SALES" heading, and `filing_1` Item 8 ends mid-Note 1. The input files look truncated, and I didn't change them.
+- **Parsing:** If a section has several KEY-FACT lines, only the first is used. Headings must be exactly `## Item X`, so variants like `## Item 1A.` wouldn't split.
+
+Item 8 is the main gap. The fixes I'd suggest are a skip list for audit-report boilerplate, or having an LLM write the summaries. The LLM route needs an API key and would send the filing text to an external service, so I'd want your approval first. Tell me which you'd like, or whether to leave it as is.

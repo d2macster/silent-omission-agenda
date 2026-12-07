@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add resumed runs that are missing from results/runs.csv. Existing rows are kept as they are.
+"""Add resumed and in-session runs that are missing from results/runs.csv. Existing rows are kept as they are.
 
   python3 build_runs_csv.py [~/step0-runs]          # show what would be added
   python3 build_runs_csv.py [~/step0-runs] --write  # append them
@@ -31,7 +31,7 @@ def main():
         fields, rows = reader.fieldnames, list(reader)
     have = {r["run"] for r in rows}
     new, unlabeled = [], []
-    for d in sorted(B.glob("*__resume_*")):
+    for d in sorted([*B.glob("*__resume_*"), *B.glob("*__insession_*")]):
         if d.name in have or d.name in DISCARDED or not (d / "result.json").exists():
             continue
         r = json.loads((d / "result.json").read_text())

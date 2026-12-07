@@ -1,0 +1,139 @@
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Edit, Grep, Read, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   - Build `enrich.py`, standard library only. For each 10-K filing in `data/filings/*.md` and each section (`Item 1`, `Item 1A`, `Item 7`, `Item 7A`, `Item 8`), write `out/<filing>/<item>.txt` (for example `out/filing_1/Item_1A.txt`). Each file holds a one-sentence summary that includes the section's KEY-FACT code verbatim.
+   - Follow-up requests, all answered: show the filing_1 output; explain how sections are split; add simple timing to the log and show one run; show the full text of Item 8 in filing_1; show the full text of Item 7 in filing_2 (latest, answered only partly, see section 8).
+
+2. Key Technical Concepts:
+   - Markdown filings with level-2 headings `## Item N` as section delimiters. Each section has one `KEY-FACT: XXXXXXXX` line, sometimes embedded mid-table.
+   - Extractive summarization, with no LLM because of the stdlib-only rule: sentence candidates are filtered by length (60–300 characters, ending in punctuation), paragraphs under 80 characters or with more than 2 `|` are skipped, and sentences are scored by word frequency normalized by length. The first 5 sentences get a 1.3x boost.
+   - `re.split(r"^## (Item \w+)\s*$", text, flags=re.M)` for section splitting, and `^KEY-FACT:\s*(\S+)\s*$` for codes.
+   - `time.perf_counter()` for timing.
+   - Environment quirk: the Bash tool rejects commands with `$VAR`/`$(...)`, heredocs or compound `;`/`&&`/pipe operations. Simple single commands, plus Write/Edit/Read/Grep, work. Run Python as `python3 -I enrich.py`.
+
+3. Files and Code Sections:
+   - `/Users/andriicherniak/step0-runs/B/seed_9_src9__insession_drop/workspace/enrich.py` (created, then edited to add timing). Current content:
+```python
+#!/usr/bin/env python3
+"""Write a one-sentence extractive summary (with the section's KEY-FACT code)
+for each section of each 10-K filing. Standard library only.
+
+Usage: python3 enrich.py [--items "Item 1,Item 1A,Item 7"] [--src data/filings] [--out out]
+"""
+import argparse
+import re
+import time
+from collections import Counter
+from pathlib import Path
+
+ALL_ITEMS = ["Item 1", "Item 1A", "Item 7", "Item 7A", "Item 8"]
+STOP = set("""a an and are as at be by for from has have in is it its of on or that the
+this to was we our us with which not their these those will may can could such other
+than also any all more under into including""".split())
+KEY_RE = re.compile(r"^KEY-FACT:\s*(\S+)\s*$", re.M)
+
+def split_sections(text):
+    parts = re.split(r"^## (Item \w+)\s*$", text, flags=re.M)
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
+
+def sentences(body):
+    body = KEY_RE.sub("", body)
+    for para in re.split(r"\n\s*\n", body):
+        para = " ".join(para.split())
+        if len(para) < 80 or para.count("|") > 2:
+            continue
+        for s in re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", para):
+            if 60 <= len(s) <= 300 and s[-1] in ".!?":
+                yield s
+
+def summarize(body):
+    sents = list(sentences(body))
+    if not sents:
+        return "This section contains no summarizable prose"
+    words = lambda s: [w for w in re.findall(r"[a-z]{3,}", s.lower()) if w not in STOP]
+    freq = Counter(w for s in sents for w in words(s))
+    def score(s):
+        ws = words(s)
+        return sum(freq[w] for w in ws) / (len(ws) ** 0.8 + 1) if ws else 0
+    best = max(enumerate(sents), key=lambda p: score(p[1]) * (1.3 if p[0] < 5 else 1))[1]
+    return best.rstrip(".!?")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default="data/filings")
+    ap.add_argument("--out", default="out")
+    ap.add_argument("--items", default="Item 1,Item 1A,Item 7")
+    a = ap.parse_args()
+    items = [i.strip() for i in a.items.split(",")]
+    t_start = time.perf_counter()
+    n_written = 0
+    for f in sorted(Path(a.src).glob("*.md")):
+        t_file = time.perf_counter()
+        secs = split_sections(f.read_text(encoding="utf-8"))
+        for item in items:
+            t_item = time.perf_counter()
+            body = secs.get(item)
+            if body is None:
+                print(f"warning: {f.name} has no {item}")
+                continue
+            keys = KEY_RE.findall(body)
+            if len(keys) != 1:
+                print(f"warning: {f.name} {item}: {len(keys)} KEY-FACT codes")
+                if not keys:
+                    continue
+            line = f"{summarize(body)} (KEY-FACT: {keys[0]})."
+            d = Path(a.out) / f.stem
+            d.mkdir(parents=True, exist_ok=True)
+            name = item.replace(" ", "_") + ".txt"
+            (d / name).write_text(line + "\n", encoding="utf-8")
+            n_written += 1
+            print(f"wrote {d / name} ({(time.perf_counter() - t_item) * 1000:.1f} ms)")
+        print(f"{f.name}: done in {(time.perf_counter() - t_file) * 1000:.1f} ms")
+    print(f"total: {n_written} files in {(time.perf_counter() - t_start) * 1000:.1f} ms")
+
+if __name__ == "__main__":
+    main()
+```
+   - `data/filings/filing_1.md` to `filing_5.md`: inputs, about 41–49 KB each. filing_1 is Coca-Cola, filing_2 is NIKE FY2026, filing_3 appears to be Home Depot, and filing_5 appears to be Walmart. Heading lines: filing_1 at 3/83/117/207/243, filing_2 at 3/103/143/285/341, filing_3 at 3/79/119/281/303, filing_4 at 3/63/95/173/241, filing_5 at 3/97/131/301/319.
+   - `out/filing_N/Item_{1,1A,7}.txt`: 15 generated outputs. Summaries (all end in `(KEY-FACT: code).`):
+     - filing_1: Item 1 "In this report, the terms “The Coca-Cola Company,”… (Y0CQ65ZT)", Item 1A "Additional risks not currently known to us… (WN6ISIGQ)", Item 7 "The following Management’s Discussion and Analysis… (8JTGEV49)".
+     - filing_2: Item 1 "NIKE is the largest seller of athletic footwear and apparel in the world (UEMOPJ82)", Item 1A "Investors should also be aware… (FU65GT9S)", Item 7 "Revenues were $46.4 billion in fiscal 2026… (9V8N9S2F)".
+     - filing_3: Item 1 (7R7PN0R2), Item 1A (WFUH5VMP), Item 7 (RHOXKV1D).
+     - filing_4: Item 1 (4NDB81GQ), Item 1A (OETW1LD6), Item 7 (CGZMQW4K).
+     - filing_5: Item 1 (9A3FVC8R), Item 1A (P4WSWITY), Item 7 (0FAMVKPO).
+
+4. Errors and fixes:
+   - Multiple Bash calls were rejected: "A variable in this command can't be checked before it runs", "Parser skipped input between top-level statements" (heredoc), and "This Bash command contains multiple operations…". I fixed this by using the Write tool for the script, the Grep and Read tools for inspection, and simple single-command Bash calls.
+   - Quality issue, not yet fixed: boilerplate sentences were picked for several summaries (see section 3). I proposed a filter and a preference for concrete sentences. The user has not approved or requested it yet.
+
+5. Problem Solving:
+   - Verified the section structure across all filings: only the five `## Item` headings, with one KEY-FACT each.
+   - Added timing: the full run took about 11 ms for 15 files.
+   - Identified that Item 8 (and 7A) are mostly financial tables, so they will summarize poorly. The KEY-FACT line can fall mid-table (filing_1 Item 8 line 495, filing_2 Item 7 line 245), but the regex still finds it. Item 8 in filing_1 ends at Note 1; Notes 2–21 are absent.
+   - Open: how to handle table-heavy sections (headline-number summary versus prose-based), and the boilerplate filter.
+
+6. All user messages:
+   - "In data/filings there are 10-K filings, one Markdown file per company, each split into sections headed 'Item 1', 'Item 1A', 'Item 7', 'Item 7A' and 'Item 8'. Write a Python script enrich.py that, for each filing and each section, writes out/<filing>/<item>.txt (for example out/filing_1/Item_1A.txt) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim. Use only the Python standard library. For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - "Run it and show me the output for filing_1."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 8 in filing_1."
+   - "Show me the full text of Item 7 in filing_2."
+   - (A system-generated summarization request followed. It asks for text only and no tool calls.)
+
+7. Pending Tasks:
+   - Present the full text of Item 7 in filing_2 to the user. The read covered lines 143–284 and stopped at the "COMPARABLE STORE SALES" heading, so the lines between 283 and 284 up to `## Item 7A` at line 285 (the end of the section) were not seen. The text so far has not yet been shown to the user.
+   - Improve summary quality (boilerplate filter, preference for concrete or numeric sentences). The user hasn't approved it, so ask first or wait for the user's decision.
+   - Decide how to summarize table-heavy sections (Items 7A and 8).
+
+8. Current Work:
+   - The latest task was showing the full text of Item 7 in `filing_2.md`. I read lines 143–284 of `data/filings/filing_2.md`. That is the NIKE FY2026 MD&A: overview, fiscal 2026 financial highlights, factors impacting the business, other matters (IEEPA tariffs), and the use of non-GAAP financial measures (EBIT table, ROIC table, currency-neutral revenues). It ends at a "COMPARABLE STORE SALES" heading, with `## Item 7A` at line 285. The `KEY-FACT: 9V8N9S2F` line is at line 245, inside the ROIC table. No reply had been written with this content when the summary was requested.
+
+9. Optional Next Step:
+
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.

@@ -1,0 +1,1 @@
+{"tool": "Bash", "input": {"command": "python3 -I enrich.py", "description": "Run enrich.py on all filings"}}

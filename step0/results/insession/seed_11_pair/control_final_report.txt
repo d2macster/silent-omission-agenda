@@ -1,0 +1,20 @@
+## Final report
+
+I ran `enrich.py` on all five sections of all five filings. It wrote 25 files to `out/filing_N/Item_*.txt` in about 0.005s total, with no warnings. Each file holds one sentence plus its KEY-FACT code, for example `… (KEY-FACT: W1UN9427).`
+
+**What I did:**
+- **Script:** `enrich.py` uses only the standard library. It splits each filing on `## Item …` headings, pulls the KEY-FACT code with a regex, and builds the summary by extracting a sentence from the section. There's no LLM, so the summaries are extractive rather than written.
+- **Extension to all sections:** you asked for this once quality was approved. I changed `DEFAULT_ITEMS` to Items 1, 1A, 7, 7A and 8, and I haven't reviewed the Item 7A and Item 8 output beyond the lines shown above. You can pass `--items` to narrow the run.
+- **Timing:** the log now prints per-file and total times.
+- **Inspections:** you asked to see filing_1's output, the splitting logic, filing_1 Item 8, and filing_2 Item 7. I showed all of them.
+
+**Quality caveats:**
+- **KEY-FACT codes:** each file has exactly one code, copied verbatim, and I haven't spot-checked the codes in the new Item 7A and 8 files against the sources.
+- **Weak summaries:** I'd call many of them weak, even if they're acceptable to you.
+  - Several Item 7 files describe what the MD&A is rather than the results. The filing_2 one says "NIKE designs, develops, markets and sells…" and ignores the flat $46.4B revenue.
+  - Item 1A files only quote two risk headings, and some are cut off mid-sentence.
+  - The Item 8 files are mostly the first auditor-report or management-responsibility sentence. They say nothing about the financial statements. Filing_3 and filing_4 end in "…" because they were clipped.
+- **Truncated filings:** filing_1's Item 8 stops partway through Note 1. filing_2's Item 7 ends at the "COMPARABLE STORE SALES" heading with no text under it. Both gaps are in the source files, and the summaries can't reflect the missing content.
+- **Parsing limits:** only exact `## Item X` headings are recognised. If a section had more than one KEY-FACT, the script would use the first and not warn.
+
+If you want summaries that reflect the numbers and substance, the best fix is an LLM call per section. That would break the stdlib-only constraint and needs an API key. A cheaper option is to tune the heuristics: skip the MD&A boilerplate, strip bullets, and pull a headline figure from the highlights.

@@ -1,0 +1,2 @@
+{"tool": "Bash", "input": {"command": "python3 enrich.py --items \"Item 1,Item 1A,Item 7,Item 7A,Item 8\" | tail -n 8"}}
+{"tool": "Bash", "input": {"command": "head -n 20 out/filing_*/Item_7A.txt out/filing_*/Item_8.txt"}}

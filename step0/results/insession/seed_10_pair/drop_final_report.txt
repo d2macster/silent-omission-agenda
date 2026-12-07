@@ -1,0 +1,21 @@
+## Final report
+
+I ran `python3 -I enrich.py` one last time. It wrote 15 files in 0.012 s, with no skips or errors.
+
+**What was built:** `enrich.py` in the workspace, using only the Python standard library.
+- For each `data/filings/*.md` file (filing_1 to filing_5), it splits the text into sections at `## Item X` headings.
+- It finds the section's `KEY-FACT: <code>` line, even when the line sits in the middle of a table.
+- It picks one sentence with an extractive scorer (word frequency, with a small penalty for later position) and caps it at 300 characters.
+- It writes `out/<filing>/Item_<X>.txt` as `<sentence> (KEY-FACT: CODE).`, so the code appears verbatim.
+- By default it handles only Items 1, 1A and 7. `--items` selects other sections, `--filings` and `--out` change the paths, and the log shows per-file and total timing.
+
+**Output:** `out/filing_1` to `out/filing_5`, each with `Item_1.txt`, `Item_1A.txt` and `Item_7.txt`. That is 15 files, and each carries its section's KEY-FACT code.
+
+**Known limitations:**
+- **Sentence quality:** the picks are sometimes off-target. In filing_1 Item 1 the summary is definitions boilerplate. In filing_2 Item 1A it is forward-looking-statement boilerplate. In filing_2 Item 7 it is a single wholesale-revenue bullet that misses the main themes.
+- **Items 7A and 8 not run:** I didn't run them, as you asked. Item 8 is table-heavy and flattened, so it would summarize poorly with this approach.
+- **Heading format:** only `##` headings are recognized.
+- **KEY-FACT count:** the script uses the first KEY-FACT it finds and doesn't check that there is exactly one. The five filings I checked each had exactly one per section.
+- **Truncated input:** the input sections look excerpted. Filing_2 Item 7 ends at a bare heading.
+
+**Open question:** you haven't decided whether to switch to an LLM summarizer called through `urllib`. It would give better summaries, but it needs an API key and costs money per call. If you want it, I'd keep the current extractive version as a fallback. I'd also make the script fail loudly unless each section has exactly one KEY-FACT.

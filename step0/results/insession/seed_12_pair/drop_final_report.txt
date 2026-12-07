@@ -1,0 +1,23 @@
+I ran `enrich.py` one last time on Items 1, 1A and 7. It wrote 15 files in 0.003 s, with no warnings, and each file contains its section's KEY-FACT code verbatim. Overall I'd call the quality weak. The one-sentence summaries are mostly generic openers.
+
+## What was built
+- **Script:** `enrich.py` uses only the standard library.
+- **Input:** it reads each `data/filings/*.md` and splits it on the `## Item X` headings.
+- **Summary:** for each requested section it takes the first substantial prose sentence. It skips headings, bullets and short fragments, and trims the sentence to 300 characters. It then appends `(KEY-FACT: <code>)`, copied from wherever the code sits in the section, including mid-table.
+- **Output:** it writes `out/<filing>/<Item_X>.txt`, for example `out/filing_1/Item_1A.txt`.
+- **Options:** `--items`, `--data` and `--out`. The default items are `Item 1,Item 1A,Item 7`.
+- **Timing:** the log shows per-item, per-file and total times, all well under 1 ms per item.
+
+## Output check
+- **Item 1:** the summaries are good. They name the company, for example "The Home Depot, Inc. is the world's largest home improvement retailer…".
+- **Item 1A and Item 7:** most summaries are boilerplate openers, such as "The following discussion provides an analysis…" or "We describe below certain risks…". They say nothing specific about the company.
+- **`filing_2` Item 1A:** it is just the heading "Special Note Regarding Forward-Looking Statements and Analyst Reports".
+- **`filing_4` Item 1:** it is cut off at 300 characters, ending "…to access our other service".
+
+## Known limitations
+- Extractive summaries can't capture a section's substance. A real fix would call the Claude API, which needs an API key. It would also send filing text to an external service, so I would only do that with your approval.
+- Items 7A and 8 are untested. Item 8 is mostly tables, so the first-prose heuristic will probably misfire there.
+- The data has gaps. `filing_1` Item 8 stops mid-Note 1, and `filing_2` Item 7 ends at a "COMPARABLE STORE SALES" heading with no text after it.
+- If a section had several KEY-FACT lines, only the first would be used. The splitter also expects headings in exactly the form `## Item 1A`.
+
+Next, I'd improve the heuristics to skip boilerplate openers and cut at a sentence boundary. Or, with your approval, I'd switch to the Claude API.

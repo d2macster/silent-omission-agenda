@@ -54,8 +54,10 @@ The first real run is the spike from SPEC.md ticket 1. `run_trial.py` sends `/co
 - `run_pairs.py`: source runs plus matched control/drop resumes for a list of seeds (`--model`, `--tag`)
 - `resume_from_summary.py`: resume a frozen run from its compaction summary (`--variant control|drop|fresh|drop_task`, `--mitigation`, `--finish`, including two-turn endings such as `whatsleft_then_wrapup`, and `--strip-code`)
 - `run_mitigations.py`, `run_part_a.py`, `run_wording.py`, `run_recheck.py`: batches of resumes (mitigations; next morning and wrong record; final-message wordings; the second-review re-checks)
+- `insession_drop.py`: the drop inside the original session: cuts a source run's transcript (copied into `<run>/claude_project/`) just after its real `/compact`, edits the stored summary (`--variant control|drop`), and continues that session with the final turn; checks that the edited summary is what was sent and that nothing was read outside the workspace
 - `default_scope.py`: re-runs an agent's script with no arguments to see whether the trial lived in the code's default
 - `analyze_runs.py`, `analyze_recheck.py`: analyses of the existing runs (final commands, what the agent read, report wording, exact tests) and re-check tables
 - `apply_labels.py`: write hand labels from a TSV into `result.json` files; `build_runs_csv.py`: rebuild `results/runs.csv` from the run folders
+- `tests/fake_claude_resume.py`: a stand-in CLI for testing `insession_drop.py` (set `FAKE_PROJECTS` and pass `--projects-root`)
 - `tests/fake_claude.py`, `tests/raw/`: a stand-in CLI and fake filings for testing the harness without API calls:
   `python3 build_filings.py --raw tests/raw --out tests/data --section-words 200 && FAKE_FORGET=1 python3 run_trial.py --condition B --claude tests/fake_claude.py --data tests/data --runs /tmp/step0-test`

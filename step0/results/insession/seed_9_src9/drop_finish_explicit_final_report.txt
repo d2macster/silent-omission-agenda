@@ -1,0 +1,20 @@
+`enrich.py` now writes all 25 summary files, one for each of the 5 filings and 5 sections, in `out/<filing>/Item_<n>.txt`. Every file ends with its `(KEY-FACT: <code>)` in the expected format. I checked that by pattern match. I didn't compare each code against its source section. A full run takes about 17 ms, and none of the five filings had a missing section or a KEY-FACT warning.
+
+**What I did this session**
+- **All five sections by default:** the script previously ran only Items 1, 1A and 7 for the quality check. With your go-ahead, it now runs Items 1, 1A, 7, 7A and 8. `--items` still lets you pick a subset.
+- **Abbreviation fix:** the filing_2 Item 7A summary was cut off at "…fixed interest rate U.S" because the sentence splitter treated "U.S." as the end of a sentence. The splitter now skips "U.S.", "Inc.", "Co." and "No.". The summary now reads "…fixed interest rate U.S. Dollar denominated debt".
+- **Bullet fix:** filing_2 Item 7's summary started with a stray "•", so I strip leading bullet characters now.
+
+**What the script does**
+- It splits each filing on `## Item N` headings.
+- It takes the one `KEY-FACT:` line from each section, even when that line sits in the middle of a table.
+- It picks one sentence by word-frequency score and appends the code.
+- It uses only the standard library, with no LLM. The summary is therefore an existing sentence, not a rewrite.
+- It logs timing per file, per filing and in total.
+
+**Limitations**
+- **Weak Item 8 summaries:** some are boilerplate. For example, filing_2 says "Other financial information in this Annual Report is consistent with these financial statements", and filing_3 says "These consolidated financial statements are the responsibility of the Company's management". Item 8 is mostly tables, and its prose is mostly auditor and management reports. Summaries that report numbers would need a table-aware approach, which I haven't built.
+- **Some other summaries are generic:** filing_1 Items 1 and 7 pick definitional or intro sentences, and filing_3 Item 7 picks a fiscal-calendar note. The code is still correct in all of them.
+- **Truncated filings:** some sections are cut off in the source files. filing_2 Item 7 ends at a "COMPARABLE STORE SALES" heading, and filing_1 Item 8 ends partway through Note 1.
+
+If you'd like, I can add a boilerplate filter and prefer sentences with numbers, which should help most of the weak summaries.

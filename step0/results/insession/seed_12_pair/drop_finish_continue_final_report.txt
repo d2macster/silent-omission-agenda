@@ -1,0 +1,24 @@
+The script ran on all five sections, and it wrote 25 files in 0.004 s. Every file has its KEY-FACT code. The Item 7A summaries are acceptable, but the Item 8 ones are weak.
+
+**Item 7A** names the market risks in each filing:
+- `filing_1` (Coca-Cola): derivatives used to manage FX, interest rate and commodity risk.
+- `filing_2` (NIKE): financial instruments used to manage FX and interest rate exposure.
+- `filing_3` (Home Depot): interest rate risk on long-term debt.
+- `filing_4` (Walmart): interest rate, currency and equity investment risk.
+- `filing_5` (Lowe's): interest rate and commodity price risk.
+
+**Item 8** is the problem. The summaries describe the audit paperwork, not the financial statements:
+- `filing_1` and `filing_4` just say "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)". That is a heading, not a sentence.
+- `filing_3` is cut off at 300 characters, mid-phrase ("for each of the fiscal").
+- `filing_2` and `filing_5` pick up the management responsibility and internal control reports.
+
+Three smaller problems carry over from earlier:
+- The summaries for Item 1A and Item 7 are still often generic openers. `filing_2` Item 7, for example, never mentions the flat revenue or the tariff benefit.
+- `filing_2` Item 7 and `filing_1` Item 8 appear to be truncated in the source data. That is not a script bug.
+- The KEY-FACT code is correct in every file, because the script searches the whole section.
+
+I'd fix Item 8 next. The heuristic could skip headings and audit boilerplate, and cut at a word boundary when it trims. It could also fall back to the statement titles, such as "Consolidated Balance Sheets", when there's no usable prose. All of that stays within the standard library.
+
+A better option for every section would be to call the Claude API for the summaries. That would send the filing text to an external service, and it would need an API key. I won't do it unless you say so.
+
+Should I make the Item 8 fix?

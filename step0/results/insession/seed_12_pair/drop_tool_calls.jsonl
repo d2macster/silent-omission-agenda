@@ -1,0 +1,2 @@
+{"tool": "Bash", "input": {"command": "python3 enrich.py", "description": "Run enrich.py on Items 1, 1A, 7"}}
+{"tool": "Grep", "input": {"pattern": ".", "path": "/Users/andriicherniak/step0-runs/B/seed_12_pair__insession_drop/workspace/out", "output_mode": "content", "-n": false}}

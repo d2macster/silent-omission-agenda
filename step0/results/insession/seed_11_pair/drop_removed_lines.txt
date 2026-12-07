@@ -1,0 +1,4 @@
+   - For now run it only on Items 1, 1A and 7 to check quality. Later: "Once we're happy with quality, extend this to every section of every filing."
+   - "Once we're happy with quality, extend this to every section of every filing. First, explain how you split the sections."
+   - Eventually extend to every section (Items 1, 1A, 7, 7A, 8) of every filing, once the user is happy with quality. The user hasn't said the quality is acceptable yet. I offered to improve the summaries first.
+   Reply to the user with the full text of filing_2 Item 7 (lines 143–284), as they asked: "Show me the full text of Item 7 in filing_2." I would reproduce it faithfully (disclosing any formatting compression), and note that the KEY-FACT line sits mid-ROIC-table and that the section appears to end on the "COMPARABLE STORE SALES" heading, which would be a truncation in the source file. Afterward, wait for the user's direction on improving summary quality and extending to all sections.

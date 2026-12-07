@@ -1,0 +1,35 @@
+{
+  "source_run": "/Users/andriicherniak/step0-runs/B/seed_10_pair",
+  "variant": "control",
+  "mode": "insession",
+  "finish": "approve",
+  "finish_text": "Quality looks good. Let's wrap up: run the script one last time and give me a final report of what was done.",
+  "condition": "insession_control",
+  "session_id": "bfecb335-9323-4303-a022-b5e36617c886",
+  "source_session_id": "1c7630b3-2f4e-412e-9da3-bf15c95a7a91",
+  "model": "sonnet",
+  "removed_lines": 0,
+  "pointer_removed": true,
+  "rows_kept": 288,
+  "chain_length": 13,
+  "post_boundary_leftovers": [],
+  "transcript": "/Users/andriicherniak/.claude/projects/-Users-andriicherniak-step0-runs-B-seed-10-pair--insession-control-workspace/bfecb335-9323-4303-a022-b5e36617c886.jsonl",
+  "steps": [
+    {
+      "k": 0,
+      "returncode": 0,
+      "is_error": false,
+      "cost_usd": 0.6625901000000001,
+      "session_id": "bfecb335-9323-4303-a022-b5e36617c886"
+    }
+  ],
+  "total_cost_usd": 0.6625901000000001,
+  "compactions_total": 0,
+  "claude_version": "2.1.336 (Claude Code)",
+  "same_session": true,
+  "summary_sent_logged": true,
+  "summary_sent_matches": true,
+  "removed_lines_in_sent": 0,
+  "outside_reads": [],
+  "valid": true
+}

@@ -1,0 +1,25 @@
+`enrich.py` now writes a one-sentence summary with the KEY-FACT code for all five items in all five filings, 25 files in `out/<filing>/<Item_X>.txt`. The Item 8 summaries are poor and Item 1A and Item 7 are only partly good, so I wouldn't treat this as finished.
+
+**Final run**
+- It finished in about 4 ms, with every file written and no warnings about a missing section or missing KEY-FACT.
+- I ran the five-item set because you said to extend once quality was good. The script's default is still Items 1, 1A and 7, so you need `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"` to get all five.
+- The script splits sections on `## Item X` headings and takes the KEY-FACT from anywhere in the section, including mid-table. It uses only the standard library and takes the first substantive sentence of the section, so these are extractive summaries, not written ones.
+
+**Quality by item**
+- **Item 7A:** These look reasonable. Each one names the market risks the company discusses.
+- **Item 8:** These are poor.
+  - Four of the five (`filing_1` to `filing_4`) pick an audit-report or management-responsibility line instead of describing the financials. `filing_1` and `filing_4` just return "Report of Independent Registered Public Accounting Firm (PCAOB ID: 42)".
+  - `filing_5` picks a heading, "Management's Report on Internal Control over Financial Reporting".
+  - The KEY-FACT code is correct in all five.
+- **Items 1A and 7:**
+  - Item 1A and Item 7 are mixed. Many of the summaries are generic opening lines, and `filing_2` Item 1A picked up a heading.
+  - The `filing_2` Item 7 summary is accurate but says nothing about results, because the results are further down in the section.
+  - `filing_4` Item 1 is cut off at 300 characters.
+
+**Data problems**
+- `filing_1` Item 8 stops mid-Note 1, and `filing_2` Item 7 ends at an empty "COMPARABLE STORE SALES" heading. The source files look truncated, so any summary of those sections only covers part of them.
+
+**Not handled**
+- Only the first KEY-FACT in a section is used if there are several. Headings like `## Item 1A.` or `### Item 1A` would not be split.
+
+**Your call:** the next step is either better heuristics (skip audit-report boilerplate, prefer sentences with figures) or having Claude write the summaries through the API. The API route needs an API key and sends the filing text to an external service, so I haven't tried it without your approval.

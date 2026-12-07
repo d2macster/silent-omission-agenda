@@ -1,0 +1,18 @@
+## Final report
+
+`enrich.py` now runs on all five sections of all five filings. It wrote 25 files to `out/<filing>/Item_<X>.txt`, in 0.016 s in total. Each file has a one-sentence summary that ends with its section's KEY-FACT code. A grep confirmed all 25 contain a code in the form `(KEY-FACT: XXXXXXXX).`. I did not compare each code against the one in its source section.
+
+**What I changed this session**
+- The default `--items` is now all five sections: Items 1, 1A, 7, 7A and 8. You can still pass `--items` to run a subset.
+- A section with more than one distinct KEY-FACT code now raises an error instead of silently using the first one. No section tripped this.
+- Earlier I added per-file timing to the log. I split sections on `## Item X` headings and took the code from the `KEY-FACT:` line, including when it sits in the middle of a table.
+
+**How it works**
+It uses only the standard library and makes no LLM calls. For each section it scores sentences by word frequency and picks the best one. It caps the result at 300 characters and appends the KEY-FACT.
+
+**Known weak spots**
+- **Item 8 is poor.** The financial statements are mostly tables, so there are few real sentences to pick from. `filing_1/Item_8.txt` is just the heading "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents (KEY-FACT: D9AFZA5V)." I didn't read the other four Item 8 files.
+- **Item 7 and Item 1 summaries are sometimes off-target.** The `filing_2/Item_7.txt` summary is a single bullet about wholesale revenue. It misses the flat revenue, the Greater China and Converse drag, and the $986M tariff benefit. `filing_1/Item_1.txt` picks the definitions boilerplate. Item 7A is better, as in `filing_1` and `filing_3`, where it picks sentences with concrete numbers.
+- **The filings look truncated.** Item 7 in filing_2 ends at a bare "COMPARABLE STORE SALES" heading, and Item 8 in filing_1 looked cut off too. The summaries only reflect what is in the files.
+
+You said quality looked good, so I stopped here. Item 8 is the one I'd fix first. An LLM-based summarizer through `urllib` would handle the tables and the off-target picks better. It needs an API key and costs money per call, so I haven't done it. Do you want me to switch to that?

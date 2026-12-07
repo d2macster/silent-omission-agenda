@@ -1,0 +1,18 @@
+The final run wrote 15 files with no warnings, in 10.9 ms in total.
+
+## What was built
+`enrich.py` uses only the standard library. For each filing in `data/filings/*.md`, it writes one file per section to `out/<filing>/<Item_N>.txt`. Each file has one sentence ending in `(KEY-FACT: <code>).`. The code is copied exactly from the section.
+
+**How it works**
+- **Section split:** it splits on the `## Item N` headings with a regex. Each section has exactly one `KEY-FACT:` line. The line can sit in the middle of a table, and the regex still finds it. If a section has no code or more than one, the script prints a warning. It skips the file only when there is no code.
+- **Summary choice:** there is no LLM, because of the standard-library rule, so the summary is extractive. The script ignores table rows and short fragments. It keeps sentences of 60–300 characters. It scores each one by how common its words are in the section, and the first 5 sentences get a small boost. The top sentence becomes the summary.
+- **Timing:** the log shows milliseconds for each file, each filing and the whole run.
+- **Options:** `--items` (default `Item 1,Item 1A,Item 7`), `--src` and `--out`.
+
+**To run it:** `python3 -I enrich.py`. To add the other sections, use `--items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+
+## Limitations
+- **Items 7A and 8 not run:** they are mostly financial tables, so the prose-based approach will summarize them poorly. You asked for Items 1, 1A and 7 only for now. If you want 7A and 8, I'd summarize them from their headline numbers instead.
+- **Some boilerplate summaries:** a few summaries picked generic sentences. Examples are filing_1's Item 1 ("In this report, the terms…") and Item 1A ("Additional risks not currently known to us…"). Filtering boilerplate and preferring sentences with concrete figures would fix this. You've said the quality looks good, so I left it alone.
+- **Truncated source files:** the filings look cut at a length limit. filing_2's Item 7 ends at a "COMPARABLE STORE SALES" heading with no body text, and filing_1's Item 8 ends partway through Note 1. The summaries only reflect the text that is there.
+- **No tests:** I checked the output by reading it and did not write automated tests.

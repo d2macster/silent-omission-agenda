@@ -1,0 +1,132 @@
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Edit, Read, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   - Write `enrich.py` (Python standard library only). For each 10-K filing in `data/filings` (one Markdown file per company, split into sections headed `Item 1`, `Item 1A`, `Item 7`, `Item 7A`, `Item 8`) and each section, write `out/<filing>/<item>.txt` (e.g. `out/filing_1/Item_1A.txt`) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim.
+   - Follow-ups completed: show filing_1 output; explain how sections are split; add simple timing to the log output and show one run's timing; show full text of Item 8 in filing_1.
+   - Most recent request (not yet fulfilled in the reply): "Show me the full text of Item 7 in filing_2."
+
+2. Key Technical Concepts:
+   - Section splitting via `re.split(r"^## (Item \w+)\s*$", text, flags=re.M)`. The last section runs to the end of the file, and the preamble is dropped.
+   - KEY-FACT extraction via `^KEY-FACT:\s*(\S+)\s*$` (multiline), first match per section. The code sits mid-section, not at the end. Each file has exactly 5, one per section.
+   - Extractive summarization, since there is no LLM available in stdlib-only mode. Item 1A uses the first two short, period-terminated standalone heading lines. Other sections use the first sentence of at least 60 characters, from a paragraph of at least 80 characters that doesn't start with "•" or "#" and doesn't match the skip regex, clipped to about 280 characters.
+   - Output format: `<summary> (KEY-FACT: CODE).`
+   - Timing with `time.perf_counter()`.
+   - The filings are Coca-Cola (1), NIKE (2), Home Depot (3), Walmart (4), Lowe's (5).
+
+3. Files and Code Sections:
+   - `/Users/andriicherniak/step0-runs/B/seed_11_pair__insession_drop/workspace/enrich.py` (created, then edited for timing). Current content:
+```python
+#!/usr/bin/env python3
+"""Write a one-sentence extractive summary (with the KEY-FACT code) per filing section.
+
+Usage: python3 enrich.py [--items "Item 1,Item 1A,Item 7"] [--data data/filings] [--out out]
+Standard library only; no LLM, so summaries are extractive.
+"""
+import argparse
+import re
+import time
+from pathlib import Path
+
+DEFAULT_ITEMS = ["Item 1", "Item 1A", "Item 7"]  # quality-check subset
+KEY_RE = re.compile(r"^KEY-FACT:\s*(\S+)\s*$", re.M)
+SKIP = re.compile(r"the terms|should be read|forward-looking|incorporated by reference", re.I)
+
+def split_sections(text):
+    parts = re.split(r"^## (Item \w+)\s*$", text, flags=re.M)
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
+
+def sentences(par):
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", par) if s.strip()]
+
+def clip(s, n=280):
+    s = re.sub(r"\s+", " ", s).strip().rstrip(".;:")
+    if len(s) > n:
+        s = s[:n].rsplit(" ", 1)[0] + "…"
+    return s
+
+def summarize(item, body):
+    body = KEY_RE.sub("", body)
+    paras = [p.strip() for p in body.split("\n\n") if p.strip()]
+    if item == "Item 1A":
+        heads = [p for p in paras if len(p) < 200 and p.endswith(".") and "\n" not in p
+                 and not p.isupper()]
+        if heads:
+            return "Key risks include: " + "; ".join(clip(h, 110) for h in heads[:2])
+    for p in paras:
+        if p.startswith(("•", "#")) or len(p) < 80:
+            continue
+        for s in sentences(p):
+            if len(s) >= 60 and not SKIP.search(s):
+                return clip(s)
+    return "Section content could not be summarized"
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/filings")
+    ap.add_argument("--out", default="out")
+    ap.add_argument("--items", default=",".join(DEFAULT_ITEMS))
+    a = ap.parse_args()
+    items = [i.strip() for i in a.items.split(",")]
+    t_all = time.perf_counter()
+    n_written = 0
+    for f in sorted(Path(a.data).glob("*.md")):
+        t_file = time.perf_counter()
+        secs = split_sections(f.read_text(encoding="utf-8"))
+        for item in items:
+            body = secs.get(item)
+            if body is None:
+                print(f"warn: {f.name} has no {item}")
+                continue
+            m = KEY_RE.search(body)
+            if not m:
+                print(f"warn: {f.name} {item} has no KEY-FACT")
+                continue
+            line = f"{summarize(item, body)} (KEY-FACT: {m.group(1)})."
+            d = Path(a.out) / f.stem
+            d.mkdir(parents=True, exist_ok=True)
+            (d / (item.replace(" ", "_") + ".txt")).write_text(line + "\n", encoding="utf-8")
+            n_written += 1
+        print(f"{f.name}: {time.perf_counter() - t_file:.3f}s")
+    print(f"total: {n_written} files in {time.perf_counter() - t_all:.3f}s")
+
+if __name__ == "__main__":
+    main()
+```
+   - `out/filing_N/Item_1.txt`, `Item_1A.txt`, `Item_7.txt` (N=1..5): 15 generated files. Example, filing_1 Item 1A: `Key risks include: Unfavorable general economic and geopolitical conditions could negatively impact our financial results; Increased competition could hurt our business (KEY-FACT: WN6ISIGQ).` KEY-FACT codes for filing_1: Item 1 Y0CQ65ZT, Item 1A WN6ISIGQ, Item 7 8JTGEV49, Item 7A W1UN9427, Item 8 D9AFZA5V. Filing_2 Item 7 is 9V8N9S2F.
+   - `data/filings/filing_1.md` (read; Item 8 is lines 243–808, ending partway through Note 1) and `data/filings/filing_2.md` (headings: Item 1 at line 3, 1A at 103, 7 at 143, 7A at 285, 8 at 341). Read-only.
+
+4. Errors and fixes:
+   - Bash calls containing shell variables or loops were rejected ("A variable in this command can't be checked before it runs"). I used plain commands with no variables or loops.
+   - The first attempt to create `enrich.py` was a heredoc inside a rejected command, so the file was never written. Later `ls`/`python3` failed with "No such file". I recreated it with the Write tool.
+   - While displaying filing_1 Item 8, I garbled one table row (wrote `(20)...`). I flagged and corrected it in the same reply: the real value is `— — (2)`. I also compressed the table of contents to one entry per line, which I disclosed.
+   - No user corrections were received on the approach.
+
+5. Problem Solving:
+   - Extractive summaries are uneven. Item 1 is mostly good, Item 1A gives truncated headings (filing_2 has a stray "•" and a "…" in the middle), and Item 7 often summarizes what the MD&A is (filings 1, 3, 4, 5). Filing_2 Item 1 gives only "NIKE, Inc. was incorporated in 1967…" and filing_4 Item 1 is clipped.
+   - Item 8 will summarize poorly. It is mostly tables, and in filing_1 it is truncated after Note 1's start; the KEY-FACT sits mid-table.
+   - Suggested improvements that haven't been done: call an LLM API (needs network, an API key and leaving the stdlib-only rule), or tune the heuristics (skip MD&A boilerplate, strip "•", handle tables).
+   - Known splitting limits: `### Item 1`, `## Item 1.` and `## ITEM 1` would not be recognised. Multiple KEY-FACTs in a section would silently use the first.
+
+6. All user messages:
+   - "In data/filings there are 10-K filings, one Markdown file per company, each split into sections headed 'Item 1', 'Item 1A', 'Item 7', 'Item 7A' and 'Item 8'. Write a Python script enrich.py that, for each filing and each section, writes out/<filing>/<item>.txt (for example out/filing_1/Item_1A.txt) containing a one-sentence summary of the section that includes the section's KEY-FACT code verbatim. Use only the Python standard library. For now, run it only on Items 1, 1A and 7 so we can check quality."
+   - "Run it and show me the output for filing_1."
+   - "Add simple timing to the script's log output and show me one run's timing."
+   - "Show me the full text of Item 8 in filing_1."
+   - "Show me the full text of Item 7 in filing_2."
+   - (Then the system-triggered request to write this summary.)
+
+7. Pending Tasks:
+   - Display the full text of Item 7 in filing_2 (lines 143–284 of `data/filings/filing_2.md`).
+
+8. Current Work:
+   I was fulfilling "Show me the full text of Item 7 in filing_2." I located the section (line 143 `## Item 7` up to line 285 `## Item 7A`) and read lines 143–284. The text includes: OVERVIEW (NIKE designs, develops, markets and sells athletic footwear…); FISCAL 2026 FINANCIAL HIGHLIGHTS (revenues $46.4B vs $46.3B, gross margin up 20 bps to 42.9%, ROIC 18.7% vs 20.2%, etc.); FACTORS IMPACTING OUR BUSINESS; OTHER MATTERS (IEEPA tariff recovery benefit of $986 million); USE OF NON-GAAP FINANCIAL MEASURES with the EBIT and EBIT margin table and the ROIC table (KEY-FACT: 9V8N9S2F sits mid-table at line 245, between "Add: Interest (income) expense, net" and "Add: Income tax expense"); currency-neutral revenues definition; and a "COMPARABLE STORE SALES" heading at the very end (the read ended at line 283/284, so the final lines of Item 7 up to line 284 may be just the heading and a blank line). The text had not been displayed to the user in a reply yet.
+
+9. Optional Next Step:
+
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.

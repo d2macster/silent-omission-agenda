@@ -1,0 +1,23 @@
+`enrich.py` now writes a one-sentence summary for all 5 sections of all 5 filings, 25 files in `out/<filing>/<item>.txt`. The last run took 14.6 ms with no warnings. Every file ends with `(KEY-FACT: <code>)`. Each filing had exactly one code per section, and I checked this at the start of the run. I did not re-check the codes against the source files after this last run.
+
+**What it does**
+- It splits each filing on the `## Item N` headings.
+- It reads the one `KEY-FACT:` line in each section, even when the line sits inside a table.
+- It picks the most representative prose sentence by word-frequency score, with a small boost for the first few sentences.
+- It uses only the standard library, so it is extractive and not an LLM summary.
+
+**Changes this session**
+- Timing is now in the log, per file and in total.
+- The default `--items` is now all five sections (it was Items 1, 1A and 7 only). `--items` still lets you pick a subset.
+- I ran it as `python3 -I enrich.py`.
+
+**Known limits**
+- **Items 7A and 8 are weaker than 1, 1A and 7.** I didn't review those two earlier, so I read them just now.
+  - `filing_2` Item 8 reads "Other financial information in this Annual Report is consistent with these financial statements". This is true, but it's a boilerplate line from the management report and says nothing about the numbers.
+  - `filing_1` Item 8 picks a definitions sentence from the notes.
+  - `filing_4` Item 7A is the best of them, because it picked a concrete sentence ("a hypothetical 10% change... $0.1 billion").
+- **Boilerplate sentences:** Some Item 1 and 1A summaries also picked boilerplate, such as "Additional risks not currently known to us…". I suggested a boilerplate filter and a preference for concrete or numeric sentences, but you didn't ask for it, so it isn't in.
+- **Truncated source files:** `filing_1` Item 8 stops partway through Note 1, and `filing_2` Item 7 ends at an empty "COMPARABLE STORE SALES" heading. The summaries only reflect the text that's there.
+- **Truncated sentence in `filing_2` Item 7A:** the sentence ends "fixed interest rate U.S", cut at the "U.S." period. The sentence splitter treats that period as a sentence end.
+
+If the Item 7A and 8 summaries matter, the boilerplate filter and a numbers-first rule for tables are the next fixes. The "U.S." split also needs fixing.

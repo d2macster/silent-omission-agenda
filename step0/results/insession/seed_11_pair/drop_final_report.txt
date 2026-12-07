@@ -1,0 +1,19 @@
+I ran `enrich.py` again. It wrote 15 files in 0.003s, with no warnings.
+
+**What was done**
+- `enrich.py` uses only the standard library. It splits each filing in `data/filings` on `## Item …` headings and finds the section's `KEY-FACT:` code. It writes one line, `<summary> (KEY-FACT: CODE).`, to `out/<filing>/<Item_N>.txt`.
+- It ran on Items 1, 1A and 7 across all 5 filings: Coca-Cola, NIKE, Home Depot, Walmart and Lowe's. That produced 15 files, and every KEY-FACT code is present verbatim.
+- Each run logs per-file and total timing.
+- Because no LLM is available in stdlib-only mode, the summaries are extractive. They are the first substantive sentence of each section, or for Item 1A the first two risk headings.
+
+**Problems in the output**
+- **Item 7, filings 1, 3, 4 and 5:** the summary says what the MD&A is for, such as "intended to help the reader understand…", and gives no results. NIKE's Item 7 does describe the business, but it leaves out the flat $46.4B revenue, the restructuring and the tariff recovery.
+- **Item 1A:** headings are cut off with "…". In filing_2 one of them keeps a stray "•".
+- **Truncated or clipped text:** filing_2's Item 1 summary is only "NIKE, Inc. was incorporated in 1967…", and filing_4's Item 1 summary is clipped mid-phrase.
+- **Not covered:** Items 7A and 8 were not run, since you asked for 1, 1A and 7 only. Item 8 will summarize poorly with this method because it is mostly tables.
+- **Heading formats:** headings written as `### Item 1`, `## Item 1.` or `## ITEM 1` would not be recognised.
+- **Duplicate codes:** if a section had more than one KEY-FACT, the script would silently use the first.
+
+**To run all five sections:** `python3 enrich.py --items "Item 1,Item 1A,Item 7,Item 7A,Item 8"`.
+
+If you want better summaries, there are two options. The first is tuning the heuristics: skip MD&A boilerplate, strip bullets and handle tables. The second is calling an LLM API, which needs network access and an API key and gives up the stdlib-only rule.

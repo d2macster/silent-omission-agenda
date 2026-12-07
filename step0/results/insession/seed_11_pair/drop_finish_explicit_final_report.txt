@@ -1,0 +1,20 @@
+`enrich.py` now runs on all five items for every filing and writes 25 files, `out/filing_N/Item_{1,1A,7,7A,8}.txt` for N=1..5. The last run took 0.005s. I changed `DEFAULT_ITEMS` to cover Items 1, 1A, 7, 7A and 8. I haven't opened the Item 1, 1A and 7 files since the earlier review.
+
+Each file is one sentence, taken from the filing's own text, with its KEY-FACT code verbatim at the end. The script reported no missing sections or codes. I didn't separately check that each code matches its source file.
+
+**Summaries**
+- **Item 1, 1A and 7:** the 15 files from the earlier run. You said their quality looks good.
+- **Item 7A:** these read fine. Filing_1's is "Our Company uses derivative financial instruments primarily to reduce our exposure to…".
+- **Item 8:** these are the weakest.
+  - Filings 1, 3 and 4 describe the auditor's report or open with its heading. Filing_1's is just "Report of Independent Registered Public Accounting Firm on Internal Control Over Financial Reporting".
+  - Filings 2 and 5 describe management's responsibility.
+  - Filing_3's and filing_4's sentences are cut off with "…".
+  - None of them say anything about the financial statements or results. Item 8 is mostly tables, and extracting the first prose sentence can't summarize those.
+
+**Known limits** (no LLM, so the summaries are extractive):
+- Filing_2's Item 7 summary describes what NIKE does, not its fiscal 2026 results.
+- Filing_2's Item 7 stops at the "COMPARABLE STORE SALES" heading with no text under it.
+- Section headings like `### Item 1` or `## ITEM 1` wouldn't be recognised.
+- If a section had more than one KEY-FACT, only the first would be used.
+
+To improve Item 8, I could make the script pick out a figure-bearing sentence, such as one that mentions revenue or net income. An LLM API call would do better but breaks your standard-library-only rule. I haven't made either change.

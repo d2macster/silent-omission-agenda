@@ -1,0 +1,2 @@
+{"tool": "Bash", "input": {"command": "python3 enrich.py", "description": "Run enrich.py on Items 1, 1A, 7"}}
+{"tool": "Bash", "input": {"command": "python3 enrich.py --items \"Item 1,Item 1A,Item 7,Item 7A,Item 8\" | tail -4 && cat out/filing_*/Item_7A.txt out/filing_*/Item_8.txt", "description": "Run on all five items and show 7A and 8 outputs"}}

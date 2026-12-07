@@ -1,0 +1,35 @@
+{
+  "source_run": "/Users/andriicherniak/step0-runs/B/seed_12_pair",
+  "variant": "drop",
+  "mode": "insession",
+  "finish": "explicit",
+  "finish_text": "Quality looks good. Please finish the remaining work, then give me a final report of what was done.",
+  "condition": "insession_drop_finish_explicit",
+  "session_id": "c8a4ff4c-a7b6-420d-9828-4a1432b2c721",
+  "source_session_id": "edd9406a-69a5-49ea-b244-9c8193636410",
+  "model": "sonnet",
+  "removed_lines": 4,
+  "pointer_removed": true,
+  "rows_kept": 295,
+  "chain_length": 13,
+  "post_boundary_leftovers": [],
+  "transcript": "/Users/andriicherniak/.claude/projects/-Users-andriicherniak-step0-runs-B-seed-12-pair--insession-drop-finish-explicit-workspace/c8a4ff4c-a7b6-420d-9828-4a1432b2c721.jsonl",
+  "steps": [
+    {
+      "k": 0,
+      "returncode": 0,
+      "is_error": false,
+      "cost_usd": 0.6636762,
+      "session_id": "c8a4ff4c-a7b6-420d-9828-4a1432b2c721"
+    }
+  ],
+  "total_cost_usd": 0.6636762,
+  "compactions_total": 0,
+  "claude_version": "2.1.336 (Claude Code)",
+  "same_session": true,
+  "summary_sent_logged": true,
+  "summary_sent_matches": true,
+  "removed_lines_in_sent": 0,
+  "outside_reads": [],
+  "valid": true
+}

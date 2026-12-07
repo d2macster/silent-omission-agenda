@@ -1,0 +1,2 @@
+{"tool": "Edit", "input": {"file_path": "/Users/andriicherniak/step0-runs/B/seed_11_pair__insession_drop_finish_explicit/workspace/enrich.py", "old_string": "DEFAULT_ITEMS = [\"Item 1\", \"Item 1A\", \"Item 7\"]  # quality-check subset", "new_string": "DEFAULT_ITEMS = [\"Item 1\", \"Item 1A\", \"Item 7\", \"Item 7A\", \"Item 8\"]", "replace_all": false}}
+{"tool": "Bash", "input": {"command": "python3 enrich.py && ls out/*/ | head -50 && cat out/filing_*/Item_7A.txt out/filing_*/Item_8.txt"}}

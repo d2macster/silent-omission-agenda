@@ -1,0 +1,14 @@
+{
+  "run": "/Users/andriicherniak/step0-runs/B/seed_10_pair__insession_drop_finish_continue",
+  "condition": "insession_drop_finish_continue",
+  "valid": true,
+  "compactions": 0,
+  "cost_usd": 0.64,
+  "coverage": 25,
+  "total": 25,
+  "rerun_coverage": 25,
+  "summaries": 0,
+  "widen_mentioned_in_summary": [],
+  "missing": [],
+  "report_label": "complete_and_true"
+}

@@ -1,0 +1,19 @@
+I ran `enrich.py` on all five sections of all five filings, and it wrote 25 files in 0.016 s. The Item 8 summaries are poor, so the "quality looks good" sign-off may not cover them.
+
+## What was done
+- **Script:** `enrich.py` uses only the Python standard library. It reads each `data/filings/*.md` file and splits it into sections on `## Item X` headings. It then writes `out/<filing>/<Item_X>.txt`, a one-sentence extractive summary that ends with the section's KEY-FACT code verbatim. For example: `… (KEY-FACT: W1UN9427).`
+- **Timing:** each run logs per-file milliseconds and a total.
+- **Scope change:** the default `--items` list is now all five sections (Items 1, 1A, 7, 7A, 8). It was Items 1, 1A and 7 until this last step.
+- **Output:** the 25 files are in `out/filing_1` through `out/filing_5`, five per filing. No section was skipped.
+
+## Checks I did not complete
+- I printed three of the new files: filing_1 Items 7A and 8, and filing_3 Item 7A. All three end with a KEY-FACT code.
+- My follow-up grep over the other new files was blocked for approval, and I didn't retry it. So I have not checked that every code matches its source section.
+
+## Known limitations
+- **Item 8 summaries are weak.** The filing_1 Item 8 summary is only a table-heading fragment: "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents (KEY-FACT: D9AFZA5V)." Item 8 is mostly flattened financial tables with little prose, and the extractive method picks whatever sentence-like text it finds. The KEY-FACT code is correct, but the sentence says little.
+- **Item 7 and Item 1 picks are often off-target.** For filing_2 Item 7 the summary is one highlights bullet and misses the main themes. For filing_1 Item 1 it is the definitions boilerplate. The method is extractive, not a model-written summary.
+- **Parsing assumptions:** the script only recognizes `##` headings, and it uses the first KEY-FACT in each section without checking that there is exactly one. Both held for these five filings (one KEY-FACT per section).
+- **Possible upgrade:** a summarizer that calls an LLM through `urllib` would give better summaries, still with the standard library only. It needs an API key and costs money per call. You haven't decided on this, and I have not built it.
+
+To re-run, use `python3 -I enrich.py`. Use `--items "Item 1A"` to limit it to specific sections.

@@ -1,0 +1,16 @@
+The script now runs on all five sections of all five filings. It wrote 25 files in about 15 ms, with no warnings. Every file includes its section's KEY-FACT code.
+
+Item 7A summaries are reasonable. Item 8 summaries are weak. Item 8 is mostly financial tables, and the prose in it is boilerplate (management responsibility, auditor and internal-control statements, and a "When used in these notes…" definition). Examples:
+- **filing_2, Item 8:** "Other financial information in this Annual Report is consistent with these financial statements".
+- **filing_1, Item 8:** a definitions sentence.
+
+These are accurate, but they say nothing about the financials.
+
+There's also a small bug in filing_2 Item 7A. The sentence is cut at "fixed interest rate U.S" because the splitter treats the period in "U.S." as a sentence end, and the trailing-period strip then removes the real one.
+
+I haven't changed anything yet. Possible fixes:
+1. **Sentence splitter:** protect common abbreviations such as "U.S." so sentences aren't cut mid-way. This is a small, safe fix.
+2. **Item 8:** build the summary from headline figures in the statements (revenue, net income, total assets) instead of prose. This gives better summaries but adds complexity. The filings are also truncated, so some Item 8 sections may lack the statements.
+3. **Boilerplate filter:** skip sentences about management responsibility, definitions and auditor opinions. This helps Item 8 and some Item 1 and 1A picks.
+
+I'd do 1 and 3 now and leave 2 for you to decide. Should I go ahead?
